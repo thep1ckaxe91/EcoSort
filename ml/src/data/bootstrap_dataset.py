@@ -10,6 +10,7 @@ import random
 import re
 import urllib.error
 import urllib.request
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -174,12 +175,23 @@ def _format_record_path(img_path: Path, repo_root: Path) -> str:
         return str(img_path)
 
 
+def resolve_local_vn_item_id(folder_name: str, labels: Sequence[str]) -> str | None:
+    """Resolve canonical item_id from exact or prefixed folder names (e.g. Yen_hop_sua_giay, 02_hop_sua_giay)."""
+    normalized = folder_name.strip().lower()
+    if normalized in labels:
+        return normalized
+    for item_id in sorted(labels, key=len, reverse=True):
+        if re.fullmatch(rf"(?:[a-z0-9]+[-_])+{re.escape(item_id)}", normalized):
+            return item_id
+    return None
+
+
 def collect_local_vn_samples(
     labels: list[str],
     local_vn_dir: Path = LOCAL_VN_DIR,
     repo_root: Path = REPO_ROOT,
 ) -> list[SampleRecord]:
-    """Scan local_vn/<item_id>/ supporting Option-B object subfolders and Option-A flat files."""
+    """Scan local_vn/<optional_prefix_><item_id>/ supporting Option-B subfolders and Option-A flat files."""
     if not local_vn_dir.is_dir():
         return []
     label_to_idx = {name: idx for idx, name in enumerate(labels)}
@@ -188,9 +200,11 @@ def collect_local_vn_samples(
     skipped_corrupt = 0
 
     for class_dir in sorted(local_vn_dir.iterdir()):
-        if not class_dir.is_dir() or class_dir.name not in label_to_idx:
+        if not class_dir.is_dir() or class_dir.name.startswith("."):
             continue
-        item_id = class_dir.name
+        item_id = resolve_local_vn_item_id(class_dir.name, labels)
+        if item_id is None:
+            continue
         class_idx = label_to_idx[item_id]
 
         for entry in sorted(class_dir.iterdir()):

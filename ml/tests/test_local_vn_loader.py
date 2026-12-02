@@ -87,6 +87,31 @@ class TestLocalVnLoader(unittest.TestCase):
             replaced = bootstrap_dataset.select_replaced_classes(records, min_vn_objects=8)
             self.assertEqual(replaced, {"hop_sua_giay"})
 
+    def test_prefixed_class_folders_resolve_to_canonical_item_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vn_dir = Path(tmp) / "local_vn"
+            _write_solid_image(vn_dir / "Yen_hop_sua_giay" / "yen_obj01" / "obj_01_1.jpg")
+            _write_solid_image(vn_dir / "Linh-la_chuoi_la_dong" / "linh_obj01" / "img1.jpg")
+            _write_solid_image(vn_dir / "02_coc_nhua_tra_sua" / "yen_obj02" / "img2.jpg")
+            # Unrelated suffix should still be ignored cleanly
+            _write_solid_image(vn_dir / "hop_sua_giay_backup" / "yen_obj03" / "ignored.jpg")
+
+            records = bootstrap_dataset.collect_local_vn_samples(
+                self.labels,
+                local_vn_dir=vn_dir,
+                repo_root=Path(tmp),
+            )
+            self.assertEqual(len(records), 3)
+            resolved = {r.item_id: (r.object_id, r.session_id) for r in records}
+            self.assertEqual(
+                resolved,
+                {
+                    "hop_sua_giay": ("vn_hop_sua_giay_yen_obj01", "vn_yen"),
+                    "la_chuoi_la_dong": ("vn_la_chuoi_la_dong_linh_obj01", "vn_linh"),
+                    "coc_nhua_tra_sua": ("vn_coc_nhua_tra_sua_yen_obj02", "vn_yen"),
+                },
+            )
+
     def test_e2e_group_shuffle_split_zero_leakage_on_option_b(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
