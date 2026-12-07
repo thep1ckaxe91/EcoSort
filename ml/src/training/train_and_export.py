@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import shutil
+from collections import Counter
 from pathlib import Path
 
 import matplotlib
@@ -62,7 +64,8 @@ def build_tf_dataset(paths: list[str], labels: list[int], training: bool) -> tf.
 
     def _load(path: tf.Tensor, label: tf.Tensor) -> tuple[tf.Tensor, tf.Tensor]:
         raw = tf.io.read_file(path)
-        img = tf.io.decode_jpeg(raw, channels=3)
+        img = tf.io.decode_image(raw, channels=3, expand_animations=False)
+        img.set_shape([None, None, 3])
         img = tf.image.resize(img, IMG_SIZE)
         img = tf.cast(img, tf.float32)  # [0.0, 255.0] for MobileNetV3 include_preprocessing=True
         return img, label
@@ -246,36 +249,69 @@ def generate_gradcam_samples(
     return saved_files
 
 
-def train_and_export() -> int:
+def compute_balanced_class_weights(
+    labels: list[int],
+    num_classes: int = 20,
+    max_weight: float = 4.0,
+) -> dict[int, float]:
+    """Compute capped inverse-frequency class weights so smaller VN-replaced classes get fair gradients."""
+    counts = Counter(labels)
+    total = len(labels)
+    return {
+        cls: round(min(max_weight, total / (num_classes * max(1, counts.get(cls, 1)))), 4)
+        for cls in range(num_classes)
+    }
+
+
+def resolve_version_paths(model_version: str) -> tuple[Path, Path, Path, Path, Path]:
+    """Return (splits_dir, weights_out, mobile_model_out, reports_dir, gradcam_dir) for v1 or v2."""
+    if model_version == "v2":
+        reports = REPO_ROOT / "ml" / "reports" / "v2"
+        return (
+            REPO_ROOT / "ml" / "datasets" / "splits_v2",
+            REPO_ROOT / "ml" / "weights" / "ecosort_v2.tflite",
+            REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v2.tflite",
+            reports,
+            reports / "gradcam_samples",
+        )
+    return (SPLITS_DIR, WEIGHTS_OUT, MOBILE_MODEL_OUT, REPORTS_DIR, GRADCAM_DIR)
+
+
+def train_and_export(model_version: str = "v1") -> int:
     """Run full 2-stage training, TFLite FP16 export, evaluation, and Grad-CAM generation."""
     tf.keras.utils.set_random_seed(42)
     configure_gpu()
 
+    splits_dir, weights_out, mobile_model_out, reports_dir, gradcam_dir = resolve_version_paths(model_version)
     labels = [l.strip() for l in LABELS_PATH.read_text(encoding="utf-8").splitlines() if l.strip()]
     kb = json.loads(RULES_PATH.read_text(encoding="utf-8"))
     idx_to_stream: dict[int, int] = {
         r["class_index"]: STREAM_ORDER.index(r["default_stream"]) for r in kb["rules"]
     }
 
-    tr_paths, tr_labels = load_split_csv(SPLITS_DIR / "train.csv")
-    va_paths, va_labels = load_split_csv(SPLITS_DIR / "val.csv")
-    te_paths, te_labels = load_split_csv(SPLITS_DIR / "test.csv")
+    tr_paths, tr_labels = load_split_csv(splits_dir / "train.csv")
+    va_paths, va_labels = load_split_csv(splits_dir / "val.csv")
+    te_paths, te_labels = load_split_csv(splits_dir / "test.csv")
 
     train_ds = build_tf_dataset(tr_paths, tr_labels, training=True)
     val_ds = build_tf_dataset(va_paths, va_labels, training=False)
     test_ds = build_tf_dataset(te_paths, te_labels, training=False)
 
+    class_weights = compute_balanced_class_weights(tr_labels, num_classes=len(labels)) if model_version == "v2" else None
+    if class_weights is not None:
+        print(f"[INFO] Balanced class weights active (min={min(class_weights.values()):.2f}, max={max(class_weights.values()):.2f})")
+
     train_model, export_model, backbone = build_models(num_classes=len(labels))
 
-    print("[STAGE 1] Frozen MobileNetV3Small warmup (6 epochs, LR=1e-3)...")
+    print(f"[STAGE 1] ({model_version}) Frozen MobileNetV3Small warmup (6 epochs, LR=1e-3)...")
     train_model.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
         loss="sparse_categorical_crossentropy",
         metrics=["accuracy"],
     )
-    train_model.fit(train_ds, validation_data=val_ds, epochs=6, verbose=2)
+    train_model.fit(train_ds, validation_data=val_ds, epochs=6, class_weight=class_weights, verbose=2)
 
-    print("[STAGE 2] Fine-tuning top 60 backbone layers (BatchNorm frozen, up to 15 epochs, LR=1e-4)...")
+    print(f"[STAGE 2] ({model_version}) Fine-tuning top 60 backbone layers (BatchNorm frozen, up to 15 epochs, LR=1e-4)...")
     backbone.trainable = True
     for layer in backbone.layers[:-60]:
         layer.trainable = False
@@ -292,7 +328,14 @@ def train_and_export() -> int:
         tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True),
         tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2, min_lr=1e-6),
     ]
-    history = train_model.fit(train_ds, validation_data=val_ds, epochs=15, callbacks=callbacks, verbose=2)
+    history = train_model.fit(
+        train_ds,
+        validation_data=val_ds,
+        epochs=15,
+        callbacks=callbacks,
+        class_weight=class_weights,
+        verbose=2,
+    )
 
     # Evaluate Keras export_model on independent Group-Split Test set
     y_prob = export_model.predict(test_ds, verbose=0)
@@ -307,8 +350,8 @@ def train_and_export() -> int:
     acc_3 = float(accuracy_score(y_true_3, y_pred_3))
     f1_3 = float(f1_score(y_true_3, y_pred_3, average="macro"))
 
-    print(f"[METRICS] 20-Class Test Accuracy: {acc_20:.4f} | Macro F1: {f1_20:.4f}")
-    print(f"[METRICS]  3-Stream Test Accuracy: {acc_3:.4f} | Macro F1: {f1_3:.4f}")
+    print(f"[METRICS] ({model_version}) 20-Class Test Accuracy: {acc_20:.4f} | Macro F1: {f1_20:.4f}")
+    print(f"[METRICS] ({model_version})  3-Stream Test Accuracy: {acc_3:.4f} | Macro F1: {f1_3:.4f}")
 
     # Export FP16 TFLite
     converter = tf.lite.TFLiteConverter.from_keras_model(export_model)
@@ -316,33 +359,33 @@ def train_and_export() -> int:
     converter.target_spec.supported_types = [tf.float16]
     tflite_bytes = converter.convert()
 
-    WEIGHTS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    WEIGHTS_OUT.write_bytes(tflite_bytes)
-    MOBILE_MODEL_OUT.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(WEIGHTS_OUT, MOBILE_MODEL_OUT)
-
     size_bytes = len(tflite_bytes)
     size_mb = size_bytes / (1024 * 1024)
-    print(f"[EXPORT] Wrote TFLite FP16 model: {size_mb:.2f} MB ({size_bytes} bytes)")
     if size_bytes >= MAX_TFLITE_BYTES:
         raise RuntimeError(f"Exported TFLite exceeds 5 MB ceiling: {size_mb:.2f} MB")
 
+    weights_out.parent.mkdir(parents=True, exist_ok=True)
+    weights_out.write_bytes(tflite_bytes)
+    mobile_model_out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(weights_out, mobile_model_out)
+    print(f"[EXPORT] Wrote TFLite FP16 model: {size_mb:.2f} MB ({size_bytes} bytes) -> {mobile_model_out}")
+
     # Save confusion matrices & Grad-CAM figures
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
     plot_confusion(
         y_true_3,
         y_pred_3,
         STREAM_NAMES_VI,
-        f"EcoSort 3-Stream Confusion Matrix (Acc={acc_3 * 100:.1f}%, F1={f1_3:.2f})",
-        REPORTS_DIR / "confusion_matrix_3streams.png",
+        f"EcoSort {model_version} 3-Stream Confusion Matrix (Acc={acc_3 * 100:.1f}%, F1={f1_3:.2f})",
+        reports_dir / "confusion_matrix_3streams.png",
         figsize=(6, 5),
     )
     plot_confusion(
         y_true,
         y_pred,
         labels,
-        f"EcoSort 20-Class Confusion Matrix (Acc={acc_20 * 100:.1f}%, F1={f1_20:.2f})",
-        REPORTS_DIR / "confusion_matrix_20classes.png",
+        f"EcoSort {model_version} 20-Class Confusion Matrix (Acc={acc_20 * 100:.1f}%, F1={f1_20:.2f})",
+        reports_dir / "confusion_matrix_20classes.png",
         figsize=(12, 10),
     )
     gradcam_files = generate_gradcam_samples(
@@ -351,11 +394,12 @@ def train_and_export() -> int:
         test_paths=te_paths,
         test_labels=te_labels,
         labels=labels,
-        out_dir=GRADCAM_DIR,
+        out_dir=gradcam_dir,
         num_samples=6,
     )
 
     metrics_payload = {
+        "model_version": model_version,
         "model_architecture": "MobileNetV3Small (ImageNet pretrained, include_preprocessing=True)",
         "quantization": "FP16 post-training quantization",
         "tflite_size_bytes": size_bytes,
@@ -370,10 +414,17 @@ def train_and_export() -> int:
         "test_3_stream_macro_f1": round(f1_3, 4),
         "gradcam_samples": gradcam_files,
     }
-    (REPORTS_DIR / "metrics.json").write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
-    print(f"[PASS] Saved metrics and evaluation figures to {REPORTS_DIR}.")
+    (reports_dir / "metrics.json").write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
+    print(f"[PASS] Saved metrics and evaluation figures to {reports_dir}.")
     return 0
 
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description="EcoSort MobileNetV3Small training & FP16 TFLite export")
+    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
+    args = parser.parse_args()
+    return train_and_export(model_version=args.model_version)
+
+
 if __name__ == "__main__":
-    raise SystemExit(train_and_export())
+    raise SystemExit(main())
