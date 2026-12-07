@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Verify exported mobile/assets/models/ecosort_v1.tflite contract, parity, and latency."""
+"""Verify exported EcoSort TFLite model contract, parity, latency, and v1-vs-v2 VN ablation."""
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -13,25 +15,17 @@ from PIL import Image
 import tensorflow as tf
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TFLITE_PATH = REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v1.tflite"
-TEST_CSV_PATH = REPO_ROOT / "ml" / "datasets" / "splits" / "test.csv"
-METRICS_PATH = REPO_ROOT / "ml" / "reports" / "metrics.json"
+RULES_PATH = REPO_ROOT / "knowledge_base" / "rules.json"
 MAX_BYTES = 5 * 1024 * 1024
 
 
-def verify_tflite() -> int:
-    """Validate TFLite tensor shapes, size budget, softmax output, parity, and CPU latency."""
-    print("======================================================================")
-    print("   EcoSort TFLite Model Contract & Inference Parity Verification      ")
-    print("======================================================================")
-
-    assert TFLITE_PATH.is_file(), f"Missing TFLite file: {TFLITE_PATH}"
-    size_bytes = TFLITE_PATH.stat().st_size
-    size_mb = size_bytes / (1024 * 1024)
-    assert size_bytes < MAX_BYTES, f"TFLite size {size_mb:.2f} MB exceeds 5.0 MB limit"
-    print(f"[PASS] File size: {size_mb:.2f} MB (< 5.00 MB limit).")
-
-    interpreter = tf.lite.Interpreter(model_path=str(TFLITE_PATH), num_threads=4)
+def _eval_model_on_rows(
+    model_path: Path,
+    rows: list[dict[str, str]],
+    idx_to_stream: dict[int, str],
+) -> dict[str, object]:
+    """Run TFLite C++ runtime on rows and return 20-class, 3-stream, per-class, and latency metrics."""
+    interpreter = tf.lite.Interpreter(model_path=str(model_path), num_threads=4)
     interpreter.allocate_tensors()
 
     input_details = interpreter.get_input_details()
@@ -40,32 +34,18 @@ def verify_tflite() -> int:
     assert list(input_details[0]["shape"]) == [1, 224, 224, 3], f"Bad input shape: {input_details[0]['shape']}"
     assert list(output_details[0]["shape"]) == [1, 20], f"Bad output shape: {output_details[0]['shape']}"
     assert input_details[0]["dtype"] == np.float32, f"Expected float32 input, got {input_details[0]['dtype']}"
-    print("[PASS] Tensor contract verified: [1, 224, 224, 3] float32 -> [1, 20] float32.")
 
     in_idx = input_details[0]["index"]
     out_idx = output_details[0]["index"]
-
-    if not TEST_CSV_PATH.is_file():
-        # Fallback synthetic smoke test if test split isn't present on disk
-        dummy = np.random.default_rng(42).uniform(0, 255, size=(1, 224, 224, 3)).astype(np.float32)
-        interpreter.set_tensor(in_idx, dummy)
-        interpreter.invoke()
-        probs = interpreter.get_tensor(out_idx)[0]
-        assert abs(float(np.sum(probs)) - 1.0) < 1e-2, f"Softmax sum invalid: {np.sum(probs)}"
-        print("[PASS] Synthetic inference smoke test passed.")
-        return 0
-
-    with TEST_CSV_PATH.open("r", encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-
-    # Run inference on all test images to measure exact TFLite accuracy & latency
-    eval_rows = rows
     latencies_ms: list[float] = []
-    correct = 0
+    correct_20 = 0
+    correct_3 = 0
+    per_class: dict[str, dict[str, int]] = defaultdict(lambda: {"correct": 0, "total": 0})
 
-    for row in eval_rows:
+    for row in rows:
         img_path = REPO_ROOT / row["filepath"]
         true_cls = int(row["class_index"])
+        item_id = row["item_id"]
         arr = np.asarray(
             Image.open(img_path).convert("RGB").resize((224, 224), resample=Image.Resampling.BILINEAR),
             dtype=np.float32,
@@ -76,29 +56,122 @@ def verify_tflite() -> int:
         interpreter.set_tensor(in_idx, tensor)
         interpreter.invoke()
         probs = interpreter.get_tensor(out_idx)[0]
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        latencies_ms.append(dt_ms)
+        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
 
         assert abs(float(np.sum(probs)) - 1.0) < 1e-2, f"Invalid softmax sum: {np.sum(probs)}"
-        if int(np.argmax(probs)) == true_cls:
-            correct += 1
+        pred_cls = int(np.argmax(probs))
+        per_class[item_id]["total"] += 1
+        if pred_cls == true_cls:
+            correct_20 += 1
+            per_class[item_id]["correct"] += 1
+        if idx_to_stream[pred_cls] == idx_to_stream[true_cls]:
+            correct_3 += 1
 
-    tflite_acc = correct / len(eval_rows)
-    mean_ms = float(np.mean(latencies_ms))
-    p95_ms = float(np.percentile(latencies_ms, 95))
-    print(f"[PASS] Evaluated {len(eval_rows)} test images via TFLite C++ runtime:")
-    print(f"       TFLite Top-1 Acc = {tflite_acc:.4f} | Mean Latency = {mean_ms:.2f} ms | p95 = {p95_ms:.2f} ms")
+    n = len(rows)
+    return {
+        "n_images": n,
+        "acc_20": round(correct_20 / n, 4),
+        "acc_3_stream": round(correct_3 / n, 4),
+        "mean_ms": round(float(np.mean(latencies_ms)), 3),
+        "p95_ms": round(float(np.percentile(latencies_ms, 95)), 3),
+        "per_class": {
+            k: {
+                "correct": v["correct"],
+                "total": v["total"],
+                "acc": round(v["correct"] / v["total"], 4),
+            }
+            for k, v in sorted(per_class.items())
+        },
+    }
 
-    if METRICS_PATH.is_file() and len(eval_rows) == len(rows):
-        keras_acc = float(json.loads(METRICS_PATH.read_text(encoding="utf-8"))["test_20_class_accuracy"])
-        diff = abs(tflite_acc - keras_acc)
+
+def verify_tflite(model_version: str = "v1") -> int:
+    """Validate TFLite tensor shapes, size budget, softmax output, parity, latency, and VN ablation."""
+    tflite_path = REPO_ROOT / "mobile" / "assets" / "models" / f"ecosort_{model_version}.tflite"
+    test_csv_path = (
+        REPO_ROOT / "ml" / "datasets" / ("splits_v2" if model_version == "v2" else "splits") / "test.csv"
+    )
+    reports_dir = REPO_ROOT / "ml" / "reports" / "v2" if model_version == "v2" else REPO_ROOT / "ml" / "reports"
+    metrics_path = reports_dir / "metrics.json"
+
+    print("======================================================================")
+    print(f"   EcoSort TFLite ({model_version}) Contract & Inference Parity Verification")
+    print("======================================================================")
+
+    assert tflite_path.is_file(), f"Missing TFLite file: {tflite_path}"
+    size_bytes = tflite_path.stat().st_size
+    size_mb = size_bytes / (1024 * 1024)
+    assert size_bytes < MAX_BYTES, f"TFLite size {size_mb:.2f} MB exceeds 5.0 MB limit"
+    print(f"[PASS] File size: {size_mb:.2f} MB (< 5.00 MB limit).")
+
+    kb = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+    idx_to_stream = {int(r["class_index"]): str(r["default_stream"]) for r in kb["rules"]}
+
+    if not test_csv_path.is_file():
+        interpreter = tf.lite.Interpreter(model_path=str(tflite_path), num_threads=4)
+        interpreter.allocate_tensors()
+        in_d, out_d = interpreter.get_input_details()[0], interpreter.get_output_details()[0]
+        assert list(in_d["shape"]) == [1, 224, 224, 3] and list(out_d["shape"]) == [1, 20]
+        dummy = np.random.default_rng(42).uniform(0, 255, size=(1, 224, 224, 3)).astype(np.float32)
+        interpreter.set_tensor(in_d["index"], dummy)
+        interpreter.invoke()
+        probs = interpreter.get_tensor(out_d["index"])[0]
+        assert abs(float(np.sum(probs)) - 1.0) < 1e-2
+        print("[PASS] Synthetic inference smoke test passed.")
+        return 0
+
+    with test_csv_path.open("r", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+
+    res = _eval_model_on_rows(tflite_path, rows, idx_to_stream)
+    print("[PASS] Tensor contract verified: [1, 224, 224, 3] float32 -> [1, 20] float32.")
+    print(f"[PASS] Evaluated {res['n_images']} test images via TFLite C++ runtime:")
+    print(
+        f"       TFLite Top-1 Acc = {res['acc_20']:.4f} | 3-Stream Acc = {res['acc_3_stream']:.4f} | "
+        f"Mean = {res['mean_ms']:.2f} ms | p95 = {res['p95_ms']:.2f} ms"
+    )
+
+    if metrics_path.is_file():
+        keras_acc = float(json.loads(metrics_path.read_text(encoding="utf-8"))["test_20_class_accuracy"])
+        diff = abs(float(res["acc_20"]) - keras_acc)
         assert diff <= 0.02, f"TFLite vs Keras accuracy drift too large: {diff:.4f}"
         print(f"[PASS] Keras vs TFLite parity verified (drift = {diff:.4f} <= 0.0200).")
+
+    if model_version == "v2":
+        vn_rows = [r for r in rows if r["source"] == "local_vn"]
+        v1_path = REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v1.tflite"
+        if vn_rows and v1_path.is_file():
+            v1_vn = _eval_model_on_rows(v1_path, vn_rows, idx_to_stream)
+            v2_vn = _eval_model_on_rows(tflite_path, vn_rows, idx_to_stream)
+            ablation = {
+                "held_out_vn_test_images": len(vn_rows),
+                "held_out_vn_test_objects": len({r["object_id"] for r in vn_rows}),
+                "v1_open_baseline_on_vn_test": v1_vn,
+                "v2_vn_hybrid_on_vn_test": v2_vn,
+                "delta_acc_20": round(float(v2_vn["acc_20"]) - float(v1_vn["acc_20"]), 4),
+                "delta_acc_3_stream": round(float(v2_vn["acc_3_stream"]) - float(v1_vn["acc_3_stream"]), 4),
+            }
+            out_path = reports_dir / "v1_vs_v2_vn_ablation.json"
+            out_path.write_text(json.dumps(ablation, indent=2), encoding="utf-8")
+            print(
+                f"[ABLATION] Real-VN Held-Out Test (n={len(vn_rows)} imgs, {ablation['held_out_vn_test_objects']} objs): "
+                f"v1={v1_vn['acc_20']:.4f} (3-stream {v1_vn['acc_3_stream']:.4f}) -> "
+                f"v2={v2_vn['acc_20']:.4f} (3-stream {v2_vn['acc_3_stream']:.4f}) | "
+                f"delta_20={ablation['delta_acc_20']:+.4f}, delta_3={ablation['delta_acc_3_stream']:+.4f}"
+            )
+            print(f"[PASS] Saved ablation report to {out_path}.")
 
     print("======================================================================")
     print("ALL TFLITE VERIFICATION CHECKS PASSED (EXIT CODE 0)")
     return 0
 
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description="EcoSort TFLite Contract & Parity Verification")
+    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
+    args = parser.parse_args()
+    return verify_tflite(model_version=args.model_version)
+
+
 if __name__ == "__main__":
-    raise SystemExit(verify_tflite())
+    raise SystemExit(main())

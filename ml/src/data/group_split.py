@@ -16,6 +16,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 MANIFEST_PATH = REPO_ROOT / "ml" / "datasets" / "manifest.csv"
 SPLITS_DIR = REPO_ROOT / "ml" / "datasets" / "splits"
 REPORT_PATH = REPO_ROOT / "ml" / "reports" / "split_verification.json"
+V2_MANIFEST_PATH = REPO_ROOT / "ml" / "datasets" / "manifest_v2.csv"
+V2_SPLITS_DIR = REPO_ROOT / "ml" / "datasets" / "splits_v2"
+V2_REPORT_PATH = REPO_ROOT / "ml" / "reports" / "v2" / "split_verification.json"
 
 
 @dataclass(frozen=True)
@@ -124,6 +127,11 @@ def verify_splits(splits_dir: Path = SPLITS_DIR) -> dict[str, object]:
     assert {e.class_index for e in test} == expected_classes, "Missing classes in test split"
 
     total = len(train) + len(val) + len(test)
+    local_vn_counts = {
+        "train": sum(1 for e in train if e.source == "local_vn"),
+        "val": sum(1 for e in val if e.source == "local_vn"),
+        "test": sum(1 for e in test if e.source == "local_vn"),
+    }
     report: dict[str, object] = {
         "total_images": total,
         "train_images": len(train),
@@ -135,6 +143,7 @@ def verify_splits(splits_dir: Path = SPLITS_DIR) -> dict[str, object]:
         "unique_objects_train": len(train_objs),
         "unique_objects_val": len(val_objs),
         "unique_objects_test": len(test_objs),
+        "local_vn_images": local_vn_counts,
         "overlap_train_val": 0,
         "overlap_train_test": 0,
         "overlap_val_test": 0,
@@ -149,12 +158,17 @@ def verify_splits(splits_dir: Path = SPLITS_DIR) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="EcoSort Object-Level GroupShuffleSplit")
     parser.add_argument("--verify-only", action="store_true", help="Only verify existing split CSVs")
+    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
 
+    manifest = V2_MANIFEST_PATH if args.model_version == "v2" else MANIFEST_PATH
+    splits = V2_SPLITS_DIR if args.model_version == "v2" else SPLITS_DIR
+    report = V2_REPORT_PATH if args.model_version == "v2" else REPORT_PATH
+
     if args.verify_only:
-        verify_splits()
+        verify_splits(splits_dir=splits)
     else:
-        run_group_split()
+        run_group_split(manifest_path=manifest, splits_dir=splits, report_path=report)
     return 0
 
 

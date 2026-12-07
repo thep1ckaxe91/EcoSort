@@ -1,0 +1,104 @@
+{
+  "held_out_vn_test_images": 90,
+  "held_out_vn_test_objects": 18,
+  "v1_open_baseline_on_vn_test": {
+    "n_images": 90,
+    "acc_20": 0.2556,
+    "acc_3_stream": 0.6111,
+    "mean_ms": 0.801,
+    "p95_ms": 0.951,
+    "per_class": {
+      "coc_nhua_tra_sua": {
+        "correct": 1,
+        "total": 10,
+        "acc": 0.1
+      },
+      "giay_an_da_qua_su_dung": {
+        "correct": 0,
+        "total": 10,
+        "acc": 0.0
+      },
+      "hop_sua_giay": {
+        "correct": 4,
+        "total": 15,
+        "acc": 0.2667
+      },
+      "hop_xop_dung_thuc_an": {
+        "correct": 0,
+        "total": 5,
+        "acc": 0.0
+      },
+      "rau_cu_qua_thua": {
+        "correct": 5,
+        "total": 10,
+        "acc": 0.5
+      },
+      "thuc_an_thua_com_canh": {
+        "correct": 2,
+        "total": 10,
+        "acc": 0.2
+      },
+      "tui_nilon_ban": {
+        "correct": 10,
+        "total": 15,
+        "acc": 0.6667
+      },
+      "vo_goi_mi_bim_bim": {
+        "correct": 1,
+        "total": 15,
+        "acc": 0.0667
+      }
+    }
+  },
+  "v2_vn_hybrid_on_vn_test": {
+    "n_images": 90,
+    "acc_20": 0.6444,
+    "acc_3_stream": 0.7444,
+    "mean_ms": 0.807,
+    "p95_ms": 0.947,
+    "per_class": {
+      "coc_nhua_tra_sua": {
+        "correct": 8,
+        "total": 10,
+        "acc": 0.8
+      },
+      "giay_an_da_qua_su_dung": {
+        "correct": 10,
+        "total": 10,
+        "acc": 1.0
+      },
+      "hop_sua_giay": {
+        "correct": 15,
+        "total": 15,
+        "acc": 1.0
+      },
+      "hop_xop_dung_thuc_an": {
+        "correct": 1,
+        "total": 5,
+        "acc": 0.2
+      },
+      "rau_cu_qua_thua": {
+        "correct": 0,
+        "total": 10,
+        "acc": 0.0
+      },
+      "thuc_an_thua_com_canh": {
+        "correct": 2,
+        "total": 10,
+        "acc": 0.2
+      },
+      "tui_nilon_ban": {
+        "correct": 9,
+        "total": 15,
+        "acc": 0.6
+      },
+      "vo_goi_mi_bim_bim": {
+        "correct": 13,
+        "total": 15,
+        "acc": 0.8667
+      }
+    }
+  },
+  "delta_acc_20": 0.3888,
+  "delta_acc_3_stream": 0.1333
+}

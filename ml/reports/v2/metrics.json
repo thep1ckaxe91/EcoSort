@@ -1,0 +1,23 @@
+{
+  "model_version": "v2",
+  "model_architecture": "MobileNetV3Small (ImageNet pretrained, include_preprocessing=True)",
+  "quantization": "FP16 post-training quantization",
+  "tflite_size_bytes": 1929752,
+  "tflite_size_mb": 1.84,
+  "train_samples": 1979,
+  "val_samples": 418,
+  "test_samples": 452,
+  "epochs_finetuned": 13,
+  "test_20_class_accuracy": 0.7898,
+  "test_20_class_macro_f1": 0.7255,
+  "test_3_stream_accuracy": 0.9027,
+  "test_3_stream_macro_f1": 0.7774,
+  "gradcam_samples": [
+    "ml/reports/v2/gradcam_samples/gradcam_0_chai_nhua_pet.png",
+    "ml/reports/v2/gradcam_samples/gradcam_1_lon_nhom.png",
+    "ml/reports/v2/gradcam_samples/gradcam_2_hop_sua_giay.png",
+    "ml/reports/v2/gradcam_samples/gradcam_3_giay_bao_sach_vo.png",
+    "ml/reports/v2/gradcam_samples/gradcam_4_thung_bia_carton.png",
+    "ml/reports/v2/gradcam_samples/gradcam_5_chai_lo_thuy_tinh.png"
+  ]
+}
