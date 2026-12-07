@@ -17,6 +17,18 @@ class ResultCard extends StatefulWidget {
   /// Khi bật, thẻ KHÔNG gửi thông báo TalkBack nữa để tránh hai giọng nói chồng nhau.
   final bool autoSpeak;
 
+  /// Đánh dấu cảnh báo đỏ nếu vật phẩm (hoặc nhánh trạng thái) là chất thải nguy hại.
+  final bool isHazardous;
+
+  /// Trích dẫn pháp lý CV 9368/BTNMT-KSONMT phục vụ mục "Vì sao?".
+  final String? legalCitation;
+
+  /// Độ tin cậy suy luận TFLite (0.0..1.0) hiển thị tùy chọn trên thẻ.
+  final double? confidence;
+
+  /// Câu thoại TTS tự nhiên riêng từ `rules.json` (fallback về [_spokenText] nếu null).
+  final String? ttsText;
+
   const ResultCard({
     super.key,
     required this.itemName,
@@ -25,6 +37,10 @@ class ResultCard extends StatefulWidget {
     this.onClose,
     this.onReportWrong,
     this.autoSpeak = false,
+    this.isHazardous = false,
+    this.legalCitation,
+    this.confidence,
+    this.ttsText,
   });
 
   @override
@@ -33,6 +49,7 @@ class ResultCard extends StatefulWidget {
 
 class _ResultCardState extends State<ResultCard> {
   String get _spokenText =>
+      widget.ttsText ??
       '${widget.itemName}: ${widget.stream.displayName}. ${widget.instructions}';
 
   @override
@@ -85,7 +102,12 @@ class _ResultCardState extends State<ResultCard> {
   @override
   Widget build(BuildContext context) {
     final stream = widget.stream;
-    final badgeFg = _onColor(stream.color);
+    final accentColor = widget.isHazardous ? AppColors.hazardous : stream.color;
+    final badgeIcon =
+        widget.isHazardous ? Icons.warning_amber_rounded : stream.icon;
+    final badgeLabel =
+        widget.isHazardous ? 'Chất thải nguy hại' : stream.displayName;
+    final badgeFg = _onColor(accentColor);
     final maxHeight = MediaQuery.of(context).size.height * 0.45;
 
     return ConstrainedBox(
@@ -96,7 +118,7 @@ class _ResultCardState extends State<ResultCard> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
-            color: stream.color.withValues(alpha: 0.4),
+            color: accentColor.withValues(alpha: 0.4),
             width: 1.5,
           ),
         ),
@@ -116,17 +138,17 @@ class _ResultCardState extends State<ResultCard> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: stream.color,
+                        color: accentColor,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(stream.icon, color: badgeFg, size: 18),
+                          Icon(badgeIcon, color: badgeFg, size: 18),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              stream.displayName,
+                              badgeLabel,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -185,6 +207,33 @@ class _ResultCardState extends State<ResultCard> {
                           color: AppColors.textSecondary,
                         ),
                       ),
+                      if (widget.confidence != null ||
+                          widget.legalCitation != null) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            if (widget.confidence != null)
+                              Text(
+                                'Tin cậy: ${(widget.confidence! * 100).round()}%',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            if (widget.legalCitation != null)
+                              Text(
+                                '• ${widget.legalCitation!}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
