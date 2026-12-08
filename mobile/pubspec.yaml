@@ -67,7 +67,7 @@ flutter:
   assets:
     - assets/kb/rules.json
     - assets/kb/labels.txt
-    - assets/models/ecosort_v1.tflite
+    - assets/models/ecosort_v2.tflite
 
   # To add assets to your application, add an assets section, like this:
   # assets:

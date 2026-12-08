@@ -68,6 +68,33 @@ void main() {
       expect(tensor[2], closeTo(50.0, 1.0));
     });
 
+    test('preprocessImageBytesToFloat32 center-crops rectangular frames to square', () {
+      // Wide 120x60 frame: center 60x60 is red (240, 10, 10), outer bands are blue (10, 10, 240).
+      final rect = img.Image(width: 120, height: 60);
+      for (var y = 0; y < 60; y++) {
+        for (var x = 0; x < 120; x++) {
+          final isCenter = x >= 30 && x < 90;
+          rect.setPixelRgb(
+            x,
+            y,
+            isCenter ? 240 : 10,
+            10,
+            isCenter ? 10 : 240,
+          );
+        }
+      }
+      final pngBytes = Uint8List.fromList(img.encodePng(rect));
+      final tensor = TfliteWasteClassifier.preprocessImageBytesToFloat32(pngBytes);
+
+      expect(tensor.length, 224 * 224 * 3);
+      // Corner and center pixels after square center-crop should retain red channel, not blue edges.
+      expect(tensor[0], greaterThan(220.0));
+      expect(tensor[2], lessThan(25.0));
+      final midOffset = (112 * 224 + 112) * 3;
+      expect(tensor[midOffset], greaterThan(220.0));
+      expect(tensor[midOffset + 2], lessThan(25.0));
+    });
+
     testWidgets('ResultCard renders hazardous warning (#B42318), confidence, and legal citation',
         (tester) async {
       await tester.pumpWidget(

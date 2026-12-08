@@ -8,11 +8,11 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 import 'classifier_model.dart';
 import 'waste_classifier.dart';
 
-/// Triển khai suy luận on-device thực tế bằng `tflite_flutter` cho `ecosort_v1.tflite`.
+/// Triển khai suy luận on-device thực tế bằng `tflite_flutter` cho `ecosort_v2.tflite`.
 /// Mô hình MobileNetV3Small đã tích hợp lớp tiền xử lý bên trong đồ thị, nên tensor đầu vào
 /// nhận trực tiếp `[1, 224, 224, 3]` giá trị float32 RGB trong khoảng `[0.0, 255.0]`.
 class TfliteWasteClassifier implements WasteClassifier {
-  static const String defaultModelAssetPath = 'assets/models/ecosort_v1.tflite';
+  static const String defaultModelAssetPath = 'assets/models/ecosort_v2.tflite';
   static const String defaultLabelsAssetPath = 'assets/kb/labels.txt';
   static const int inputSize = 224;
 
@@ -63,15 +63,27 @@ class TfliteWasteClassifier implements WasteClassifier {
     }
   }
 
-  /// Giải mã ảnh JPEG/PNG, resize song tuyến tính về 224x224 và trả về mảng phẳng float32 `[0, 255]`.
+  /// Giải mã ảnh JPEG/PNG, chuẩn hoá hướng EXIF, crop vuông giữa khung hình (khớp viewfinder)
+  /// rồi resize song tuyến tính về 224x224 và trả về mảng phẳng float32 `[0, 255]`.
   static Float32List preprocessImageBytesToFloat32(Uint8List imageBytes) {
     final decoded = img.decodeImage(imageBytes);
     if (decoded == null) {
       throw const FormatException('Không thể giải mã dữ liệu ảnh đầu vào.');
     }
 
+    final oriented = img.bakeOrientation(decoded);
+    final cropSize =
+        oriented.width < oriented.height ? oriented.width : oriented.height;
+    final cropped = img.copyCrop(
+      oriented,
+      x: (oriented.width - cropSize) ~/ 2,
+      y: (oriented.height - cropSize) ~/ 2,
+      width: cropSize,
+      height: cropSize,
+    );
+
     final resized = img.copyResize(
-      decoded,
+      cropped,
       width: inputSize,
       height: inputSize,
       interpolation: img.Interpolation.linear,

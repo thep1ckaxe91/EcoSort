@@ -341,16 +341,19 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
 
   void _showBenchmarkDialog() {
     final summary = _benchmarkLogger.summarize();
+    final totalReports = _feedbackRepository?.loadAllReports().length ?? 0;
+    final pendingReports = _feedbackRepository?.getPendingReports().length ?? 0;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hiệu năng Suy luận On-Device'),
+        title: const Text('Hiệu năng & Nhật ký Offline (v2)'),
         content: Text(
           'Số mẫu đã đo: ${summary.sampleCount}\n'
           'Inference p50 / p95: ${summary.p50InferenceMs.toStringAsFixed(1)} ms / ${summary.p95InferenceMs.toStringAsFixed(1)} ms\n'
           'Tổng thời gian p95: ${summary.p95TaskTimeMs.toStringAsFixed(0)} ms\n'
           'Mẫu < 60% tin cậy: ${summary.lowConfidenceCount}\n'
-          'Đạt mục tiêu <= 200ms: ${summary.meetsInferenceLatencyTarget ? "ĐẠT" : "CHƯA CÓ MẪU / VƯỢT"}',
+          'Đạt mục tiêu <= 200ms: ${summary.meetsInferenceLatencyTarget ? "ĐẠT" : "CHƯA CÓ MẪU / VƯỢT"}\n'
+          'Phản hồi sai offline: $pendingReports chờ đồng bộ ($totalReports tổng)',
         ),
         actions: [
           TextButton(
