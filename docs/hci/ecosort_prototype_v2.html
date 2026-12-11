@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSort — prototype v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EFE7; --surface:#FBFAF6; --ink:#1B1A17;
+    --ink2:rgba(27,26,23,.76); --ink3:rgba(27,26,23,.66); --line:rgba(27,26,23,.12);
+    --cam:#C2410C; --xanh:#2E7D32; --xam:#4B5563; --nguy:#B42318;
+    --fs-s:13px; --fs-m:16px; --fs-l:20px; --fs-xl:28px; --btn:52px;
+  }
+  .big{ --fs-s:15px; --fs-m:19px; --fs-l:24px; --fs-xl:34px; --btn:64px; }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-weight:500;background:#E4E0D6;color:var(--ink);
+       min-height:100vh;display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:40px 24px;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{display:block}
+
+  /* ---------- presenter panel (outside the phone) ---------- */
+  .panel{width:300px;font-size:13px;line-height:1.5;position:sticky;top:40px}
+  .panel h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .panel .lead{color:var(--ink2);margin:4px 0 24px}
+  .panel h3{font-size:13px;font-weight:700;margin:24px 0 8px}
+  .scn{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .scn button{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .scn button span:last-child{color:var(--ink3)}
+  .scn button[aria-pressed=true]{font-weight:700}
+  .scn button[aria-pressed=true] span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+  .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+  .sw-toggle{width:40px;height:24px;border-radius:12px;background:rgba(27,26,23,.2);position:relative;transition:background .2s}
+  .sw-toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw-toggle[aria-checked=true]{background:var(--ink)}
+  .sw-toggle[aria-checked=true]::after{transform:translateX(16px)}
+  .trace{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .trace .num{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  .trace .path{color:var(--ink2);margin-top:8px;min-height:40px}
+  .panel .foot{color:var(--ink3);margin-top:24px}
+
+  /* ---------- phone ---------- */
+  .phone{width:390px;height:812px;background:#0E0E0D;border-radius:52px;padding:10px;flex-shrink:0;box-shadow:0 24px 64px rgba(60,50,30,.22)}
+  .screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#1F1E1B;color:#F2EFE7}
+
+  .statusbar{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 32px;font-size:14px;font-weight:700;z-index:5}
+  .topbar{position:absolute;top:48px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 20px;z-index:5}
+  .wordmark{font-weight:700;font-size:var(--fs-m);letter-spacing:-.01em}
+  .chip-btn{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.12);font-size:var(--fs-s)}
+  .chip-btn svg{width:18px;height:18px}
+
+  /* viewfinder */
+  .viewfinder{position:absolute;top:96px;left:0;right:0;bottom:200px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .frame{position:relative;width:248px;height:248px;display:flex;align-items:center;justify-content:center}
+  .frame i{position:absolute;width:32px;height:32px;border-color:rgba(242,239,231,.8);border-style:solid;border-width:0}
+  .frame i:nth-child(1){top:0;left:0;border-top-width:3px;border-left-width:3px;border-top-left-radius:16px}
+  .frame i:nth-child(2){top:0;right:0;border-top-width:3px;border-right-width:3px;border-top-right-radius:16px}
+  .frame i:nth-child(3){bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-bottom-left-radius:16px}
+  .frame i:nth-child(4){bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-bottom-right-radius:16px}
+  .frame.scanning i{animation:pinch .7s ease-in-out infinite alternate}
+  @keyframes pinch{to{transform:scale(.86);border-color:#fff}}
+  .art{width:136px;height:136px;color:#E9E5DB}
+  .art.blurred{filter:blur(5px);opacity:.7}
+  .vf-hint{margin-top:24px;font-size:var(--fs-s);color:rgba(242,239,231,.72);text-align:center;padding:0 40px}
+
+  /* camera controls */
+  .controls{position:absolute;left:0;right:0;bottom:0;height:200px;background:#141412;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:16px}
+  .ctrl-row{display:flex;justify-content:space-around;align-items:center;padding:0 24px}
+  .ctrl{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:var(--fs-s);color:rgba(242,239,231,.85);min-width:72px}
+  .ctrl .disc{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+  .ctrl .disc svg{width:24px;height:24px}
+  .shutter{width:80px;height:80px;border-radius:50%;border:4px solid #F2EFE7;padding:4px}
+  .shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#F2EFE7;transition:transform .12s}
+  .shutter:active span{transform:scale(.9)}
+  .today{text-align:center;font-size:var(--fs-s);color:rgba(242,239,231,.56)}
+  .today b{color:#F2EFE7;font-weight:700}
+
+  /* sheets */
+  .scrim{position:absolute;inset:0;background:rgba(14,14,13,.48);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--surface);color:var(--ink);
+         border-radius:28px 28px 0 0;padding:0 20px 32px;transform:translateY(calc(100% + 48px));transition:transform .34s cubic-bezier(.2,.8,.2,1);z-index:11;
+         box-shadow:0 -8px 32px rgba(40,30,10,.18)}
+  .sheet.open{transform:translateY(0)}
+  .sheet{scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+  .grab{height:28px;display:flex;justify-content:center;align-items:center;cursor:grab;touch-action:none;position:sticky;top:0;background:var(--surface);z-index:1}
+  .grab::before{content:"";width:40px;height:4px;border-radius:2px;background:rgba(27,26,23,.2)}
+
+  .eyebrow{font-size:var(--fs-s);color:var(--ink3);margin-bottom:8px}
+  .h-l{font-size:var(--fs-l);font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .h-xl{font-size:var(--fs-xl);font-weight:700;line-height:1.15;letter-spacing:-.02em}
+  .body{font-size:var(--fs-m);line-height:1.5;color:var(--ink2)}
+  .small{font-size:var(--fs-s);line-height:1.5;color:var(--ink3)}
+  .stack-8>*+*{margin-top:8px}
+  .stack-12>*+*{margin-top:12px}
+  .mt-24{margin-top:24px}.mt-16{margin-top:16px}.mt-8{margin-top:8px}
+
+  /* answer options */
+  .opt{width:100%;min-height:calc(var(--btn) + 20px);display:flex;align-items:center;gap:16px;text-align:left;
+       padding:12px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--line);transition:border-color .15s,transform .1s}
+  .opt:hover{border-color:rgba(27,26,23,.4)}
+  .opt:active{transform:scale(.98)}
+  .opt .t{flex:1}
+  .opt .t b{display:block;font-size:var(--fs-m);font-weight:700}
+  .opt .t span{display:block;font-size:var(--fs-s);color:var(--ink3);margin-top:2px}
+  .opt .mini{width:48px;height:48px;flex-shrink:0;border-radius:10px;overflow:hidden}
+  .dest{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);color:var(--ink2);white-space:nowrap}
+  .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
+  .btn{width:100%;min-height:var(--btn);border-radius:16px;font-size:var(--fs-m);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+  .btn-primary{background:var(--ink);color:var(--surface)}
+  .btn-ghost{background:transparent;color:var(--ink2);border:1.5px solid var(--line)}
+  .btn-quiet{color:var(--ink2);text-decoration:underline;text-underline-offset:4px;min-height:44px;width:100%;font-size:var(--fs-m)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .tool{min-height:var(--btn);border-radius:14px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:var(--fs-s);color:var(--ink2);padding:6px 4px}
+  .tool svg{width:20px;height:20px}
+
+  /* result */
+  .bin{border-radius:20px;padding:20px;color:#fff;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .bin .k{font-size:var(--fs-s);opacity:.86}
+  .bin .n{font-size:var(--fs-xl);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:4px 0}
+  .bin .g{font-size:var(--fs-s);opacity:.86}
+  .bin svg{width:48px;height:48px;flex-shrink:0;opacity:.95}
+  .note{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-s);line-height:1.5;color:var(--ink2);background:rgba(27,26,23,.05);border-radius:12px;padding:12px}
+  .note svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+  .todo .lbl{font-size:var(--fs-s);color:var(--ink3);margin-bottom:4px}
+  .todo p{font-size:var(--fs-m);line-height:1.5;font-weight:700}
+  details.why{border-top:1px solid var(--line);padding-top:12px}
+  details.why summary{list-style:none;font-size:var(--fs-s);color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px}
+  details.why summary::-webkit-details-marker{display:none}
+  details.why summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+  details.why[open] summary::after{transform:rotate(225deg)}
+  details.why p{font-size:var(--fs-s);line-height:1.6;color:var(--ink2);margin-top:4px}
+
+  .parts{list-style:none;border-top:1px solid var(--line)}
+  .parts li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .parts .bar{width:6px;align-self:stretch;border-radius:3px;flex-shrink:0}
+  .parts .t{flex:1}
+  .parts b{display:block;font-size:var(--fs-m)}
+  .parts .t>span{display:block;font-size:var(--fs-s);color:var(--ink3);margin-top:2px}
+  .parts em{font-style:normal;font-weight:700;font-size:var(--fs-s);white-space:nowrap}
+
+  .steps{list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;display:flex;gap:12px;font-size:var(--fs-m);line-height:1.45;padding:6px 0}
+  .steps li::before{content:counter(s);flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(27,26,23,.08);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .places{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .places div{display:flex;justify-content:space-between;padding:12px 16px;font-size:var(--fs-s)}
+  .places div+div{border-top:1px solid var(--line)}
+  .places b{font-weight:700;color:var(--ink)}
+  .places span{color:var(--ink3)}
+
+  .pick{width:100%;display:flex;align-items:center;gap:12px;min-height:var(--btn);padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:var(--fs-m)}
+  .pick .ic{width:40px;height:40px;border-radius:10px;background:#2A2925;color:#E9E5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pick .ic svg{width:28px;height:28px}
+  .pick .chev{margin-left:auto;color:var(--ink3)}
+
+  /* listening */
+  .wave{display:flex;gap:6px;align-items:center;justify-content:center;height:56px}
+  .wave i{width:6px;height:16px;border-radius:3px;background:var(--ink);animation:wv .9s ease-in-out infinite}
+  .wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}
+  @keyframes wv{50%{height:44px}}
+  .quote{font-size:var(--fs-l);font-weight:700;text-align:center;min-height:32px}
+
+  /* search screen */
+  .search{position:absolute;inset:0;background:var(--surface);color:var(--ink);z-index:20;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding:56px 20px 24px;overflow-y:auto}
+  .search.open{transform:none}
+  .search{scrollbar-width:none}.search::-webkit-scrollbar{display:none}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .cat{min-height:calc(var(--btn) + 16px);border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .cat:hover{border-color:rgba(27,26,23,.4)}
+  .cat b{font-size:var(--fs-m);font-weight:700;line-height:1.25}
+  .cat span{font-size:var(--fs-s);color:var(--ink3);line-height:1.35}
+  .big .cats{grid-template-columns:1fr}
+  .guide{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-s);line-height:1.5;background:#FFF6E0;border:1px solid #EBD9A8;border-radius:12px;padding:12px;margin-top:8px}
+  .guide svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+  .back{display:flex;align-items:center;gap:4px;min-height:44px;font-size:var(--fs-m);color:var(--ink2);margin-left:-6px}
+  .back svg{width:22px;height:22px}
+  .field{display:flex;align-items:center;gap:8px;height:var(--btn);border-radius:16px;border:1.5px solid rgba(27,26,23,.3);padding:0 8px 0 16px;background:#fff;margin-top:8px}
+  .field input{flex:1;border:0;outline:0;font:inherit;font-size:var(--fs-m);background:transparent;color:var(--ink);min-width:0}
+  .field button{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+  .field button svg{width:20px;height:20px}
+  .banner{font-size:var(--fs-s);line-height:1.5;background:rgba(27,26,23,.06);border-radius:12px;padding:12px;margin-top:16px;color:var(--ink2)}
+
+  /* toast + caption */
+  .toast{position:absolute;left:20px;right:20px;top:100px;z-index:30;background:var(--ink);color:var(--surface);border-radius:14px;padding:12px 16px;font-size:var(--fs-s);line-height:1.45;
+         opacity:0;transform:translateY(-8px);transition:all .25s;pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+  .caption{position:absolute;left:20px;right:20px;top:100px;z-index:29;background:#fff;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:var(--fs-s);line-height:1.45;
+           display:flex;gap:12px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(-8px);transition:all .25s;pointer-events:none}
+  .caption.on{opacity:1;transform:none}
+  .caption svg{width:18px;height:18px;flex-shrink:0;margin-top:1px}
+
+  @media (max-width:820px){body{flex-direction:column;align-items:center}.panel{position:static;width:390px}}
+</style>
+</head>
+<body>
+
+<!-- ============ PRESENTER PANEL ============ -->
+<aside class="panel">
+  <h1>EcoSort, prototype v2</h1>
+  <p class="lead">Mỗi kịch bản là một nhánh trong user flow v2. Chọn kịch bản rồi bấm <b>Chụp</b> trên điện thoại. Xem phân tích ở <code>DANH_GIA_USER_FLOW.md</code>.</p>
+
+  <h3>Kịch bản</h3>
+  <div class="scn" id="scnList"></div>
+
+  <h3>Cài đặt</h3>
+  <div class="tg"><span>Chữ to, nút to</span><button class="sw-toggle" role="switch" aria-checked="false" id="tgBig" aria-label="Chữ to"></button></div>
+  <div class="tg"><span>Đọc to (mặc định tắt)</span><button class="sw-toggle" role="switch" aria-checked="false" id="tgTts" aria-label="Đọc to"></button></div>
+
+  <h3>Lượt này</h3>
+  <div class="trace">
+    <div class="num"><span id="tapCount">0</span> <span style="font-size:13px;font-weight:500;color:var(--ink3)">lần chạm</span></div>
+    <div class="path" id="pathLog">Chưa bắt đầu</div>
+  </div>
+  <p class="foot">Nhóm và cách xử lý lấy theo CV 9368/BTNMT-KSONMT (02/11/2023). Văn bản này không quy định màu thùng; cam, xanh, xám chỉ là ví dụ, mỗi địa phương có thể khác. Chữ trắng trên cả bốn màu đạt tương phản ≥ 4.5:1.</p>
+</aside>
+
+<!-- ============ PHONE ============ -->
+<div class="phone">
+  <div class="screen" id="screen">
+
+    <div class="statusbar"><span>9:41</span><span>5G</span></div>
+    <div class="topbar">
+      <span class="wordmark">EcoSort</span>
+      <button class="chip-btn" id="ttsBtn" data-tap aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="ttsWave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" opacity=".35"/></svg>
+        <span id="ttsLabel">Đọc to: tắt</span>
+      </button>
+    </div>
+
+    <div class="viewfinder">
+      <div class="frame" id="frame"><i></i><i></i><i></i><i></i><div class="art" id="art"></div></div>
+      <p class="vf-hint" id="vfHint">Đưa món đồ vào khung rồi bấm Chụp</p>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-row">
+        <button class="ctrl" data-tap onclick="startVoice()">
+          <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>Nói
+        </button>
+        <button class="ctrl" data-tap onclick="startScan()" aria-label="Chụp">
+          <span class="shutter"><span></span></span>Chụp
+        </button>
+        <button class="ctrl" data-tap onclick="openSearch(false)">
+          <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span>Gõ tên
+        </button>
+      </div>
+      <p class="today">Hôm nay đã phân loại <b id="todayCount">3</b> món</p>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+
+    <section class="sheet" id="sheetAsk"   data-dismiss="unsure"><div class="grab"></div><div class="content"></div></section>
+    <section class="sheet" id="sheetLow"   data-dismiss="camera"><div class="grab"></div><div class="content"></div></section>
+    <section class="sheet" id="sheetResult" data-dismiss="camera"><div class="grab"></div><div class="content"></div></section>
+    <section class="sheet" id="sheetReport" data-dismiss="result"><div class="grab"></div><div class="content"></div></section>
+    <section class="sheet" id="sheetListen" data-dismiss="camera"><div class="grab"></div><div class="content"></div></section>
+
+    <section class="search" id="search">
+      <button class="back" data-tap onclick="searchBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg><span id="backLabel">Camera</span></button>
+      <h2 class="h-l mt-8" id="searchTitle">Món này là gì?</h2>
+      <div class="field">
+        <input id="q" placeholder="Ví dụ: hộp sữa, pin, ly trà sữa" autocomplete="off">
+        <button data-tap onclick="closeSearch();startVoice()" aria-label="Nói"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <div id="permBanner" class="banner" hidden>EcoSort chưa được dùng camera. Bạn vẫn có thể gõ hoặc nói tên món. Muốn bật camera, vào Cài đặt › EcoSort › Camera.</div>
+      <div id="searchList" class="mt-16"></div>
+    </section>
+
+    <div class="caption" id="caption"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span id="captionText"></span></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const ART = {
+  box:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M18 52h84l-8 44a6 6 0 0 1-6 5H32a6 6 0 0 1-6-5z"/><path d="M14 52h92l-6-14H20z"/><path d="M40 70h40" opacity=".5"/></svg>`,
+  bag:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M30 22l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5v76l-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5z"/><circle cx="60" cy="58" r="12" opacity=".5"/></svg>`,
+  cup:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M32 34h56l-8 70H40z"/><path d="M28 34h64"/><path d="M66 34 78 8"/><circle cx="50" cy="90" r="3.5"/><circle cx="62" cy="94" r="3.5"/><circle cx="70" cy="86" r="3.5"/><path d="M36 54h48" opacity=".5"/></svg>`,
+  battery:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="40" y="24" width="40" height="80" rx="7"/><rect x="51" y="15" width="18" height="9" rx="2"/><path d="M60 50v16M52 58h16"/><path d="M52 86h16" opacity=".5"/></svg>`,
+  bulb:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M60 16a28 28 0 0 0-16 51c4 3 6 7 6 11v6h20v-6c0-4 2-8 6-11a28 28 0 0 0-16-51z"/><path d="M50 92h20M52 100h16M56 108h8"/><path d="M52 56l8 8 8-8" opacity=".5"/></svg>`,
+  egg:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 74c0-22 12-42 26-42 6 0 10 4 12 9l-6 8 8 6-4 9h-36z"/><path d="M98 74c0-22-12-42-26-42-3 0-6 1-8 3"/><path d="M18 74h84c-4 18-20 28-42 28S22 92 18 74z"/></svg>`,
+  banana:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 70c18 30 66 30 80-30-14 30-56 36-80 30z"/><path d="M102 40l4-10"/><path d="M36 82c6 4 14 6 22 6" opacity=".5"/></svg>`
+};
+const MINI = {
+  foil:`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#C9CDD2"/><path d="M-8 40 40-8M0 52 52 0M8 56 56 8" stroke="#F4F5F6" stroke-width="5" opacity=".85"/><path d="M-4 20 20-4" stroke="#A6ABB2" stroke-width="3"/></svg>`,
+  plain:`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#EEF1EC"/><path d="M10 14c8 4 20 4 28 0M10 26c8 4 20 4 28 0M10 38c8 4 20 4 28 0" stroke="#C8CEC5" stroke-width="2" fill="none"/></svg>`,
+  dirtybox:`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#ECEBE6"/>
+    <path d="M7 19h34l-3 19a3 3 0 0 1-3 2.5H13a3 3 0 0 1-3-2.5z" fill="#D9B98A" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M5 19h38l-3-7H8z" fill="#E6C99C" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="17" cy="27" rx="5" ry="3.4" fill="#9A6A2A" opacity=".75"/>
+    <ellipse cx="30" cy="32" rx="6" ry="3" fill="#9A6A2A" opacity=".6"/>
+    <path d="M25 24c1-1.6 3-1.6 3.6 0" stroke="#B5432A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="35" cy="25" r="1.6" fill="#F7F3E9" stroke="#1B1A17" stroke-width="1"/><circle cx="12" cy="34" r="1.3" fill="#F7F3E9" stroke="#1B1A17" stroke-width="1"/></svg>`,
+  cleanbox:`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#ECEBE6"/>
+    <path d="M7 19h34l-3 19a3 3 0 0 1-3 2.5H13a3 3 0 0 1-3-2.5z" fill="#E3C79B" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M5 19h38l-3-7H8z" fill="#EDD5AD" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M17 29.5l4.5 4.5L31 24.5" stroke="#1B1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  tube:`<svg viewBox="0 0 48 48" fill="none" stroke="#1B1A17" stroke-width="2" stroke-linecap="round"><rect width="48" height="48" fill="#ECEBE6" stroke="none"/><path d="M18 34v-4M30 34v-4"/><path d="M16 30c0-6 4-6 4-11s-4-5-4-9M24 30c0-6 4-6 4-11s-4-5-4-9M32 30c0-6-4-6-4-11"/><rect x="15" y="34" width="18" height="6" rx="2"/></svg>`,
+  led:`<svg viewBox="0 0 48 48" fill="none" stroke="#1B1A17" stroke-width="2" stroke-linejoin="round"><rect width="48" height="48" fill="#ECEBE6" stroke="none"/><path d="M24 8a11 11 0 0 0-7 19.5V31h14v-3.5A11 11 0 0 0 24 8z" fill="#fff"/><path d="M18 31h12v5H18zM20 36h8v3h-8z"/></svg>`
+};
+const BIN_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13h30M19 13V8h10v5M13 13l2 27h18l2-27"/><path d="M21 20v14M27 20v14" opacity=".7"/></svg>`;
+const WARN_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 44 40H4z"/><path d="M24 19v10M24 34v.5"/></svg>`;
+const INFO = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.8v.2" stroke-linecap="round"/></svg>`;
+const IC = {
+  speak:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>`,
+  undo:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`,
+  flag:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>`,
+  retake:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></svg>`,
+  keys:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>`
+};
+
+/* Nhóm & mục trích theo CV 9368/BTNMT-KSONMT (02/11/2023).
+   Màu thùng KHÔNG do CV 9368 quy định — địa phương quy định; ở đây là ví dụ, cần cho phép cấu hình. */
+const BINS = {
+  cam:  { n:'Tái chế',   grp:'Nhóm 1', bin:'thùng cam',  c:'var(--cam)'  },
+  xanh: { n:'Thực phẩm', grp:'Nhóm 2', bin:'thùng xanh', c:'var(--xanh)' },
+  xam:  { n:'Rác khác',  grp:'Nhóm 3', bin:'thùng xám',  c:'var(--xam)'  },
+  nguy: { n:'Nguy hại',  grp:'Nhóm 3 · chất thải nguy hại', bin:'chỗ riêng, không bỏ lẫn', c:'var(--nguy)' }
+};
+const SRC = m => `<span style="display:block;margin-top:8px;color:var(--ink3)">Nguồn: CV 9368/BTNMT-KSONMT, mục ${m}.</span>`;
+
+const ITEMS = {
+  hopgiay: {
+    name:'Hộp giấy đựng đồ ăn', art:'box', type:'state', cat:'giay', alias:'hop giay hop banh hop pizza ga ran tui giay',
+    branch:'≥ 0.60, requires_clarification → hỏi trạng thái',
+    ask:{ q:'Hộp còn dính dầu mỡ hay thức ăn không?', hint:'Bao bì giấy chỉ được tính là tái chế khi không bị bẩn.',
+      a:{k:'dirty', t:'Còn dính', s:'dầu mỡ, nước sốt, vụn thức ăn', mini:'dirtybox'},
+      b:{k:'clean', t:'Còn sạch', s:'khô, không thấm dầu',            mini:'cleanbox'} },
+    safe:'dirty',
+    out:{
+      dirty:{ bin:'xam', todo:'Gạt thức ăn thừa sang rác thực phẩm, rồi bỏ hộp vào nhóm rác khác.',
+              why:'Hướng dẫn chỉ xếp vào nhóm tái chế các bao bì giấy không nhiễm bẩn. Giấy đã thấm dầu mỡ thì không tái chế được.'+SRC('1.1.2') },
+      clean:{ bin:'cam', todo:'Gấp hoặc ép dẹt hộp cho gọn, rồi bỏ vào nhóm tái chế.',
+              why:'Hộp, túi giấy không nhiễm bẩn thuộc nhóm có khả năng tái chế. Cần thu gọn, ép dẹt để giảm thể tích.'+SRC('1.1.1, 1.1.2') }
+    }
+  },
+  bongden: {
+    name:'Bóng đèn hỏng', art:'bulb', type:'material', cat:'dien', alias:'bong den den tuyp den compact den led',
+    branch:'≥ 0.60, requires_clarification → hỏi loại đèn',
+    ask:{ q:'Bóng đèn của bạn giống loại nào?', hint:'Hai loại này được xử lý rất khác nhau.',
+      a:{k:'tube', t:'Ống dài hoặc xoắn', s:'đèn tuýp, đèn compact', mini:'tube'},
+      b:{k:'led',  t:'Bóng LED',          s:'đế nhựa, vỏ đục',      mini:'led'} },
+    safe:'tube',
+    names:{ tube:'Bóng đèn huỳnh quang', led:'Bóng đèn LED' },
+    out:{
+      tube:{ bin:'nguy', todo:'Không đập vỡ. Bọc kín và để riêng, mang tới điểm thu gom chất thải nguy hại.',
+             why:'Bóng huỳnh quang chứa thủy ngân. Nếu đã vỡ, gói kín các mảnh để tránh bị thương và tránh thủy ngân phát tán.'+SRC('3.1.2') },
+      led: { bin:'cam',  todo:'Giữ nguyên hình dạng, không tháo rời, bỏ vào nhóm tái chế (thiết bị điện, điện tử).',
+             why:'Đèn LED được xếp vào thiết bị điện, điện tử thải bỏ, thuộc nhóm có khả năng tái chế.'+SRC('1.8.1') }
+    }
+  },
+  trasua: {
+    name:'Ly trà sữa, cà phê mang đi', art:'cup', type:'multi', cat:'nhua', alias:'ly tra sua coc nhua',
+    branch:'≥ 0.60, nhiều thành phần → tách phần, không hỏi',
+    parts:[
+      { p:'Đá, trân châu, trà thừa', how:'Đổ nước vào bồn rửa, phần cái cho vào túi kín', bin:'xanh' },
+      { p:'Màng ép và ống hút',      how:'Nhựa dùng một lần, xé màng bỏ cùng ống hút',   bin:'xam'  },
+      { p:'Thân ly nhựa',            how:'Đã đổ hết bên trong, xếp chồng cho gọn',       bin:'cam'  }
+    ],
+    why:'Ly, cốc nhựa thuộc nhóm tái chế sau khi bỏ hết đồ bên trong (mục 1.2.2). Đồ uống, thức ăn thừa thuộc nhóm thực phẩm (mục 2.1). Màng ép và ống hút là sản phẩm nhựa dùng một lần, thuộc nhóm khác (mục 3.3.3).'+SRC('1.2.2, 2.1, 3.3.3')
+  },
+  pin: {
+    name:'Pin cũ', art:'battery', type:'hazard', cat:'dien', alias:'pin cu pin tieu pin dien thoai ac quy',
+    branch:'Chất thải nguy hại → bỏ qua mọi câu hỏi'
+  },
+  votrung: {
+    name:'Vỏ trứng, bã trà, bã cà phê', art:'egg', type:'direct', cat:'vo', alias:'vo trung ba ca phe ba tra tui tra tui loc',
+    branch:'≥ 0.60, hay bị nhầm là rác thực phẩm → kết quả ngay',
+    out:{ _:{ bin:'xam', todo:'Thu gọn rồi bỏ vào nhóm rác khác. Không bỏ chung với thức ăn thừa.',
+              why:'Nhiều người nghĩ vỏ trứng, bã cà phê, bã trà là rác thực phẩm. Theo hướng dẫn, chúng thuộc nhóm chất thải rắn sinh hoạt khác. Vỏ ốc, vỏ sò cũng vậy.'+SRC('3.3.1, 3.3.5') } }
+  },
+  mo: {
+    name:'Ảnh mờ', art:'box', type:'low', blurred:true,
+    branch:'< 0.60 → chưa nhìn rõ: đèn pin · chụp lại · tìm offline', guesses:['hopgiay','trasua']
+  }
+};
+
+/* ================= BẢNG TRI THỨC ĐẦY ĐỦ theo CV 9368 =================
+   [tên hiển thị, từ khóa tìm kiếm, nhóm, việc cần làm, mục CV]
+   Món nào phụ thuộc trạng thái/loại (đã có kịch bản hỏi ở trên) thì không lặp lại ở đây. */
+/* Loại vật liệu để duyệt — người dùng nghĩ theo "nó làm bằng gì", không theo "nhóm mấy" */
+const CATS = [
+  { id:'an',   name:'Đồ ăn, thức uống',      hint:'cơm, rau, vỏ quả, xương' },
+  { id:'vo',   name:'Vỏ, bã, hạt',           hint:'vỏ trứng, vỏ ốc, bã cà phê' },
+  { id:'giay', name:'Giấy, bìa',             hint:'carton, báo, cốc giấy' },
+  { id:'nhua', name:'Nhựa, hộp xốp',         hint:'chai, hộp, ly, ống hút' },
+  { id:'kl',   name:'Kim loại, thủy tinh',   hint:'lon, chai lọ, nồi, kính' },
+  { id:'dien', name:'Pin, điện, bóng đèn',   hint:'pin, sạc, điện thoại, đèn' },
+  { id:'hoa',  name:'Hóa chất, y tế',        hint:'sơn, bình xịt, kim tiêm' },
+  { id:'vs',   name:'Đồ vệ sinh đã dùng',    hint:'tã, khẩu trang, giấy ăn' },
+  { id:'vai',  name:'Vải, gỗ, cao su',       hint:'quần áo, đồ chơi, dép' },
+  { id:'to',   name:'Đồ to, cồng kềnh',      hint:'tủ, nệm, sofa' }
+];
+
+/* [tên lớp, từ khóa, nhóm, việc cần làm, mục CV, loại vật liệu]
+   Mỗi dòng là một LỚP (gom các món cùng cách xử lý), không phải một món lẻ như "vỏ chuối". */
+const KB = [
+  // Đồ ăn — Nhóm 2
+  ['Thức ăn thừa, đồ hết hạn', 'com thua thuc an thua do an thua canh mi bun pho banh mi thit ca thuc pham het han do hong moc', 'xanh', 'Chắt bớt nước, cho vào túi hoặc thùng có nắp kín.', '2.1', 'an'],
+  ['Rau, củ, quả và vỏ quả', 'vo chuoi vo cam vo buoi vo tao vo xoai vo dua hau vo khoai cuong rau la rau goc rau trai cay hoa qua cu qua', 'xanh', 'Cho vào túi kín, không để rỉ nước.', '2', 'an'],
+  ['Xương, da, nội tạng, đầu cá', 'xuong ga xuong lon dau ca long ca noi tang da ga vay ca', 'xanh', 'Gói kín để tránh mùi và ruồi.', '2', 'an'],
+  ['Đồ uống thừa, đá, trân châu', 'nuoc thua tra thua sua thua da tran chau thach', 'xanh', 'Đổ phần nước vào bồn rửa, phần cái cho vào túi kín.', '2.1', 'an'],
+  // Vỏ, bã — Nhóm 3 (hay nhầm)
+  ['Vỏ hạt, vỏ dừa, rơm trấu', 'vo hat dieu vo oc cho vo lac vo hat dua vo dua xo dua rom trau', 'xam', 'Thu gọn. Không bỏ chung với thức ăn thừa.', '3.3.1', 'vo'],
+  ['Vỏ ốc, vỏ sò, vỏ cua', 'vo oc vo so vo ngheu vo hen vo cua vo tom hai san', 'xam', 'Thu gọn, tránh rơi vãi.', '3.3.5', 'vo'],
+  ['Lá, cành cây, cỏ làm vườn', 'la cay canh cay co hoa heo la kho', 'xam', 'Bó gọn, cắt ngắn cành.', '3.3.1', 'vo'],
+  ['Xỉ than', 'xi than than to ong', 'xam', 'Để nguội hẳn, thu gọn.', '3.3.5', 'vo'],
+  // Giấy — Nhóm 1
+  ['Thùng, bìa carton', 'thung carton bia hop giay', 'cam', 'Bỏ đồ bên trong, ép dẹt cho gọn.', '1.1.2', 'giay'],
+  ['Sách, vở, báo, giấy viết', 'sach vo bao giay viet truyen tap chi', 'cam', 'Gom thành xấp, buộc gọn.', '1.1.2', 'giay'],
+  ['Cốc giấy, hộp sữa giấy', 'coc giay ly giay hop sua giay milo tetra pak hop nuoc ep', 'cam', 'Đổ hết nước bên trong, ép dẹt.', '1.1.1', 'giay'],
+  ['Lõi giấy, khay trứng, bì thư', 'loi giay ve sinh khay trung giay ong giay giay goi bi thu phong bi bien lai hoa don', 'cam', 'Không nhiễm bẩn thì gom chung với giấy, ép dẹt.', '1.1.2', 'giay'],
+  // Nhựa
+  ['Chai, can, lọ nhựa', 'chai nhua can nhua lo nhua chai nuoc chai dau goi chai sua tam', 'cam', 'Đổ hết bên trong, bóp dẹt.', '1.2.1', 'nhua'],
+  ['Ghế, thau, chậu, rổ nhựa', 'ghe nhua thau chau nhua ro nhua xo nhua', 'cam', 'Bỏ đồ chứa bên trong.', '1.2.2', 'nhua'],
+  ['Hộp xốp', 'hop xop hop xop bun pho hop xop com xop', 'xam', 'Gạt thức ăn thừa ra trước. Hộp xốp sạch hay bẩn đều là rác khác.', '3.3.3', 'nhua'],
+  ['Hộp, thìa, ống hút nhựa dùng một lần', 'hop com nhua hop nhua mot lan thia nhua dia nhua ong hut coc nhua mot lan', 'xam', 'Gạt thức ăn thừa ra trước, rồi thu gọn.', '3.3.3, 3.3.4', 'nhua'],
+  ['Giày dép nhựa, bút, bàn chải', 'giay dep nhua dep to ong thuoc ke but bi bat lua ban chai danh rang tuyp kem', 'xam', 'Bó gọn.', '3.3.4', 'nhua'],
+  // Kim loại, thủy tinh — Nhóm 1
+  ['Lon bia, lon nước ngọt', 'lon bia lon nuoc ngot lon nhom lon sua', 'cam', 'Đổ hết bên trong, bóp dẹt.', '1.3.1', 'kl'],
+  ['Khay, hộp nhôm, đồ hộp', 'khay nhom hop nhom hop thiec do hop hop ca giay bac', 'cam', 'Bỏ thức ăn bên trong, thu gọn.', '1.3.1', 'kl'],
+  ['Nồi, xoong, dao, thìa kim loại', 'noi xoong chao dao thia dia kim loai sat am nuoc', 'cam', 'Xếp gọn, bọc vật sắc nhọn để tránh đứt tay.', '1.3.2', 'kl'],
+  ['Chai, lọ thủy tinh', 'chai thuy tinh lo thuy tinh chai ruou chai bia lo mut', 'cam', 'Tháo nắp, bỏ đồ bên trong, tránh va đập.', '1.4.1', 'kl'],
+  ['Kính, thủy tinh vỡ', 'kinh vo thuy tinh vo coc vo guong vo', 'cam', 'Gói kín mảnh sắc để người thu gom không bị đứt tay.', '1.4.3', 'kl'],
+  ['Gốm, sành, sứ vỡ', 'gom su sanh bat vo dia su chen vo', 'xam', 'Gói kín mảnh sắc. Sứ không đi cùng thủy tinh.', '3.3.5', 'kl'],
+  // Điện
+  ['Đồ điện tử nhỏ, dây sạc', 'dien thoai day sac tai nghe dieu khien chuot ban phim may tinh bang laptop may anh', 'cam', 'Giữ nguyên, không tháo rời. Tháo pin ra để riêng nếu được.', '1.8.1', 'dien'],
+  ['Đồ điện lớn', 'tivi tu lanh may giat dieu hoa noi com dien quat may in lo vi song', 'cam', 'Giữ nguyên, không tháo rời. Liên hệ đơn vị thu gom.', '1.8.2', 'dien'],
+  ['Ắc quy', 'ac quy binh ac quy xe may', 'nguy', 'Giữ nguyên, không tháo, để thẳng đứng.', '3.1.3', 'dien'],
+  // Hóa chất, y tế — nguy hại
+  ['Bình gas mini, bình xịt, chất tẩy', 'binh gas mini binh xit con trung chai tay rua chat tay axit thuoc tru sau', 'nguy', 'Để riêng, đậy kín, không chọc thủng.', '3.1.1', 'hoa'],
+  ['Sơn, mực, keo dán', 'son mau mo hop son muc keo dan keo con voi', 'nguy', 'Đậy kín nắp, để riêng.', '3.1.1', 'hoa'],
+  ['Kim tiêm, bông băng của người bệnh', 'kim tiem bom tiem bong bang y te gac', 'nguy', 'Cho vào hộp cứng có nắp, ghi chú bên ngoài.', '3.1.1', 'hoa'],
+  ['Giẻ, găng tay dính dầu, hóa chất', 'gang tay gie lau dinh dau dinh hoa chat', 'nguy', 'Cho vào túi kín, để riêng.', '3.1.1', 'hoa'],
+  ['Nhiệt kế thủy ngân', 'nhiet ke thuy ngan', 'nguy', 'Không làm vỡ. Nếu vỡ, gói kín cả mảnh và thủy ngân.', '3.1.2', 'hoa'],
+  ['Vỏ thuốc, vỉ thuốc', 'vo thuoc vi thuoc', 'xam', 'Thu gọn.', '3.3.3', 'hoa'],
+  // Vệ sinh — Nhóm 3
+  ['Tã, bỉm, giấy ăn đã dùng', 'ta bim giay ve sinh khan giay giay an giay uot bang ve sinh bong tay trang', 'xam', 'Cuộn gọn, gói kín.', '3.3.3', 'vs'],
+  ['Khẩu trang đã dùng', 'khau trang', 'xam', 'Gấp đôi, gói kín. Khẩu trang của người bệnh thì để riêng như rác nguy hại.', '3.3.3, 3.1.1', 'vs'],
+  ['Kẹo cao su, đầu lọc, tăm bông', 'keo cao su dau loc thuoc la tan thuoc tam bong chi ke rang tam bong bay bang keo', 'xam', 'Gói lại trước khi bỏ.', '3.3.3', 'vs'],
+  ['Phân, xác thú cưng', 'phan cho phan meo cat meo xac thu cung', 'xam', 'Cho vào túi kín, không rò rỉ.', '3.3.2', 'vs'],
+  // Vải, gỗ, cao su — Nhóm 1
+  ['Quần áo, vải, đồ da cũ', 'quan ao vai giay da tui da khan chan rem', 'cam', 'Gấp gọn. Còn dùng được thì nên cho, tặng.', '1.5', 'vai'],
+  ['Đồ gỗ nhỏ, đồ chơi gỗ', 'do go do choi go hop go khay go', 'cam', 'Còn nguyên thì tái sử dụng; hỏng thì thu gọn.', '1.6.1', 'vai'],
+  ['Đồ chơi cao su, săm lốp', 'do choi cao su sam lop lop xe', 'cam', 'Bó gọn.', '1.7', 'vai'],
+  // Cồng kềnh — Nhóm 3
+  ['Tủ, bàn ghế, sofa, nệm', 'tu ban ghe sofa nem giuong cong kenh khung cua canh cua tu sat', 'xam', 'Hẹn đơn vị thu gom rác cồng kềnh. Tháo ra thì phân loại từng phần.', '3.2', 'to']
+];
+const GROUP_ART = { cam:'recycle', xanh:'food', xam:'other', nguy:'hazard' };
+Object.assign(ART, {
+  recycle:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 34l16-20 16 20M60 14v40"/><path d="M28 70l-10 24h34M18 94l20-12"/><path d="M92 70l10 24H68M102 94 82 82"/></svg>`,
+  food:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 62h88a44 44 0 0 1-88 0z"/><path d="M40 50c0-10 8-10 8-20M60 50c0-10 8-10 8-20M80 50c0-10 8-10 8-20" opacity=".55"/></svg>`,
+  other:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 34h64M50 34V24h20v10M36 34l5 66h38l5-66"/><path d="M52 50v34M68 50v34" opacity=".55"/></svg>`,
+  hazard:`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 16l46 82H14z"/><path d="M60 48v24M60 84v1"/></svg>`
+});
+KB.forEach(([name, alias, bin, todo, sec, cat], i) => {
+  ITEMS['kb'+i] = { name, alias, cat, art:GROUP_ART[bin], type:'direct', kb:true,
+    out:{ _:{ bin, todo, why:`Theo hướng dẫn của Bộ TN&MT, món này thuộc ${BINS[bin].grp.toLowerCase()}.`+SRC(sec) } } };
+});
+
+const SCENARIOS = [
+  ['hopgiay','Hộp giấy đựng đồ ăn','Hỏi trạng thái'],
+  ['bongden','Bóng đèn hỏng','Hỏi loại'],
+  ['trasua','Ly trà sữa','Tách nhiều phần'],
+  ['pin','Pin cũ','Nguy hại'],
+  ['votrung','Vỏ trứng, bã cà phê','Dễ nhầm'],
+  ['kb1','Rau, củ, quả và vỏ quả','Ra kết quả ngay'],
+  ['mo','Ảnh mờ, thiếu sáng','< 0.60'],
+  ['denied','Từ chối quyền camera','Chuyển sang gõ tên']
+];
+
+/* ================= STATE ================= */
+const S = { scenario:'hopgiay', item:null, answer:null, unsure:false, viaVoice:false, fromReport:false,
+            taps:0, path:[], today:3, tts:false, big:false, userSetTts:false };
+const $ = s => document.querySelector(s);
+
+/* ================= PANEL ================= */
+function renderScenarios(){
+  $('#scnList').innerHTML = SCENARIOS.map(([id,n,b]) =>
+    `<button aria-pressed="${S.scenario===id}" onclick="setScenario('${id}')"><span>${n}</span><span>${b}</span></button>`).join('');
+}
+function setScenario(id){
+  S.scenario = id; renderScenarios(); toCamera(true);
+  const it = ITEMS[id];
+  $('#art').innerHTML = it ? ART[it.art] : '';
+  $('#art').classList.toggle('blurred', !!(it && it.blurred));
+  $('#vfHint').textContent = id==='denied' ? 'Bấm Chụp để thử luồng không có quyền camera' : 'Đưa món đồ vào khung rồi bấm Chụp';
+}
+function log(step){ S.path.push(step); $('#pathLog').textContent = S.path.join(' → '); }
+$('#screen').addEventListener('click', e => { if (e.target.closest('[data-tap]')) { S.taps++; $('#tapCount').textContent = S.taps; } });
+
+function setToggle(el, on){ el.setAttribute('aria-checked', on); }
+$('#tgBig').onclick = () => {
+  S.big = !S.big; setToggle($('#tgBig'), S.big);
+  $('#screen').classList.toggle('big', S.big);
+  if (S.big && !S.userSetTts) setTts(true);   // chế độ chữ to tự bật đọc to, trừ khi người dùng đã tự chọn
+};
+$('#tgTts').onclick = () => { S.userSetTts = true; setTts(!S.tts); };
+$('#ttsBtn').onclick = () => { S.userSetTts = true; setTts(!S.tts); };
+function setTts(on){
+  S.tts = on; setToggle($('#tgTts'), on);
+  $('#ttsLabel').textContent = 'Đọc to: ' + (on ? 'bật' : 'tắt');
+  $('#ttsWave').setAttribute('opacity', on ? '1' : '.35');
+  $('#ttsBtn').setAttribute('aria-pressed', on);
+  if (!on && window.speechSynthesis) speechSynthesis.cancel();
+}
+
+/* ================= UTIL ================= */
+let toastT, capT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2600); }
+function speak(text){
+  if (!S.tts) return;
+  $('#captionText').textContent = text; $('#caption').classList.add('on');
+  clearTimeout(capT); capT = setTimeout(()=>$('#caption').classList.remove('on'), 4200);
+  if (window.speechSynthesis){
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang='vi-VN'; u.rate=.9;
+    const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith('vi')); if (v) u.voice=v;
+    speechSynthesis.speak(u);
+  }
+}
+function openSheet(id){
+  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id===id));
+  $('#scrim').classList.toggle('on', !!id);
+  if (id) $('#'+id).scrollTop = 0;
+}
+function fill(id, html){ $('#'+id+' .content').innerHTML = html; }
+function binOf(it){ return it.out[S.answer || '_']; }
+
+/* ================= ENTRY POINTS ================= */
+function startScan(){
+  S.path=[]; log('Chụp');
+  if (S.scenario==='denied'){ log('Không có quyền camera'); openSearch(true); return; }
+  $('#frame').classList.add('scanning'); $('#vfHint').textContent='Đang nhận diện…';
+  setTimeout(() => {
+    $('#frame').classList.remove('scanning'); $('#vfHint').textContent='Đưa món đồ vào khung rồi bấm Chụp';
+    route(S.scenario, {});
+  }, 750);
+}
+
+function startVoice(){
+  S.path=[]; log('Nói');
+  fill('sheetListen', `
+    <div class="stack-12" style="text-align:center;padding:8px 0 4px">
+      <p class="small">Đang nghe…</p>
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="quote" id="heard"></p>
+      <p class="small">Nói tên món, có thể kèm tình trạng.<br>Ví dụ: “hộp giấy, còn sạch”</p>
+    </div>
+    <button class="btn btn-ghost mt-16" data-tap onclick="clearTimeout(window.vT);toCamera()">Dừng</button>`);
+  openSheet('sheetListen');
+  const phrase = 'hộp giấy, còn sạch'; let i = 0;
+  const typing = setInterval(() => { const h=$('#heard'); if(!h){clearInterval(typing);return;} h.textContent = '“'+phrase.slice(0,++i)+'”'; if(i>=phrase.length) clearInterval(typing); }, 55);
+  window.vT = setTimeout(() => { log('Hiểu: hộp giấy + còn sạch'); route('hopgiay', {answer:'clean', viaVoice:true}); }, 2200);
+}
+
+function openSearch(denied){
+  if (!denied){ S.path=[]; log('Gõ tên'); }
+  openSheet(null);
+  $('#permBanner').hidden = !denied;
+  $('#q').value=''; renderRoot();
+  $('#search').classList.add('open');
+  setTimeout(()=>$('#q').focus(), 300);
+}
+function closeSearch(){ $('#search').classList.remove('open'); }
+function searchBack(){ if ($('#q').parentElement.hidden) renderRoot(); else closeSearch(); }
+new MutationObserver(() => { $('#backLabel').textContent = $('#q').parentElement.hidden ? 'Tìm kiếm' : 'Camera'; })
+  .observe($('#q').parentElement, { attributes:true, attributeFilter:['hidden'] });
+$('#q').addEventListener('input', e => renderSearch(e.target.value));
+function norm(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase(); }
+/* Gợi ý "dễ nhầm" cho từng loại — điều hướng người dùng về lựa chọn đúng */
+const CAT_GUIDE = {
+  an:   'Vỏ trái cây, rau củ là thực phẩm. Nhưng vỏ trứng, vỏ ốc, vỏ hạt thì không, xem mục “Vỏ, bã, hạt”.',
+  vo:   'Những thứ này trông giống rác thực phẩm nhưng theo hướng dẫn là rác khác. Vỏ chuối, vỏ cam thì ở mục “Đồ ăn”.',
+  giay: 'Giấy dính dầu mỡ, giấy ăn, giấy vệ sinh đã dùng không tái chế được.',
+  nhua: 'Chai, can, thau nhựa thì tái chế. Hộp xốp và đồ nhựa dùng một lần là rác khác, dù đã rửa sạch.',
+  kl:   'Bát đĩa sứ vỡ không đi cùng thủy tinh. Nhiệt kế thủy ngân ở mục “Hóa chất, y tế”.',
+  dien: 'Pin và bóng đèn tuýp là rác nguy hại, phải để riêng. Đồ điện tử thì giữ nguyên, không tháo.',
+  hoa:  'Hầu hết ở đây là rác nguy hại, phải để riêng, không bỏ lẫn.',
+  vs:   'Khẩu trang, bông băng của người bệnh thì để riêng như rác nguy hại.',
+  vai:  'Còn dùng được thì nên cho, tặng trước khi bỏ.',
+  to:   'Cần hẹn đơn vị thu gom rác cồng kềnh. Tháo rời ra thì phân loại từng phần.'
+};
+const allIds = () => Object.keys(ITEMS).filter(id => ITEMS[id].alias);
+const tag = id => { const it=ITEMS[id]; const b = it.out ? BINS[(it.out._||{}).bin] : (it.type==='hazard' ? BINS.nguy : null);
+  return b ? `<span class="dest" style="margin-left:auto"><span class="dot" style="background:${b.c}"></span>${b.n}</span>` : `<span class="chev" style="margin-left:auto">Hỏi thêm ›</span>`; };
+const row = id => `<button class="pick" data-tap onclick="closeSearch();log('Chọn: ${ITEMS[id].name.replace(/'/g,'')}');route('${id}',{})"><span class="ic">${ART[ITEMS[id].art]}</span><span style="flex:1">${ITEMS[id].name}</span>${tag(id)}</button>`;
+
+function renderCat(cid){
+  const c = CATS.find(x => x.id===cid), ids = allIds().filter(id => ITEMS[id].cat===cid);
+  log('Duyệt: '+c.name);
+  $('#searchTitle').textContent = c.name;
+  $('#q').parentElement.hidden = true;
+  $('#searchList').innerHTML = `
+    <div class="guide">${INFO}<span>${CAT_GUIDE[cid]}</span></div>
+    <p class="small mt-16">${ids.length} lớp trong mục này</p>
+    ${ids.map(row).join('')}
+    <button class="pick" data-tap onclick="renderRoot()"><span class="ic">${IC.undo}</span><span style="flex:1">Không thấy? Chọn loại khác</span></button>`;
+  $('#search').scrollTop = 0;
+}
+function renderRoot(){
+  $('#searchTitle').textContent = 'Món này là gì?';
+  $('#q').parentElement.hidden = false;
+  renderSearch($('#q').value);
+  $('#search').scrollTop = 0;
+}
+function renderAll(){
+  log('Xem tất cả');
+  $('#searchTitle').textContent = 'Tất cả '+allIds().length+' lớp';
+  $('#q').parentElement.hidden = true;
+  $('#searchList').innerHTML = CATS.map(c => {
+    const ids = allIds().filter(id => ITEMS[id].cat===c.id);
+    return ids.length ? `<p class="small mt-24">${c.name}</p>${ids.map(row).join('')}` : '';
+  }).join('') + `<button class="btn btn-ghost mt-24" data-tap onclick="renderRoot()">Quay lại</button>`;
+  $('#search').scrollTop = 0;
+}
+
+function renderSearch(q){
+  const popular = ['pin','hopgiay','trasua','kb14'];   // kb14 = hộp xốp
+  if (!q.trim()){
+    $('#searchList').innerHTML = `
+      <p class="small">Hay được tra</p>${popular.map(row).join('')}
+      <p class="small mt-24">Không biết gọi là gì? Chọn món đó làm bằng gì</p>
+      <div class="cats">${CATS.map(c => `
+        <button class="cat" data-tap onclick="renderCat('${c.id}')"><b>${c.name}</b><span>${c.hint}</span></button>`).join('')}
+      </div>
+      <button class="btn btn-ghost mt-16" data-tap onclick="renderAll()">Xem tất cả ${allIds().length} lớp</button>
+      <p class="small mt-16">Danh mục theo hướng dẫn phân loại của Bộ TN&MT (CV 9368).</p>`;
+    return;
+  }
+  // Gõ không dấu → so khớp không dấu. Gõ có dấu → so khớp đúng dấu với tên hiển thị (để "vỏ" không ra "vở", "vỡ").
+  const hasMarks = norm(q) !== q.toLowerCase().replace(/đ/g,'d');
+  const words = (hasMarks ? q.toLowerCase() : norm(q)).split(/\s+/).filter(Boolean);
+  const hay = id => hasMarks ? ITEMS[id].name.toLowerCase() : norm(ITEMS[id].name+' '+ITEMS[id].alias);
+  const hits = allIds().filter(id => words.every(w => hay(id).includes(w))).slice(0, 12);
+  $('#searchList').innerHTML = hits.length ? hits.map(row).join('')
+    : `<p class="body">Chưa có “${q}” trong danh sách.</p>
+       <p class="small mt-8">Thử chọn theo chất liệu:</p>
+       <div class="cats mt-8">${CATS.map(c => `<button class="cat" data-tap onclick="renderCat('${c.id}')"><b>${c.name}</b><span>${c.hint}</span></button>`).join('')}</div>`;
+}
+
+/* ================= ROUTER (quy tắc ra quyết định v2) ================= */
+function route(id, o){
+  const it = ITEMS[id];
+  Object.assign(S, { item:id, answer:o.answer||null, unsure:false, viaVoice:!!o.viaVoice, fromReport:!!o.fromReport });
+  if (it.type==='hazard') return showHazard();
+  if (it.type==='low')    return showLow();
+  if ((it.type==='state'||it.type==='material') && !S.answer) return showAsk();
+  showResult();
+}
+
+function showAsk(){
+  const it = ITEMS[S.item], a = it.ask; log(it.type==='material' ? 'Hỏi vật liệu' : 'Hỏi trạng thái');
+  const opt = x => {
+    const b = BINS[it.out[x.k].bin];
+    return `<button class="opt" data-tap onclick="answer('${x.k}')">
+      ${x.mini ? `<span class="mini">${MINI[x.mini]}</span>` : ''}
+      <span class="t"><b>${x.t}</b><span>${x.s}</span></span>
+      <span class="dest"><span class="dot" style="background:${b.c}"></span>${b.n}</span>
+    </button>`;
+  };
+  fill('sheetAsk', `
+    <p class="eyebrow">${it.name}</p>
+    <h2 class="h-l">${a.q}</h2>
+    <p class="small mt-8">${a.hint}</p>
+    <div class="stack-12 mt-24">${opt(a.a)}${opt(a.b)}</div>
+    <button class="btn-quiet mt-8" data-tap onclick="unsure()">Không chắc</button>`);
+  openSheet('sheetAsk');
+  speak(a.q + ' ' + a.a.t + ', hay ' + a.b.t + '?');
+}
+function answer(k){ S.answer=k; S.unsure=false; log('Trả lời: '+ITEMS[S.item].ask[k===ITEMS[S.item].ask.a.k?'a':'b'].t); showResult(); }
+function unsure(){ const it=ITEMS[S.item]; S.answer=it.safe; S.unsure=true; log('Không chắc → thùng an toàn'); showResult(); }
+
+function showLow(){
+  const it = ITEMS[S.item]; log('Chưa nhìn rõ');
+  const g = id => `<button class="pick" data-tap onclick="log('Chọn phỏng đoán');route('${id}',{})"><span class="ic">${ART[ITEMS[id].art]}</span>${ITEMS[id].name}<span class="chev">›</span></button>`;
+  fill('sheetLow', `
+    <h2 class="h-l">Chưa nhìn rõ</h2>
+    <p class="body mt-8">Ảnh hơi tối hoặc món đồ bị che. Có phải một trong hai món này?</p>
+    <div class="mt-16">${it.guesses.map(g).join('')}</div>
+    <div class="row mt-24">
+      <button class="btn btn-ghost" data-tap onclick="log('Bật đèn pin');toast('Đã bật đèn pin. Chụp lại nhé.');toCamera()">💡 Đèn pin</button>
+      <button class="btn btn-ghost" data-tap onclick="log('Chụp lại');toCamera()">${IC.retake.replace('<svg','<svg width=20 height=20')}Chụp lại</button>
+      <button class="btn btn-ghost" data-tap onclick="openSearch(false)">${IC.keys.replace('<svg','<svg width=20 height=20')}Gõ tên</button>
+    </div>`);
+  openSheet('sheetLow');
+  speak('Chưa nhìn rõ. Bạn bật đèn pin, chụp lại, hoặc gõ tên món.');
+}
+
+function notes(){
+  let n = '';
+  if (S.unsure)     n += `<div class="note">${INFO}<span>Bạn chưa chắc, nên EcoSort chọn cách xử lý an toàn hơn. Nếu biết rõ thì bấm “Đổi câu trả lời”.</span></div>`;
+  if (S.viaVoice)   n += `<div class="note">${INFO}<span>Bạn đã nói “còn sạch”, nên EcoSort không hỏi lại.</span></div>`;
+  if (S.fromReport) n += `<div class="note">${INFO}<span>Đã sửa theo lựa chọn của bạn.</span></div>`;
+  return n;
+}
+function tools(canChange){
+  return `<div class="row mt-8">
+    <button class="tool" data-tap onclick="replay()">${IC.speak}Nghe</button>
+    ${canChange ? `<button class="tool" data-tap onclick="log('Đổi câu trả lời');showAsk()">${IC.undo}Đổi câu trả lời</button>` : ''}
+    <button class="tool" data-tap onclick="openReport()">${IC.flag}Sai rồi</button>
+  </div>`;
+}
+let lastSpoken = '';
+function replay(){ const was=S.tts; S.tts=true; speak(lastSpoken); S.tts=was; }
+
+function showResult(){
+  const it = ITEMS[S.item]; let html;
+  if (it.type==='multi'){
+    log('Kết quả: tách '+it.parts.length+' phần');
+    html = `
+      <p class="eyebrow">${it.name}</p>
+      <h2 class="h-xl">Tách làm ${it.parts.length} phần</h2>
+      <ol class="parts mt-16">${it.parts.map(p => `
+        <li><span class="bar" style="background:${BINS[p.bin].c}"></span>
+          <span class="t"><b>${p.p}</b><span>${p.how}</span></span>
+          <em style="color:${BINS[p.bin].c}">${BINS[p.bin].n}</em></li>`).join('')}</ol>
+      ${notes()}
+      <details class="why mt-16"><summary>Vì sao?</summary><p>${it.why}</p></details>`;
+    lastSpoken = 'Tách làm ba phần. ' + it.parts.map(p => p.p + ', ' + BINS[p.bin].n).join('. ');
+  } else {
+    const o = binOf(it), b = BINS[o.bin], name = (it.names && it.names[S.answer]) || it.name;
+    log('Kết quả: '+b.n.toLowerCase()+(S.unsure?' (an toàn)':''));
+    html = `
+      <div class="bin" style="background:${b.c}">
+        <div><div class="k">${b.grp}</div><div class="n">${b.n}</div><div class="g">${name} · ${b.bin}</div></div>${o.bin==='nguy' ? WARN_SVG : BIN_SVG}
+      </div>
+      <div class="stack-12 mt-16">${notes()}
+        <div class="todo"><p class="lbl">Trước khi bỏ</p><p>${o.todo}</p></div>
+        <details class="why"><summary>Vì sao?</summary><p>${o.why}</p></details>
+      </div>`;
+    lastSpoken = b.n + '. ' + o.todo;
+  }
+  const canChange = it.type==='state' || it.type==='material';
+  fill('sheetResult', html + `
+    <button class="btn btn-primary mt-24" data-tap onclick="nextItem()">Quét món khác</button>
+    ${tools(canChange)}`);
+  openSheet('sheetResult');
+  speak(lastSpoken);
+  if (S.fromReport) setTimeout(()=>toast('Cảm ơn bạn. EcoSort đã ghi nhận để nhận diện đúng hơn.'), 500);
+}
+
+function showHazard(){
+  log('Nguy hại → bỏ qua câu hỏi'); log('Kết quả: cảnh báo');
+  fill('sheetResult', `
+    <div class="bin" style="background:var(--nguy)">
+      <div><div class="k">Nhóm 3 · chất thải nguy hại</div><div class="n">Để riêng, không bỏ lẫn</div><div class="g">Pin cũ · mang tới điểm thu gom</div></div>${WARN_SVG}
+    </div>
+    <div class="stack-12 mt-16">${notes()}
+      <ol class="steps">
+        <li>Giữ nguyên pin, không tháo, không đập.</li>
+        <li>Cất riêng vào hộp hoặc lọ khô, xa tầm tay trẻ em.</li>
+        <li>Gom đủ một ít rồi mang tới điểm thu gom.</li>
+      </ol>
+      <p class="small">Mẹo an toàn thêm: dán băng dính hai đầu pin để tránh chập.</p>
+      <div class="places">
+        <div><b>Cửa hàng tiện lợi, ngõ 12</b><span>180 m</span></div>
+        <div><b>Siêu thị mini, phố Trần Thái Tông</b><span>350 m</span></div>
+        <div><b>UBND phường, cổng chính</b><span>600 m</span></div>
+      </div>
+      <p class="small">Danh sách điểm thu gom là dữ liệu minh họa.</p>
+      <details class="why"><summary>Vì sao?</summary><p>Pin, ắc quy thải thuộc chất thải nguy hại. Hướng dẫn yêu cầu giữ nguyên hình dạng, không tháo rời. Pin chứa kim loại nặng, nếu bỏ lẫn có thể gây cháy trong xe ép rác.${SRC('3.1.3')}</p></details>
+    </div>
+    <button class="btn btn-primary mt-24" data-tap onclick="nextItem()">Quét món khác</button>
+    ${tools(false)}`);
+  openSheet('sheetResult');
+  lastSpoken = 'Đây là pin cũ, chất thải nguy hại. Để riêng, không bỏ lẫn. Giữ nguyên pin, rồi mang tới điểm thu gom.';
+  speak(lastSpoken);
+}
+
+function openReport(){
+  log('Sai rồi');
+  const ids = ['hopgiay','bongden','trasua','pin','votrung','kb1'].filter(id => id!==S.item);
+  fill('sheetReport', `
+    <h2 class="h-l">Món này là gì?</h2>
+    <p class="small mt-8">Chọn tên đúng, EcoSort sẽ chỉ lại cách bỏ ngay.</p>
+    <div class="mt-16">
+      ${ids.map(id => `<button class="pick" data-tap onclick="log('Chọn: ${ITEMS[id].name}');route('${id}',{fromReport:true})"><span class="ic">${ART[ITEMS[id].art]}</span>${ITEMS[id].name}<span class="chev">›</span></button>`).join('')}
+      <button class="pick" data-tap onclick="openSearch(false)"><span class="ic">${IC.keys}</span>Món khác, để tôi gõ tên<span class="chev">›</span></button>
+    </div>
+    <button class="btn btn-ghost mt-24" data-tap onclick="log('Quay lại');reshowResult()">Quay lại kết quả</button>`);
+  openSheet('sheetReport');
+}
+function reshowResult(){ ITEMS[S.item].type==='hazard' ? showHazard() : showResult(); }
+
+function nextItem(){
+  S.today++; $('#todayCount').textContent = S.today;
+  log('Quét món khác (tự ghi 1 món)');
+  toCamera();
+  toast(`Đã ghi. Hôm nay bạn phân loại ${S.today} món.`);
+}
+function toCamera(resetTrace){
+  clearTimeout(window.vT);
+  openSheet(null); closeSearch();
+  S.taps = 0;
+  if (resetTrace){ S.path=[]; $('#pathLog').textContent='Chưa bắt đầu'; $('#tapCount').textContent='0'; }
+}
+
+/* swipe down to dismiss */
+document.querySelectorAll('.sheet').forEach(sh => {
+  const g = sh.querySelector('.grab'); let y0=null, dy=0;
+  g.addEventListener('pointerdown', e => { y0=e.clientY; dy=0; sh.style.transition='none'; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if(y0===null) return; dy=Math.max(0,e.clientY-y0); sh.style.transform=`translateY(${dy}px)`; });
+  g.addEventListener('pointerup', () => {
+    sh.style.transition=''; sh.style.transform=''; y0=null;
+    if (dy < 72) return;
+    const d = sh.dataset.dismiss;
+    if (d==='unsure') unsure();
+    else if (d==='result') reshowResult();
+    else { log('Vuốt đóng'); toCamera(); }
+  });
+});
+$('#scrim').onclick = () => { const open=document.querySelector('.sheet.open'); if(open && open.id==='sheetAsk') return; };
+
+/* init */
+renderScenarios(); setScenario('hopgiay');
+/* deep-link để chụp màn hình / demo */
+({ ask:()=>route('hopgiay',{}), result:()=>route('hopgiay',{answer:'dirty'}), multi:()=>route('trasua',{}),
+   hazard:()=>route('pin',{}), low:()=>route('mo',{}), material:()=>{setScenario('bongden');route('bongden',{})},
+   tube:()=>{setScenario('bongden');route('bongden',{answer:'tube'})}, egg:()=>{setScenario('votrung');route('votrung',{})},
+   search:()=>{openSearch(false);$('#q').value='vỏ';renderSearch('vỏ')},
+   browse:()=>openSearch(false), cat:()=>{openSearch(false);renderCat('vo')}, all:()=>{openSearch(false);renderAll()},
+   chuoi:()=>{openSearch(false);$('#q').value='vo chuoi';renderSearch('vo chuoi')} }[location.hash.slice(1)] || (()=>{}))();
+if (window.speechSynthesis) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
