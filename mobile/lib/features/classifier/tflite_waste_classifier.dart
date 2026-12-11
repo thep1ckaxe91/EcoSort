@@ -146,11 +146,15 @@ class TfliteWasteClassifier implements WasteClassifier {
     final label =
         bestIdx < _labels.length ? _labels[bestIdx] : 'class_$bestIdx';
 
+    final ranked = List<int>.generate(probs.length, (i) => i)
+      ..sort((a, b) => probs[b].compareTo(probs[a]));
+
     return ClassifierResult(
       label: label,
       confidence: bestProb.clamp(0.0, 1.0),
       inferenceTimeMs: sw.elapsedMilliseconds,
       classIndex: bestIdx,
+      topClassIndices: ranked.take(3).toList(growable: false),
     );
   }
 

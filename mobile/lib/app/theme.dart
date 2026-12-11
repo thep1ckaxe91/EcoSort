@@ -9,16 +9,17 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.foodWaste,
-        primary: AppColors.foodWaste,
-        secondary: AppColors.recyclable,
-        surface: AppColors.surface,
+        seedColor: AppColors.textPrimary,
+        primary: AppColors.textPrimary,
+        secondary: AppColors.textSecondary,
+        surface: AppColors.background,
+        outline: AppColors.outline,
       ),
       scaffoldBackgroundColor: AppColors.background,
       appBarTheme: const AppBarTheme(
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimary,

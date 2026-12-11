@@ -1,3 +1,4 @@
+import 'package:ecosort/features/knowledge_base/offline_search_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ecosort/core/constants/app_strings.dart';
@@ -7,6 +8,7 @@ import 'package:ecosort/features/classifier/waste_classifier.dart';
 import 'package:ecosort/features/feedback/feedback_repository.dart';
 import 'package:ecosort/features/history/eco_streak_repository.dart';
 import 'package:ecosort/features/knowledge_base/waste_rule_repository.dart';
+import 'package:ecosort/features/knowledge_base/waste_rule_model.dart';
 
 void main() {
   group('CameraView End-to-End Flow Integration Tests (Bước 3)', () {
@@ -55,8 +57,8 @@ void main() {
           "ui_option_label_vi": "Mặc định",
           "resolved_stream": "recyclable",
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
-          "actionable_instructions_vi": "Bỏ vào thùng Rác tái chế (màu Cam).",
-          "tts_readout_vi": "Lon nhôm bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Lon nhôm bỏ vào thùng rác tái chế."
         }
       ]
     },
@@ -81,7 +83,7 @@ void main() {
           "resolved_stream": "recyclable",
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.1",
           "actionable_instructions_vi": "Bỏ thùng Rác tái chế.",
-          "tts_readout_vi": "Hộp sữa giấy sạch bỏ vào thùng rác tái chế màu cam."
+          "tts_readout_vi": "Hộp sữa giấy sạch bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -90,7 +92,7 @@ void main() {
           "resolved_stream": "residual_waste",
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
           "actionable_instructions_vi": "Bỏ thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Hộp sữa bẩn bỏ vào thùng rác sinh hoạt khác màu xám."
+          "tts_readout_vi": "Hộp sữa bẩn bỏ vào thùng rác sinh hoạt khác."
         }
       ]
     }
@@ -131,11 +133,16 @@ void main() {
 
       // Không được mở ClarificationDialog
       expect(find.text(AppStrings.dialogTitle), findsNothing);
-      // Hiển thị thông báo yêu cầu chụp lại rõ nét hơn
-      expect(
-        find.text('Hình ảnh chưa đủ rõ nét. Vui lòng chụp lại gần hơn hoặc bật đèn Flash.'),
-        findsOneWidget,
-      );
+      // Không đổ lỗi cho ảnh mờ: báo chưa nhận ra và gợi ý món gần nhất
+      expect(find.text(AppStrings.unsureTitle), findsOneWidget);
+      expect(find.text(AppStrings.unsureGuessPrompt), findsOneWidget);
+      expect(find.text('Gõ tên món'), findsOneWidget);
+
+      // Bấm món gợi ý thì đi tiếp như khi chụp chắc chắn (hộp sữa cần hỏi trạng thái)
+      await tester.tap(find.text('Hộp sữa giấy').first);
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.unsureTitle), findsNothing);
+      expect(find.text(AppStrings.dialogTitle), findsOneWidget);
     });
 
     testWidgets('Non-state-dependent item (lon_nhom) directly shows ResultCard without ClarificationDialog', (tester) async {
@@ -211,14 +218,22 @@ void main() {
       expect(find.text('Hộp sữa giấy'), findsOneWidget);
       expect(find.text(AppStrings.streamRecyclable), findsOneWidget);
 
+      await tester.tap(find.text('Đổi câu trả lời'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Còn bẩn / Chưa tráng'));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.streamResidual), findsOneWidget);
+      expect(streakRepo.getSummary().totalSorted, 1);
+      expect(streakRepo.getSummary().ecoPoints, 10);
+      expect(streakRepo.loadHistory().single.resolvedStream.displayName, AppStrings.streamResidual);
+
       // Nhấn nút "Kết quả này sai?"
       await tester.tap(find.text(AppStrings.reportWrongButton));
       await tester.pumpAndSettle();
 
-      // Xác nhận hộp thoại Opt-In quyền riêng tư (US-04 AC-04.4) xuất hiện
-      expect(find.text('Đồng ý gửi phản hồi ẩn danh?'), findsOneWidget);
-      await tester.tap(find.text('Đồng ý'));
-      await tester.pumpAndSettle();
+      // Không còn hộp thoại xin phép: lưu nhãn trên máy rồi mở Gõ tên ngay
+      expect(find.text('Đồng ý gửi phản hồi ẩn danh?'), findsNothing);
+      expect(find.byType(OfflineSearchSheet), findsOneWidget);
 
       // Kiểm tra báo cáo feedback đã được lưu vào hàng đợi offline
       final reports = feedbackRepo.loadAllReports();

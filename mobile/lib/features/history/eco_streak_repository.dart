@@ -135,6 +135,16 @@ class EcoStreakRepository {
     );
   }
 
+  Future<void> correctStream(String id, WasteStream stream) async {
+    final entries = loadHistory();
+    final rows = entries.map((entry) {
+      final row = entry.toJson();
+      if (entry.id == id) row['resolved_stream'] = ScanHistoryItem.streamKey(stream);
+      return row;
+    }).toList();
+    await _store.setString(_kHistory, jsonEncode(rows));
+  }
+
   /// Ghi nhận một lượt phân loại rác đã xác nhận, cộng điểm và cập nhật chuỗi ngày.
   Future<EcoStreakSummary> recordConfirmedSort({
     required String itemName,

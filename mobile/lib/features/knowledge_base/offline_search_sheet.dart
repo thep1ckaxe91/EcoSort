@@ -9,10 +9,22 @@ class OfflineSearchSheet extends StatefulWidget {
   final WasteRuleRepository repository;
   final ValueChanged<WasteRuleItem> onRuleSelected;
 
+  /// Chữ điền sẵn (vd câu app vừa nghe được) để người dùng sửa thay vì gõ lại.
+  final String? initialQuery;
+
+  /// Danh sách gợi ý thay cho kết quả tìm kiếm ban đầu (vd các món nghe gần giống).
+  final List<WasteRuleItem>? suggestions;
+
+  /// Tiêu đề thay thế, vd "Ý bạn là món nào?".
+  final String? title;
+
   const OfflineSearchSheet({
     super.key,
     required this.repository,
     required this.onRuleSelected,
+    this.initialQuery,
+    this.suggestions,
+    this.title,
   });
 
   @override
@@ -26,7 +38,11 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
   @override
   void initState() {
     super.initState();
-    _results = widget.repository.rules;
+    _controller.text = widget.initialQuery ?? '';
+    _results = widget.suggestions ??
+        (_controller.text.isEmpty
+            ? widget.repository.rules
+            : widget.repository.search(_controller.text));
   }
 
   @override
@@ -43,7 +59,9 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.of(context).size.height * 0.78;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight =
+        MediaQuery.sizeOf(context).height * (keyboard > 0 ? 1.0 : 0.78);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
@@ -52,7 +70,7 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
             16,
             12,
             16,
-            MediaQuery.of(context).viewInsets.bottom + 16,
+            keyboard + 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -69,9 +87,9 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Tra cứu rác ngoại tuyến (20 nhóm chuẩn)',
-                style: TextStyle(
+              Text(
+                widget.title ?? 'Bạn muốn phân loại món gì?',
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -79,10 +97,11 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
               ),
               const SizedBox(height: 10),
               TextField(
+                autofocus: widget.suggestions == null,
                 controller: _controller,
                 onChanged: _onQueryChanged,
                 decoration: InputDecoration(
-                  hintText: 'Ví dụ: vỏ chuối, hộp sữa, pin tiểu, bã cà phê...',
+                  hintText: 'Ví dụ: hộp sữa, kính vỡ',
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _controller.text.isEmpty
                       ? null
@@ -110,38 +129,27 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
                       )
                     : ListView.separated(
                         itemCount: _results.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           final item = _results[index];
-                          final dotColor = item.isHazardous
-                              ? AppColors.hazardous
-                              : item.defaultStream.color;
                           return ListTile(
+                            tileColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side:
+                                    const BorderSide(color: AppColors.outline)),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4,
                               vertical: 4,
                             ),
                             minVerticalPadding: 10,
-                            leading: CircleAvatar(
-                              radius: 10,
-                              backgroundColor: dotColor,
-                            ),
                             title: Text(
-                              item.primaryNameVi,
+                              item.itemId == 'manh_gom_su_thuy_tinh_vo'
+                                  ? 'Mảnh thủy tinh hoặc gốm sứ vỡ'
+                                  : item.primaryNameVi,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
-                              ),
-                            ),
-                            subtitle: Text(
-                              item.requiresClarification
-                                  ? '${item.defaultStream.displayName} • Có hỏi trạng thái'
-                                  : (item.isHazardous
-                                      ? 'Chất thải nguy hại'
-                                      : item.defaultStream.displayName),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary,
                               ),
                             ),
                             trailing: const Icon(Icons.chevron_right),

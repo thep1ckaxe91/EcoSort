@@ -25,7 +25,7 @@ class ScanHistoryItem {
   Map<String, dynamic> toJson() => {
         'id': id,
         'item_name': itemName,
-        'resolved_stream': _streamToKey(resolvedStream),
+        'resolved_stream': streamKey(resolvedStream),
         'timestamp': timestamp.toIso8601String(),
         if (classIndex != null) 'class_index': classIndex,
         if (itemId != null) 'item_id': itemId,
@@ -46,7 +46,7 @@ class ScanHistoryItem {
     );
   }
 
-  static String _streamToKey(WasteStream stream) {
+  static String streamKey(WasteStream stream) {
     switch (stream) {
       case WasteStream.recyclable:
         return 'recyclable';

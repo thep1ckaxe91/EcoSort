@@ -7,6 +7,8 @@ import '../knowledge_base/waste_rule_model.dart';
 
 /// Thẻ hiển thị kết quả phân loại rác theo chuẩn Wireframe & WCAG 2.1 AA
 class ResultCard extends StatefulWidget {
+  final VoidCallback? onChangeAnswer;
+  final String? chosenLabel;
   final String itemName;
   final WasteStream stream;
   final String instructions;
@@ -35,6 +37,8 @@ class ResultCard extends StatefulWidget {
     required this.stream,
     required this.instructions,
     this.onClose,
+    this.onChangeAnswer,
+    this.chosenLabel,
     this.onReportWrong,
     this.autoSpeak = false,
     this.isHazardous = false,
@@ -91,188 +95,82 @@ class _ResultCardState extends State<ResultCard> {
     });
   }
 
-  /// Chọn màu chữ (trắng/đen) có độ tương phản cao hơn so với màu nền.
-  Color _onColor(Color background) {
-    final l = background.computeLuminance();
-    final whiteContrast = 1.05 / (l + 0.05);
-    final blackContrast = (l + 0.05) / 0.05;
-    return whiteContrast >= blackContrast ? Colors.white : Colors.black;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final stream = widget.stream;
-    final accentColor = widget.isHazardous ? AppColors.hazardous : stream.color;
-    final badgeIcon =
-        widget.isHazardous ? Icons.warning_amber_rounded : stream.icon;
-    final badgeLabel =
-        widget.isHazardous ? 'Chất thải nguy hại' : stream.displayName;
-    final badgeFg = _onColor(accentColor);
-    final maxHeight = MediaQuery.of(context).size.height * 0.45;
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: Card(
-        elevation: 6,
-        shadowColor: Colors.black45,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: accentColor.withValues(alpha: 0.4),
-            width: 1.5,
-          ),
+    final theme = Theme.of(context).textTheme;
+    final accent =
+        widget.isHazardous ? AppColors.hazardous : widget.stream.color;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+              color: accent, borderRadius: BorderRadius.circular(20)),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(
+                widget.isHazardous
+                    ? Icons.warning_amber_rounded
+                    : widget.stream.icon,
+                color: Colors.white),
+            const SizedBox(height: 12),
+            Text(widget.itemName, style: const TextStyle(color: Colors.white)),
+            if (widget.isHazardous)
+              const Text('Chất thải nguy hại',
+                  style: TextStyle(color: Colors.white)),
+            Text(
+                widget.isHazardous
+                    ? 'Để riêng, không bỏ lẫn'
+                    : widget.stream.displayName,
+                style: theme.headlineMedium?.copyWith(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
+          ]),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header: Stream Badge, TTS Button, Close Button
-              Row(
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(badgeIcon, color: badgeFg, size: 18),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              badgeLabel,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: badgeFg,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.volume_up,
-                      color: AppColors.textPrimary,
-                    ),
-                    tooltip: AppStrings.ttsButtonTooltip,
-                    onPressed: () => TtsService().speak(_spokenText),
-                  ),
-                  if (widget.onClose != null)
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        color: AppColors.textSecondary,
-                      ),
-                      tooltip: AppStrings.closeButtonTooltip,
-                      onPressed: widget.onClose,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Nội dung có thể cuộn khi chữ to hoặc hướng dẫn dài
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.itemName,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.instructions,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.4,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      if (widget.confidence != null ||
-                          widget.legalCitation != null) ...[
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            if (widget.confidence != null)
-                              Text(
-                                'Tin cậy: ${(widget.confidence! * 100).round()}%',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            if (widget.legalCitation != null)
-                              Text(
-                                '• ${widget.legalCitation!}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Footer: nút "Báo sai" (Active Learning)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton.icon(
-                    onPressed: widget.onReportWrong ??
-                        () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(AppStrings.feedbackThankYou),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                    icon: const Icon(
-                      Icons.flag_outlined,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    label: const Text(
-                      AppStrings.reportWrongButton,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+        const SizedBox(height: 22),
+        Text('Việc cần làm', style: theme.titleMedium),
+        Text(widget.instructions,
+            style: theme.bodyLarge?.copyWith(height: 1.5)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, children: [
+          OutlinedButton.icon(
+              onPressed: () => TtsService().speak(_spokenText),
+              icon: const Icon(Icons.volume_up),
+              label: const Text('Nghe hướng dẫn')),
+          if (widget.onChangeAnswer != null)
+            OutlinedButton(
+                onPressed: widget.onChangeAnswer,
+                child: const Text('Đổi câu trả lời')),
+        ]),
+        if (widget.chosenLabel != null ||
+            widget.legalCitation != null ||
+            widget.confidence != null)
+          ExpansionTile(
+              title: const Text('Vì sao?'),
+              tilePadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.chosenLabel != null)
+                  Text('Trạng thái đã chọn: ${widget.chosenLabel}'),
+                if (widget.legalCitation != null) Text(widget.legalCitation!),
+                if (widget.confidence != null)
+                  Text('Tin cậy: ${(widget.confidence! * 100).round()}%'),
+              ]),
+        const SizedBox(height: 16),
+        if (widget.onClose != null)
+          FilledButton.icon(
+              onPressed: widget.onClose,
+              icon: const Icon(Icons.close),
+              label: const Text('Quét món khác')),
+        TextButton.icon(
+            onPressed: widget.onReportWrong ??
+                () {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(AppStrings.feedbackThankYou)));
+                },
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text(AppStrings.reportWrongButton)),
+      ],
     );
   }
 }

@@ -19,7 +19,7 @@ class AppStrings {
   static const String closeButtonTooltip = 'Đóng';
   static const String reportWrongButton = 'Kết quả này sai?';
   static const String voiceFeatureNotice = 'Tính năng Voice ASR: Sẽ tích hợp trong giai đoạn Sprint kế tiếp.';
-  static const String feedbackThankYou = 'Cảm ơn bạn đã phản hồi! Góp ý đã được ghi nhận.';
+  static const String feedbackThankYou = 'Xin lỗi, app nhận nhầm. Bạn gõ tên món để tra nhé.';
 
   // Camera Status & Error handling thân thiện
   static const String cameraPermissionDenied = 'Vui lòng cấp quyền truy cập Camera trong Cài đặt để quét rác.';
@@ -30,6 +30,12 @@ class AppStrings {
   // Clarification Dialog
   static const String dialogTitle = 'Xác nhận trạng thái vật phẩm';
   static const String dialogPromptDefault = 'Vật phẩm này đã được làm sạch và bóp dẹt chưa?';
+  static const String unsureTitle = 'Chưa nhận ra món này';
+  static const String unsureGuessPrompt = 'Có phải là một trong các món sau?';
+  static const String unsureNoGuess = 'App chưa chắc đây là món gì.';
+  static const String unsureOtherWays = 'Không có trong danh sách?';
+  static const String retakeButton = 'Chụp lại';
+  static const String reportWrongShort = 'Báo sai';
   static const String optionClean = 'Đã rửa sạch / Khô ráo';
   static const String optionDirty = 'Dính bẩn / Còn thức ăn';
   static const String lawNoticeResidual = 'Luật BVMT: Rác bẩn lẫn thực phẩm sẽ chuyển sang luồng rác sinh hoạt khác.';
@@ -38,8 +44,8 @@ class AppStrings {
   static const String sampleItemTetraPak = 'Hộp sữa giấy (Tetra Pak)';
   static const String sampleItemTetraPakClean = 'Hộp sữa giấy';
   static const String sampleItemTetraPakDirty = 'Hộp sữa giấy dính cặn';
-  static const String sampleInstructionsClean = 'Đã rửa sạch và bóp dẹt. Bỏ vào thùng rác tái chế màu Cam.';
-  static const String sampleInstructionsDirty = 'Chưa được rửa sạch. Bỏ vào thùng rác sinh hoạt khác màu Xám.';
+  static const String sampleInstructionsClean = 'Đã rửa sạch và bóp dẹt. Bỏ vào thùng Rác tái chế.';
+  static const String sampleInstructionsDirty = 'Chưa được rửa sạch. Bỏ vào thùng Rác sinh hoạt khác.';
 
   // Accessibility / Trợ năng
   static const String ttsButtonTooltip = 'Đọc kết quả bằng giọng nói';
