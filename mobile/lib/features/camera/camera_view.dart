@@ -280,10 +280,16 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     );
   }
 
+  TextScaler _effectiveTextScaler(BuildContext context) {
+    final current = MediaQuery.textScalerOf(context);
+    return current.scale(1.0) >= _settings.textScaleFactor
+        ? current
+        : TextScaler.linear(_settings.textScaleFactor);
+  }
+
   Widget _scaledOverlay(BuildContext context, Widget child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-            textScaler: MediaQuery.textScalerOf(context)
-                .clamp(minScaleFactor: _settings.textScaleFactor)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: _effectiveTextScaler(context)),
         child: child,
       );
 
@@ -383,20 +389,22 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
 
     if (!mounted) return;
     if (started) {
-      // Từ ngắn ("pin") đôi khi không có kết quả cuối trên Android: hết giờ nghe
-      // (6 giây) mà vẫn chưa xử lý thì dùng chữ đang nghe được, hoặc báo chưa nghe rõ.
-      _voiceTimeout?.cancel();
-      _voiceTimeout = Timer(const Duration(seconds: 7), () {
-        if (!mounted || !_isListeningVoice) return;
-        final heard = _voicePartial;
-        if (heard.isNotEmpty) {
-          handleFinal([heard]);
-        } else {
-          setState(() => _isListeningVoice = false);
-          _asrService.stopListening();
-          _showNotice('Chưa nghe rõ. Bấm Nói và nói lại, hoặc chọn Gõ tên.');
-        }
-      });
+      if (_isListeningVoice) {
+        // Từ ngắn ("pin") đôi khi không có kết quả cuối trên Android: hết giờ nghe
+        // (6 giây) mà vẫn chưa xử lý thì dùng chữ đang nghe được, hoặc báo chưa nghe rõ.
+        _voiceTimeout?.cancel();
+        _voiceTimeout = Timer(const Duration(seconds: 7), () {
+          if (!mounted || !_isListeningVoice) return;
+          final heard = _voicePartial;
+          if (heard.isNotEmpty) {
+            handleFinal([heard]);
+          } else {
+            setState(() => _isListeningVoice = false);
+            _asrService.stopListening();
+            _showNotice('Chưa nghe rõ. Bấm Nói và nói lại, hoặc chọn Gõ tên.');
+          }
+        });
+      }
     } else {
       setState(() => _isListeningVoice = false);
       _showNotice('Micro chưa sẵn sàng. Bạn có thể chọn Gõ tên.');
@@ -711,9 +719,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     final scanning = _currentResult == null && !_lowConfidence;
     final foreground = scanning ? Colors.white : AppColors.textPrimary;
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-          textScaler: MediaQuery.textScalerOf(context)
-              .clamp(minScaleFactor: _settings.textScaleFactor)),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: _effectiveTextScaler(context)),
       child: PopScope(
         canPop: scanning,
         onPopInvokedWithResult: (didPop, _) {

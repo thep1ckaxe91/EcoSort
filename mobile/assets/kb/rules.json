@@ -177,7 +177,7 @@
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1, 3.3.3 & 1.2.2",
           "actionable_instructions_vi": "Đổ trân châu/thạch thừa vào Rác thực phẩm, màng ép + ống hút vào Rác sinh hoạt khác, còn thân ly rửa sạch mới cho vào Tái chế.",
-          "tts_readout_vi": "Cốc còn trân châu hoặc nước thừa, hãy đổ phần ăn được vào thùng thực phẩm xanh lá và bỏ vỏ cốc bẩn vào thùng xám."
+          "tts_readout_vi": "Cốc còn trân châu hoặc nước thừa, hãy đổ phần ăn được vào thùng rác thực phẩm và bỏ vỏ cốc bẩn vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -329,7 +329,7 @@
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1 & 2.1",
           "actionable_instructions_vi": "Loại bỏ thức ăn thừa vào Rác thực phẩm. Vỏ hộp dính mỡ chưa rửa phải bỏ vào thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Hộp kim loại còn dính thức ăn, hãy đổ thức ăn vào thùng xanh lá và bỏ vỏ bẩn vào thùng xám."
+          "tts_readout_vi": "Hộp kim loại còn dính thức ăn, hãy đổ thức ăn vào thùng rác thực phẩm và bỏ vỏ bẩn vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -475,7 +475,7 @@
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.1",
           "actionable_instructions_vi": "Gạt hết cơm/xôi/bánh thừa vào thùng Rác thực phẩm, sau đó bó gọn lá gói cùng dây buộc bỏ vào thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Hãy gạt thức ăn thừa vào thùng xanh lá, rồi bỏ lá gói vào thùng Rác sinh hoạt khác."
+          "tts_readout_vi": "Hãy gạt thức ăn thừa vào thùng rác thực phẩm, rồi bỏ lá gói vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -719,7 +719,7 @@
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.6",
           "actionable_instructions_vi": "Trút hết vụn thức ăn thừa vào thùng Rác thực phẩm, sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Hãy đổ hết vụn thức ăn thừa vào thùng xanh lá, sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác."
+          "tts_readout_vi": "Hãy đổ hết vụn thức ăn thừa vào thùng rác thực phẩm, sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác."
         }
       ]
     }
