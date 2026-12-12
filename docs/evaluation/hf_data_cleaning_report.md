@@ -123,7 +123,7 @@ Môi trường: Python 3.12.3 (`ml/.venv`), seed `RANDOM_SEED = 42`, `MAX_PER_CL
 ml/.venv/bin/python ml/src/data/bootstrap_dataset.py \
   --hf-drop-list ml/src/data/hf_drop_list.csv \
   --hf-relabel-list ml/src/data/hf_relabel_list.csv
-ml/.venv/bin/python ml/tests/test_local_vn_loader.p
+ml/.venv/bin/python ml/tests/test_local_vn_loader.py
 ```
 
 Lệnh đếm bảng ở mục 3 (chạy sau lệnh bootstrap ở trên):

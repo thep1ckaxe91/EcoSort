@@ -19,6 +19,15 @@ REPORT_PATH = REPO_ROOT / "ml" / "reports" / "split_verification.json"
 V2_MANIFEST_PATH = REPO_ROOT / "ml" / "datasets" / "manifest_v2.csv"
 V2_SPLITS_DIR = REPO_ROOT / "ml" / "datasets" / "splits_v2"
 V2_REPORT_PATH = REPO_ROOT / "ml" / "reports" / "v2" / "split_verification.json"
+V3_MANIFEST_PATH = REPO_ROOT / "ml" / "datasets" / "manifest_v3.csv"
+V3_SPLITS_DIR = REPO_ROOT / "ml" / "datasets" / "splits_v3"
+V3_REPORT_PATH = REPO_ROOT / "ml" / "reports" / "v3" / "split_verification.json"
+
+_VERSION_SPLIT_PATHS: dict[str, tuple[Path, Path, Path]] = {
+    "v1": (MANIFEST_PATH, SPLITS_DIR, REPORT_PATH),
+    "v2": (V2_MANIFEST_PATH, V2_SPLITS_DIR, V2_REPORT_PATH),
+    "v3": (V3_MANIFEST_PATH, V3_SPLITS_DIR, V3_REPORT_PATH),
+}
 
 
 @dataclass(frozen=True)
@@ -158,12 +167,10 @@ def verify_splits(splits_dir: Path = SPLITS_DIR) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="EcoSort Object-Level GroupShuffleSplit")
     parser.add_argument("--verify-only", action="store_true", help="Only verify existing split CSVs")
-    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--model-version", choices=["v1", "v2", "v3"], default="v1")
     args = parser.parse_args()
 
-    manifest = V2_MANIFEST_PATH if args.model_version == "v2" else MANIFEST_PATH
-    splits = V2_SPLITS_DIR if args.model_version == "v2" else SPLITS_DIR
-    report = V2_REPORT_PATH if args.model_version == "v2" else REPORT_PATH
+    manifest, splits, report = _VERSION_SPLIT_PATHS[args.model_version]
 
     if args.verify_only:
         verify_splits(splits_dir=splits)
