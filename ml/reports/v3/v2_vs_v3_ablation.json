@@ -1,0 +1,741 @@
+{
+  "full_test_images": 425,
+  "v3_full_test": {
+    "n_images": 425,
+    "acc_20": 0.7953,
+    "acc_3_stream": 0.9035,
+    "mean_ms": 0.728,
+    "p95_ms": 1.074,
+    "per_class": {
+      "ba_tra_ca_phe": {
+        "correct": 28,
+        "total": 31,
+        "acc": 0.9032
+      },
+      "chai_lo_thuy_tinh": {
+        "correct": 23,
+        "total": 30,
+        "acc": 0.7667
+      },
+      "chai_nhua_pet": {
+        "correct": 23,
+        "total": 30,
+        "acc": 0.7667
+      },
+      "coc_nhua_tra_sua": {
+        "correct": 7,
+        "total": 10,
+        "acc": 0.7
+      },
+      "do_hop_kim_loai": {
+        "correct": 14,
+        "total": 19,
+        "acc": 0.7368
+      },
+      "giay_an_da_qua_su_dung": {
+        "correct": 9,
+        "total": 10,
+        "acc": 0.9
+      },
+      "giay_bao_sach_vo": {
+        "correct": 22,
+        "total": 30,
+        "acc": 0.7333
+      },
+      "hop_sua_giay": {
+        "correct": 15,
+        "total": 15,
+        "acc": 1.0
+      },
+      "hop_xop_dung_thuc_an": {
+        "correct": 0,
+        "total": 5,
+        "acc": 0.0
+      },
+      "khau_trang_y_te": {
+        "correct": 13,
+        "total": 14,
+        "acc": 0.9286
+      },
+      "la_chuoi_la_dong": {
+        "correct": 29,
+        "total": 31,
+        "acc": 0.9355
+      },
+      "lon_nhom": {
+        "correct": 24,
+        "total": 30,
+        "acc": 0.8
+      },
+      "manh_gom_su_thuy_tinh_vo": {
+        "correct": 24,
+        "total": 30,
+        "acc": 0.8
+      },
+      "pin_da_qua_su_dung": {
+        "correct": 28,
+        "total": 30,
+        "acc": 0.9333
+      },
+      "rau_cu_qua_thua": {
+        "correct": 0,
+        "total": 10,
+        "acc": 0.0
+      },
+      "thuc_an_thua_com_canh": {
+        "correct": 2,
+        "total": 10,
+        "acc": 0.2
+      },
+      "thung_bia_carton": {
+        "correct": 27,
+        "total": 30,
+        "acc": 0.9
+      },
+      "tui_nilon_ban": {
+        "correct": 9,
+        "total": 15,
+        "acc": 0.6
+      },
+      "vo_goi_mi_bim_bim": {
+        "correct": 14,
+        "total": 15,
+        "acc": 0.9333
+      },
+      "vo_trung": {
+        "correct": 27,
+        "total": 30,
+        "acc": 0.9
+      }
+    }
+  },
+  "v2_full_test": {
+    "n_images": 425,
+    "acc_20": 0.8047,
+    "acc_3_stream": 0.92,
+    "mean_ms": 0.72,
+    "p95_ms": 1.038,
+    "per_class": {
+      "ba_tra_ca_phe": {
+        "correct": 29,
+        "total": 31,
+        "acc": 0.9355
+      },
+      "chai_lo_thuy_tinh": {
+        "correct": 22,
+        "total": 30,
+        "acc": 0.7333
+      },
+      "chai_nhua_pet": {
+        "correct": 24,
+        "total": 30,
+        "acc": 0.8
+      },
+      "coc_nhua_tra_sua": {
+        "correct": 8,
+        "total": 10,
+        "acc": 0.8
+      },
+      "do_hop_kim_loai": {
+        "correct": 8,
+        "total": 19,
+        "acc": 0.4211
+      },
+      "giay_an_da_qua_su_dung": {
+        "correct": 10,
+        "total": 10,
+        "acc": 1.0
+      },
+      "giay_bao_sach_vo": {
+        "correct": 23,
+        "total": 30,
+        "acc": 0.7667
+      },
+      "hop_sua_giay": {
+        "correct": 15,
+        "total": 15,
+        "acc": 1.0
+      },
+      "hop_xop_dung_thuc_an": {
+        "correct": 1,
+        "total": 5,
+        "acc": 0.2
+      },
+      "khau_trang_y_te": {
+        "correct": 14,
+        "total": 14,
+        "acc": 1.0
+      },
+      "la_chuoi_la_dong": {
+        "correct": 28,
+        "total": 31,
+        "acc": 0.9032
+      },
+      "lon_nhom": {
+        "correct": 23,
+        "total": 30,
+        "acc": 0.7667
+      },
+      "manh_gom_su_thuy_tinh_vo": {
+        "correct": 28,
+        "total": 30,
+        "acc": 0.9333
+      },
+      "pin_da_qua_su_dung": {
+        "correct": 29,
+        "total": 30,
+        "acc": 0.9667
+      },
+      "rau_cu_qua_thua": {
+        "correct": 0,
+        "total": 10,
+        "acc": 0.0
+      },
+      "thuc_an_thua_com_canh": {
+        "correct": 2,
+        "total": 10,
+        "acc": 0.2
+      },
+      "thung_bia_carton": {
+        "correct": 27,
+        "total": 30,
+        "acc": 0.9
+      },
+      "tui_nilon_ban": {
+        "correct": 9,
+        "total": 15,
+        "acc": 0.6
+      },
+      "vo_goi_mi_bim_bim": {
+        "correct": 13,
+        "total": 15,
+        "acc": 0.8667
+      },
+      "vo_trung": {
+        "correct": 29,
+        "total": 30,
+        "acc": 0.9667
+      }
+    }
+  },
+  "delta_full_acc_20": -0.0094,
+  "delta_full_acc_3_stream": -0.0165,
+  "real_vn_held_out": {
+    "held_out_vn_test_images": 90,
+    "held_out_vn_test_objects": 18,
+    "v3_on_vn_test": {
+      "n_images": 90,
+      "acc_20": 0.6222,
+      "acc_3_stream": 0.7,
+      "mean_ms": 0.96,
+      "p95_ms": 1.122,
+      "per_class": {
+        "coc_nhua_tra_sua": {
+          "correct": 7,
+          "total": 10,
+          "acc": 0.7
+        },
+        "giay_an_da_qua_su_dung": {
+          "correct": 9,
+          "total": 10,
+          "acc": 0.9
+        },
+        "hop_sua_giay": {
+          "correct": 15,
+          "total": 15,
+          "acc": 1.0
+        },
+        "hop_xop_dung_thuc_an": {
+          "correct": 0,
+          "total": 5,
+          "acc": 0.0
+        },
+        "rau_cu_qua_thua": {
+          "correct": 0,
+          "total": 10,
+          "acc": 0.0
+        },
+        "thuc_an_thua_com_canh": {
+          "correct": 2,
+          "total": 10,
+          "acc": 0.2
+        },
+        "tui_nilon_ban": {
+          "correct": 9,
+          "total": 15,
+          "acc": 0.6
+        },
+        "vo_goi_mi_bim_bim": {
+          "correct": 14,
+          "total": 15,
+          "acc": 0.9333
+        }
+      }
+    },
+    "v1_on_vn_test": {
+      "n_images": 90,
+      "acc_20": 0.2556,
+      "acc_3_stream": 0.6111,
+      "mean_ms": 0.944,
+      "p95_ms": 1.119,
+      "per_class": {
+        "coc_nhua_tra_sua": {
+          "correct": 1,
+          "total": 10,
+          "acc": 0.1
+        },
+        "giay_an_da_qua_su_dung": {
+          "correct": 0,
+          "total": 10,
+          "acc": 0.0
+        },
+        "hop_sua_giay": {
+          "correct": 4,
+          "total": 15,
+          "acc": 0.2667
+        },
+        "hop_xop_dung_thuc_an": {
+          "correct": 0,
+          "total": 5,
+          "acc": 0.0
+        },
+        "rau_cu_qua_thua": {
+          "correct": 5,
+          "total": 10,
+          "acc": 0.5
+        },
+        "thuc_an_thua_com_canh": {
+          "correct": 2,
+          "total": 10,
+          "acc": 0.2
+        },
+        "tui_nilon_ban": {
+          "correct": 10,
+          "total": 15,
+          "acc": 0.6667
+        },
+        "vo_goi_mi_bim_bim": {
+          "correct": 1,
+          "total": 15,
+          "acc": 0.0667
+        }
+      }
+    },
+    "v2_on_vn_test": {
+      "n_images": 90,
+      "acc_20": 0.6444,
+      "acc_3_stream": 0.7444,
+      "mean_ms": 0.945,
+      "p95_ms": 1.1,
+      "per_class": {
+        "coc_nhua_tra_sua": {
+          "correct": 8,
+          "total": 10,
+          "acc": 0.8
+        },
+        "giay_an_da_qua_su_dung": {
+          "correct": 10,
+          "total": 10,
+          "acc": 1.0
+        },
+        "hop_sua_giay": {
+          "correct": 15,
+          "total": 15,
+          "acc": 1.0
+        },
+        "hop_xop_dung_thuc_an": {
+          "correct": 1,
+          "total": 5,
+          "acc": 0.2
+        },
+        "rau_cu_qua_thua": {
+          "correct": 0,
+          "total": 10,
+          "acc": 0.0
+        },
+        "thuc_an_thua_com_canh": {
+          "correct": 2,
+          "total": 10,
+          "acc": 0.2
+        },
+        "tui_nilon_ban": {
+          "correct": 9,
+          "total": 15,
+          "acc": 0.6
+        },
+        "vo_goi_mi_bim_bim": {
+          "correct": 13,
+          "total": 15,
+          "acc": 0.8667
+        }
+      }
+    }
+  },
+  "v2_train_val_overlap_in_v3_test": 185,
+  "leak_free_unseen_by_both": {
+    "n_images": 240,
+    "v2": {
+      "n_images": 240,
+      "acc_20": 0.7417,
+      "acc_3_stream": 0.8708,
+      "mean_ms": 0.766,
+      "p95_ms": 1.06,
+      "per_class": {
+        "ba_tra_ca_phe": {
+          "correct": 11,
+          "total": 13,
+          "acc": 0.8462
+        },
+        "chai_lo_thuy_tinh": {
+          "correct": 4,
+          "total": 8,
+          "acc": 0.5
+        },
+        "chai_nhua_pet": {
+          "correct": 15,
+          "total": 20,
+          "acc": 0.75
+        },
+        "coc_nhua_tra_sua": {
+          "correct": 8,
+          "total": 10,
+          "acc": 0.8
+        },
+        "do_hop_kim_loai": {
+          "correct": 6,
+          "total": 16,
+          "acc": 0.375
+        },
+        "giay_an_da_qua_su_dung": {
+          "correct": 10,
+          "total": 10,
+          "acc": 1.0
+        },
+        "giay_bao_sach_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "hop_sua_giay": {
+          "correct": 15,
+          "total": 15,
+          "acc": 1.0
+        },
+        "hop_xop_dung_thuc_an": {
+          "correct": 1,
+          "total": 5,
+          "acc": 0.2
+        },
+        "khau_trang_y_te": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        },
+        "la_chuoi_la_dong": {
+          "correct": 18,
+          "total": 19,
+          "acc": 0.9474
+        },
+        "lon_nhom": {
+          "correct": 13,
+          "total": 16,
+          "acc": 0.8125
+        },
+        "manh_gom_su_thuy_tinh_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "pin_da_qua_su_dung": {
+          "correct": 12,
+          "total": 13,
+          "acc": 0.9231
+        },
+        "rau_cu_qua_thua": {
+          "correct": 0,
+          "total": 10,
+          "acc": 0.0
+        },
+        "thuc_an_thua_com_canh": {
+          "correct": 2,
+          "total": 10,
+          "acc": 0.2
+        },
+        "thung_bia_carton": {
+          "correct": 12,
+          "total": 14,
+          "acc": 0.8571
+        },
+        "tui_nilon_ban": {
+          "correct": 9,
+          "total": 15,
+          "acc": 0.6
+        },
+        "vo_goi_mi_bim_bim": {
+          "correct": 13,
+          "total": 15,
+          "acc": 0.8667
+        },
+        "vo_trung": {
+          "correct": 9,
+          "total": 9,
+          "acc": 1.0
+        }
+      }
+    },
+    "v3": {
+      "n_images": 240,
+      "acc_20": 0.7667,
+      "acc_3_stream": 0.8583,
+      "mean_ms": 0.769,
+      "p95_ms": 1.067,
+      "per_class": {
+        "ba_tra_ca_phe": {
+          "correct": 11,
+          "total": 13,
+          "acc": 0.8462
+        },
+        "chai_lo_thuy_tinh": {
+          "correct": 6,
+          "total": 8,
+          "acc": 0.75
+        },
+        "chai_nhua_pet": {
+          "correct": 15,
+          "total": 20,
+          "acc": 0.75
+        },
+        "coc_nhua_tra_sua": {
+          "correct": 7,
+          "total": 10,
+          "acc": 0.7
+        },
+        "do_hop_kim_loai": {
+          "correct": 12,
+          "total": 16,
+          "acc": 0.75
+        },
+        "giay_an_da_qua_su_dung": {
+          "correct": 9,
+          "total": 10,
+          "acc": 0.9
+        },
+        "giay_bao_sach_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "hop_sua_giay": {
+          "correct": 15,
+          "total": 15,
+          "acc": 1.0
+        },
+        "hop_xop_dung_thuc_an": {
+          "correct": 0,
+          "total": 5,
+          "acc": 0.0
+        },
+        "khau_trang_y_te": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        },
+        "la_chuoi_la_dong": {
+          "correct": 18,
+          "total": 19,
+          "acc": 0.9474
+        },
+        "lon_nhom": {
+          "correct": 14,
+          "total": 16,
+          "acc": 0.875
+        },
+        "manh_gom_su_thuy_tinh_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "pin_da_qua_su_dung": {
+          "correct": 12,
+          "total": 13,
+          "acc": 0.9231
+        },
+        "rau_cu_qua_thua": {
+          "correct": 0,
+          "total": 10,
+          "acc": 0.0
+        },
+        "thuc_an_thua_com_canh": {
+          "correct": 2,
+          "total": 10,
+          "acc": 0.2
+        },
+        "thung_bia_carton": {
+          "correct": 11,
+          "total": 14,
+          "acc": 0.7857
+        },
+        "tui_nilon_ban": {
+          "correct": 9,
+          "total": 15,
+          "acc": 0.6
+        },
+        "vo_goi_mi_bim_bim": {
+          "correct": 14,
+          "total": 15,
+          "acc": 0.9333
+        },
+        "vo_trung": {
+          "correct": 9,
+          "total": 9,
+          "acc": 1.0
+        }
+      }
+    },
+    "delta_acc_20": 0.025,
+    "delta_acc_3_stream": -0.0125
+  },
+  "leak_free_unseen_by_both_hf_only": {
+    "n_images": 150,
+    "v2": {
+      "n_images": 150,
+      "acc_20": 0.8,
+      "acc_3_stream": 0.9467,
+      "mean_ms": 0.636,
+      "p95_ms": 0.765,
+      "per_class": {
+        "ba_tra_ca_phe": {
+          "correct": 11,
+          "total": 13,
+          "acc": 0.8462
+        },
+        "chai_lo_thuy_tinh": {
+          "correct": 4,
+          "total": 8,
+          "acc": 0.5
+        },
+        "chai_nhua_pet": {
+          "correct": 15,
+          "total": 20,
+          "acc": 0.75
+        },
+        "do_hop_kim_loai": {
+          "correct": 6,
+          "total": 16,
+          "acc": 0.375
+        },
+        "giay_bao_sach_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "khau_trang_y_te": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        },
+        "la_chuoi_la_dong": {
+          "correct": 18,
+          "total": 19,
+          "acc": 0.9474
+        },
+        "lon_nhom": {
+          "correct": 13,
+          "total": 16,
+          "acc": 0.8125
+        },
+        "manh_gom_su_thuy_tinh_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "pin_da_qua_su_dung": {
+          "correct": 12,
+          "total": 13,
+          "acc": 0.9231
+        },
+        "thung_bia_carton": {
+          "correct": 12,
+          "total": 14,
+          "acc": 0.8571
+        },
+        "vo_trung": {
+          "correct": 9,
+          "total": 9,
+          "acc": 1.0
+        }
+      }
+    },
+    "v3": {
+      "n_images": 150,
+      "acc_20": 0.8533,
+      "acc_3_stream": 0.9533,
+      "mean_ms": 0.819,
+      "p95_ms": 1.35,
+      "per_class": {
+        "ba_tra_ca_phe": {
+          "correct": 11,
+          "total": 13,
+          "acc": 0.8462
+        },
+        "chai_lo_thuy_tinh": {
+          "correct": 6,
+          "total": 8,
+          "acc": 0.75
+        },
+        "chai_nhua_pet": {
+          "correct": 15,
+          "total": 20,
+          "acc": 0.75
+        },
+        "do_hop_kim_loai": {
+          "correct": 12,
+          "total": 16,
+          "acc": 0.75
+        },
+        "giay_bao_sach_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "khau_trang_y_te": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        },
+        "la_chuoi_la_dong": {
+          "correct": 18,
+          "total": 19,
+          "acc": 0.9474
+        },
+        "lon_nhom": {
+          "correct": 14,
+          "total": 16,
+          "acc": 0.875
+        },
+        "manh_gom_su_thuy_tinh_vo": {
+          "correct": 8,
+          "total": 9,
+          "acc": 0.8889
+        },
+        "pin_da_qua_su_dung": {
+          "correct": 12,
+          "total": 13,
+          "acc": 0.9231
+        },
+        "thung_bia_carton": {
+          "correct": 11,
+          "total": 14,
+          "acc": 0.7857
+        },
+        "vo_trung": {
+          "correct": 9,
+          "total": 9,
+          "acc": 1.0
+        }
+      }
+    },
+    "delta_acc_20": 0.0533,
+    "delta_acc_3_stream": 0.0066
+  }
+}

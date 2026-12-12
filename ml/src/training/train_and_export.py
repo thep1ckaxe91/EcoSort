@@ -264,17 +264,17 @@ def compute_balanced_class_weights(
 
 
 def resolve_version_paths(model_version: str) -> tuple[Path, Path, Path, Path, Path]:
-    """Return (splits_dir, weights_out, mobile_model_out, reports_dir, gradcam_dir) for v1 or v2."""
-    if model_version == "v2":
-        reports = REPO_ROOT / "ml" / "reports" / "v2"
-        return (
-            REPO_ROOT / "ml" / "datasets" / "splits_v2",
-            REPO_ROOT / "ml" / "weights" / "ecosort_v2.tflite",
-            REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v2.tflite",
-            reports,
-            reports / "gradcam_samples",
-        )
-    return (SPLITS_DIR, WEIGHTS_OUT, MOBILE_MODEL_OUT, REPORTS_DIR, GRADCAM_DIR)
+    """Return (splits_dir, weights_out, mobile_model_out, reports_dir, gradcam_dir) for v1, v2, or v3."""
+    if model_version == "v1":
+        return (SPLITS_DIR, WEIGHTS_OUT, MOBILE_MODEL_OUT, REPORTS_DIR, GRADCAM_DIR)
+    reports = REPO_ROOT / "ml" / "reports" / model_version
+    return (
+        REPO_ROOT / "ml" / "datasets" / f"splits_{model_version}",
+        REPO_ROOT / "ml" / "weights" / f"ecosort_{model_version}.tflite",
+        REPO_ROOT / "mobile" / "assets" / "models" / f"ecosort_{model_version}.tflite",
+        reports,
+        reports / "gradcam_samples",
+    )
 
 
 def train_and_export(model_version: str = "v1") -> int:
@@ -297,7 +297,11 @@ def train_and_export(model_version: str = "v1") -> int:
     val_ds = build_tf_dataset(va_paths, va_labels, training=False)
     test_ds = build_tf_dataset(te_paths, te_labels, training=False)
 
-    class_weights = compute_balanced_class_weights(tr_labels, num_classes=len(labels)) if model_version == "v2" else None
+    class_weights = (
+        compute_balanced_class_weights(tr_labels, num_classes=len(labels))
+        if model_version in ("v2", "v3")
+        else None
+    )
     if class_weights is not None:
         print(f"[INFO] Balanced class weights active (min={min(class_weights.values()):.2f}, max={max(class_weights.values()):.2f})")
 
@@ -421,7 +425,7 @@ def train_and_export(model_version: str = "v1") -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="EcoSort MobileNetV3Small training & FP16 TFLite export")
-    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--model-version", choices=["v1", "v2", "v3"], default="v1")
     args = parser.parse_args()
     return train_and_export(model_version=args.model_version)
 

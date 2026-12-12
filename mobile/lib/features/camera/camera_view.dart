@@ -418,7 +418,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hiệu năng & Nhật ký Offline (v2)'),
+        title: const Text('Hiệu năng & Nhật ký Offline (v3)'),
         content: Text(
           'Chuỗi ${_streakSummary?.dailyStreak ?? 0} ngày · ${_streakSummary?.ecoPoints ?? 0} điểm\n'
           'Số mẫu đã đo: ${summary.sampleCount}\n'

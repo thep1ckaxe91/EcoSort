@@ -88,10 +88,13 @@ def _eval_model_on_rows(
 def verify_tflite(model_version: str = "v1") -> int:
     """Validate TFLite tensor shapes, size budget, softmax output, parity, latency, and VN ablation."""
     tflite_path = REPO_ROOT / "mobile" / "assets" / "models" / f"ecosort_{model_version}.tflite"
-    test_csv_path = (
-        REPO_ROOT / "ml" / "datasets" / ("splits_v2" if model_version == "v2" else "splits") / "test.csv"
+    splits_name = "splits" if model_version == "v1" else f"splits_{model_version}"
+    test_csv_path = REPO_ROOT / "ml" / "datasets" / splits_name / "test.csv"
+    reports_dir = (
+        REPO_ROOT / "ml" / "reports"
+        if model_version == "v1"
+        else REPO_ROOT / "ml" / "reports" / model_version
     )
-    reports_dir = REPO_ROOT / "ml" / "reports" / "v2" if model_version == "v2" else REPO_ROOT / "ml" / "reports"
     metrics_path = reports_dir / "metrics.json"
 
     print("======================================================================")
@@ -161,6 +164,92 @@ def verify_tflite(model_version: str = "v1") -> int:
             )
             print(f"[PASS] Saved ablation report to {out_path}.")
 
+    if model_version == "v3":
+        v1_path = REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v1.tflite"
+        v2_path = REPO_ROOT / "mobile" / "assets" / "models" / "ecosort_v2.tflite"
+        vn_rows = [r for r in rows if r["source"] == "local_vn"]
+        ablation_v3: dict[str, object] = {
+            "full_test_images": len(rows),
+            "v3_full_test": res,
+        }
+        if v2_path.is_file():
+            v2_full = _eval_model_on_rows(v2_path, rows, idx_to_stream)
+            ablation_v3["v2_full_test"] = v2_full
+            ablation_v3["delta_full_acc_20"] = round(float(res["acc_20"]) - float(v2_full["acc_20"]), 4)
+            ablation_v3["delta_full_acc_3_stream"] = round(
+                float(res["acc_3_stream"]) - float(v2_full["acc_3_stream"]), 4
+            )
+            print(
+                f"[ABLATION] Full Clean v3 Test (n={len(rows)}): "
+                f"v2={v2_full['acc_20']:.4f} (3-stream {v2_full['acc_3_stream']:.4f}) -> "
+                f"v3={res['acc_20']:.4f} (3-stream {res['acc_3_stream']:.4f}) | "
+                f"delta_20={ablation_v3['delta_full_acc_20']:+.4f}, "
+                f"delta_3={ablation_v3['delta_full_acc_3_stream']:+.4f}"
+            )
+        if vn_rows:
+            vn_block: dict[str, object] = {
+                "held_out_vn_test_images": len(vn_rows),
+                "held_out_vn_test_objects": len({r["object_id"] for r in vn_rows}),
+                "v3_on_vn_test": _eval_model_on_rows(tflite_path, vn_rows, idx_to_stream),
+            }
+            if v1_path.is_file():
+                vn_block["v1_on_vn_test"] = _eval_model_on_rows(v1_path, vn_rows, idx_to_stream)
+            if v2_path.is_file():
+                vn_block["v2_on_vn_test"] = _eval_model_on_rows(v2_path, vn_rows, idx_to_stream)
+            ablation_v3["real_vn_held_out"] = vn_block
+            parts = []
+            for tag in ("v1", "v2", "v3"):
+                entry = vn_block.get(f"{tag}_on_vn_test")
+                if isinstance(entry, dict):
+                    parts.append(f"{tag}={entry['acc_20']:.4f} (3-stream {entry['acc_3_stream']:.4f})")
+            print(
+                f"[ABLATION] Real-VN Held-Out (n={len(vn_rows)} imgs, {vn_block['held_out_vn_test_objects']} objs): "
+                + " -> ".join(parts)
+            )
+        splits_v2_dir = REPO_ROOT / "ml" / "datasets" / "splits_v2"
+        v2_train_csv = splits_v2_dir / "train.csv"
+        v2_val_csv = splits_v2_dir / "val.csv"
+        if v2_path.is_file() and v2_train_csv.is_file() and v2_val_csv.is_file():
+            v2_seen: set[str] = set()
+            for split_csv in (v2_train_csv, v2_val_csv):
+                with split_csv.open("r", encoding="utf-8", newline="") as f:
+                    v2_seen.update(r["filepath"] for r in csv.DictReader(f))
+            unseen_both = [r for r in rows if r["filepath"] not in v2_seen]
+            unseen_hf = [r for r in unseen_both if r["source"] != "local_vn"]
+            ablation_v3["v2_train_val_overlap_in_v3_test"] = len(rows) - len(unseen_both)
+            for key, subset, label in (
+                ("leak_free_unseen_by_both", unseen_both, "Leak-Free Unseen-by-BOTH Clean Test"),
+                ("leak_free_unseen_by_both_hf_only", unseen_hf, "Leak-Free Unseen-by-BOTH Clean HF-Only"),
+            ):
+                if subset:
+                    v2_sub = _eval_model_on_rows(v2_path, subset, idx_to_stream)
+                    v3_sub = _eval_model_on_rows(tflite_path, subset, idx_to_stream)
+                    d20 = round(float(v3_sub["acc_20"]) - float(v2_sub["acc_20"]), 4)
+                    d3 = round(float(v3_sub["acc_3_stream"]) - float(v2_sub["acc_3_stream"]), 4)
+                    ablation_v3[key] = {
+                        "n_images": len(subset),
+                        "v2": v2_sub,
+                        "v3": v3_sub,
+                        "delta_acc_20": d20,
+                        "delta_acc_3_stream": d3,
+                    }
+                    print(
+                        f"[ABLATION] {label} (n={len(subset)}): "
+                        f"v2={v2_sub['acc_20']:.4f} (3-stream {v2_sub['acc_3_stream']:.4f}) -> "
+                        f"v3={v3_sub['acc_20']:.4f} (3-stream {v3_sub['acc_3_stream']:.4f}) | "
+                        f"delta_20={d20:+.4f}, delta_3={d3:+.4f}"
+                    )
+        for cls_name in ("khau_trang_y_te", "do_hop_kim_loai"):
+            cls_stats = res["per_class"].get(cls_name)
+            if cls_stats:
+                print(
+                    f"[PER-CLASS] {cls_name}: {cls_stats['correct']}/{cls_stats['total']} "
+                    f"(recall={cls_stats['acc']:.4f})"
+                )
+        out_path = reports_dir / "v2_vs_v3_ablation.json"
+        out_path.write_text(json.dumps(ablation_v3, indent=2), encoding="utf-8")
+        print(f"[PASS] Saved v3 ablation report to {out_path}.")
+
     print("======================================================================")
     print("ALL TFLITE VERIFICATION CHECKS PASSED (EXIT CODE 0)")
     return 0
@@ -168,7 +257,7 @@ def verify_tflite(model_version: str = "v1") -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="EcoSort TFLite Contract & Parity Verification")
-    parser.add_argument("--model-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--model-version", choices=["v1", "v2", "v3"], default="v1")
     args = parser.parse_args()
     return verify_tflite(model_version=args.model_version)
 

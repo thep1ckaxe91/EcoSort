@@ -8,11 +8,11 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 import 'classifier_model.dart';
 import 'waste_classifier.dart';
 
-/// Triển khai suy luận on-device thực tế bằng `tflite_flutter` cho `ecosort_v2.tflite`.
+/// Triển khai suy luận on-device thực tế bằng `tflite_flutter` cho `ecosort_v3.tflite`.
 /// Mô hình MobileNetV3Small đã tích hợp lớp tiền xử lý bên trong đồ thị, nên tensor đầu vào
 /// nhận trực tiếp `[1, 224, 224, 3]` giá trị float32 RGB trong khoảng `[0.0, 255.0]`.
 class TfliteWasteClassifier implements WasteClassifier {
-  static const String defaultModelAssetPath = 'assets/models/ecosort_v2.tflite';
+  static const String defaultModelAssetPath = 'assets/models/ecosort_v3.tflite';
   static const String defaultLabelsAssetPath = 'assets/kb/labels.txt';
   static const int inputSize = 224;
 
