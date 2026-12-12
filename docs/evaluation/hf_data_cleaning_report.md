@@ -1,29 +1,21 @@
-# HF Data Cleaning Report: `fritz1024` (Issue #15)
-
-Báo cáo làm sạch ảnh lấy từ dataset HuggingFace `fritz1024/garbage-classify-with-chinese` cho 10 lớp của EcoSort vẫn còn dùng dữ liệu HF.
-
-- **Người phụ trách:** Nguyễn Thị Hải Yến (`@Haiyen472k5`), nhận lại Issue #15 từ Khánh An
-- **Ngày thống kê:** 2026-12-12
-- **Kết quả:** [`ml/src/data/hf_drop_list.csv`](../../ml/src/data/hf_drop_list.csv) (2.643 ảnh bị loại) và [`ml/src/data/hf_relabel_list.csv`](../../ml/src/data/hf_relabel_list.csv) (55 ảnh được chuyển lớp)
-
 ## 1. Mục tiêu và phạm vi
 
 Ảnh `fritz1024` được crawl từ web Trung Quốc, nên trong đó lẫn nhiều ảnh không phù hợp: ảnh sản phẩm của shop có watermark hoặc chữ quảng cáo, ảnh render hay ảnh chụp màn hình, ảnh trùng nhau, và cả vật thể thuộc lớp khác (ví dụ chai thủy tinh nằm trong folder chai nhựa). Nếu đưa nguyên các ảnh này vào train, model sẽ học theo nhiễu, đồng thời domain gap so với ảnh rác chụp thật tại Việt Nam càng lớn.
 
 Báo cáo này chỉ xét 10 lớp có dữ liệu HF được duyệt bằng mắt:
 
-| idx | item_id | HF folder |
-| --- | --- | --- |
-| 00 | `chai_nhua_pet` | 192 |
-| 01 | `lon_nhom` | 117 |
-| 04 | `giay_bao_sach_vo` | 164, 185, 199 |
-| 05 | `thung_bia_carton` | 198 |
-| 06 | `chai_lo_thuy_tinh` | 56, 98 |
-| 07 | `do_hop_kim_loai` | 140, 129 |
-| 11 | `vo_trung` | 12 |
-| 16 | `khau_trang_y_te` | 231 |
-| 17 | `manh_gom_su_thuy_tinh_vo` | 234, 209 |
-| 18 | `pin_da_qua_su_dung` | 252, 255 |
+| idx | item_id                      | HF folder     |
+| --- | ---------------------------- | ------------- |
+| 00  | `chai_nhua_pet`            | 192           |
+| 01  | `lon_nhom`                 | 117           |
+| 04  | `giay_bao_sach_vo`         | 164, 185, 199 |
+| 05  | `thung_bia_carton`         | 198           |
+| 06  | `chai_lo_thuy_tinh`        | 56, 98        |
+| 07  | `do_hop_kim_loai`          | 140, 129      |
+| 11  | `vo_trung`                 | 12            |
+| 16  | `khau_trang_y_te`          | 231           |
+| 17  | `manh_gom_su_thuy_tinh_vo` | 234, 209      |
+| 18  | `pin_da_qua_su_dung`       | 252, 255      |
 
 10 lớp còn lại không nằm trong phạm vi Issue #15, và trong PR này dữ liệu HF của chúng không thay đổi.
 
@@ -39,7 +31,7 @@ Báo cáo này chỉ xét 10 lớp có dữ liệu HF được duyệt bằng m�
 ### 2.2 Quy trình duyệt
 
 1. Chạy bootstrap để tải cache về `ml/datasets/raw/<idx>_<item>/`.
-2. Dựng contact sheet có đánh số cho các ảnh **chưa duyệt**, rồi duyệt sơ bộ bằng mắt trên sheet, có hỗ trợ của Claude Code.
+2. Dựng contact sheet có đánh số cho các ảnh **chưa duyệt**, rồi duyệt sơ bộ bằng mắt trên sheet.
 3. Dùng `md5sum` để tìm ảnh trùng từng byte. Ảnh gần giống nhau vẫn phải soi bằng mắt. Với mỗi nhóm trùng, giữ bản đẹp nhất và ghi các bản còn lại.
 4. Ghi vào drop list, mỗi ảnh một dòng với một lý do. Chạy lại bootstrap có cờ, rồi chỉ duyệt các ảnh mới được tải để bù.
 5. Lặp lại tới khi mọi lớp có đủ 200 ảnh sạch hoặc HF hết ảnh. Tổng cộng có **12 vòng**: vòng 1–6 cho cả 10 lớp, vòng 7–12 chủ yếu cho lớp giấy. Sau vòng 6, mọi ảnh đã tải về `raw/` đều đã được xem, kể cả ảnh dự phòng không vào manifest.
@@ -47,14 +39,14 @@ Báo cáo này chỉ xét 10 lớp có dữ liệu HF được duyệt bằng m�
 
 ### 2.3 Định nghĩa lý do
 
-| reason | Tiêu chí |
-| --- | --- |
-| `wrong_label` | Vật thể không thuộc lớp, ví dụ chai thủy tinh trong `chai_nhua_pet` hoặc bìa hồ sơ carton trong `giay_bao_sach_vo` |
-| `duplicate` | Trùng hoặc gần trùng với một ảnh khác trong cùng lớp |
-| `watermark` | Có watermark, logo shop hoặc chữ quảng cáo đè lên ảnh |
-| `illustration` | Ảnh render, hình vẽ, ảnh chụp màn hình, bản scan hoặc bản vẽ khuôn hộp (die-line) |
+| reason           | Tiêu chí                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrong_label`  | Vật thể không thuộc lớp, ví dụ chai thủy tinh trong `chai_nhua_pet` hoặc bìa hồ sơ carton trong `giay_bao_sach_vo`                                         |
+| `duplicate`    | Trùng hoặc gần trùng với một ảnh khác trong cùng lớp                                                                                                             |
+| `watermark`    | Có watermark, logo shop hoặc chữ quảng cáo đè lên ảnh                                                                                                             |
+| `illustration` | Ảnh render, hình vẽ, ảnh chụp màn hình, bản scan hoặc bản vẽ khuôn hộp (die-line)                                                                             |
 | `stock_cutout` | Vật thể đã bị tách nền bằng phần mềm, nằm trên nền ô caro (trong suốt), hoặc là ảnh ghép. **Ảnh chụp thật trên nền trơn thì được giữ** |
-| `blurry` | Mờ hoặc nhòe đến mức không nhận ra vật thể |
+| `blurry`       | Mờ hoặc nhòe đến mức không nhận ra vật thể                                                                                                                       |
 
 Khi một ảnh dính nhiều lỗi, chỉ ghi một lý do theo thứ tự ưu tiên: `wrong_label` > `duplicate` > `watermark` > `illustration` > `stock_cutout` > `blurry`.
 
@@ -74,19 +66,19 @@ Khi một ảnh dính nhiều lỗi, chỉ ghi một lý do theo thứ tự ưu 
 - **Kept:** số ảnh `source=hf_fritz1024` của lớp đó trong `manifest.csv`.
 - **Unused** = Raw − Dropped − Kept (không tính ảnh relabel). Đây là ảnh hợp lệ còn dư ra ngoài giới hạn 200.
 
-| Lớp | Kho HF | Raw | wrong_label | watermark | illustration | stock_cutout | duplicate | blurry | Dropped | % loại | Kept | Unused |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `chai_nhua_pet` | 509 | 433 | 127 | 52 | 6 | 9 | 0 | 1 | 195 | 45,0% | 200 | 38 |
-| `lon_nhom` | 880 | 445 | 139 | 46 | 22 | 6 | 11 | 1 | 225 | 50,6% | 200 | 20 |
-| `giay_bao_sach_vo` | 2.521 | 878 | 347 | 198 | 86 | 27 | 5 | 0 | 663 | 75,5% | 200 | 15 |
-| `thung_bia_carton` | 1.179 | 750 | 31 | 266 | 91 | 24 | 32 | 0 | 444 | 59,2% | 200 | 106 |
-| `chai_lo_thuy_tinh` | 1.644 | 430 | 96 | 37 | 5 | 13 | 0 | 1 | 152 | 35,3% | 200 | 78 |
-| `do_hop_kim_loai` ⚠️ | 426 | 426 | 320 | 25 | 2 | 4 | 4 | 0 | 355 | 83,3% | 126 (71 + 55 relabel) | 0 |
-| `vo_trung` | 1.186 | 316 | 45 | 35 | 1 | 3 | 17 | 0 | 101 | 32,0% | 200 | 15 |
-| `khau_trang_y_te` ⚠️ | 232 | 232 | 23 | 54 | 1 | 20 | 45 | 0 | 143 | 61,6% | 89 | 0 |
-| `manh_gom_su_thuy_tinh_vo` | 541 | 315 | 91 | 6 | 0 | 0 | 3 | 0 | 100 | 31,7% | 200 | 15 |
-| `pin_da_qua_su_dung` | 2.433 | 792 | 36 | 168 | 6 | 39 | 16 | 0 | 265 | 33,5% | 200 | 327 |
-| **Tổng** | **11.551** | **5.017** | **1.255** | **887** | **220** | **145** | **133** | **3** | **2.643** | **52,7%** | **1.815** | **614** |
+| Lớp                         |           Kho HF |             Raw |     wrong_label |     watermark |  illustration |  stock_cutout |     duplicate |      blurry |         Dropped |         % loại |                  Kept |        Unused |
+| ---------------------------- | ---------------: | --------------: | --------------: | ------------: | ------------: | ------------: | ------------: | ----------: | --------------: | --------------: | --------------------: | ------------: |
+| `chai_nhua_pet`            |              509 |             433 |             127 |            52 |             6 |             9 |             0 |           1 |             195 |           45,0% |                   200 |            38 |
+| `lon_nhom`                 |              880 |             445 |             139 |            46 |            22 |             6 |            11 |           1 |             225 |           50,6% |                   200 |            20 |
+| `giay_bao_sach_vo`         |            2.521 |             878 |             347 |           198 |            86 |            27 |             5 |           0 |             663 |           75,5% |                   200 |            15 |
+| `thung_bia_carton`         |            1.179 |             750 |              31 |           266 |            91 |            24 |            32 |           0 |             444 |           59,2% |                   200 |           106 |
+| `chai_lo_thuy_tinh`        |            1.644 |             430 |              96 |            37 |             5 |            13 |             0 |           1 |             152 |           35,3% |                   200 |            78 |
+| `do_hop_kim_loai` ⚠️     |              426 |             426 |             320 |            25 |             2 |             4 |             4 |           0 |             355 |           83,3% | 126 (71 + 55 relabel) |             0 |
+| `vo_trung`                 |            1.186 |             316 |              45 |            35 |             1 |             3 |            17 |           0 |             101 |           32,0% |                   200 |            15 |
+| `khau_trang_y_te` ⚠️     |              232 |             232 |              23 |            54 |             1 |            20 |            45 |           0 |             143 |           61,6% |                    89 |             0 |
+| `manh_gom_su_thuy_tinh_vo` |              541 |             315 |              91 |             6 |             0 |             0 |             3 |           0 |             100 |           31,7% |                   200 |            15 |
+| `pin_da_qua_su_dung`       |            2.433 |             792 |              36 |           168 |             6 |            39 |            16 |           0 |             265 |           33,5% |                   200 |           327 |
+| **Tổng**              | **11.551** | **5.017** | **1.255** | **887** | **220** | **145** | **133** | **3** | **2.643** | **52,7%** |       **1.815** | **614** |
 
 Tỷ lệ các lý do trên tổng số ảnh bị loại: `wrong_label` 47,5% · `watermark` 33,6% · `illustration` 8,3% · `stock_cutout` 5,5% · `duplicate` 5,0% · `blurry` 0,1%.
 
@@ -105,7 +97,7 @@ Tỷ lệ các lý do trên tổng số ảnh bị loại: `wrong_label` 47,5% �
 
 ## 5. Giới hạn và ngoại lệ đã chấp nhận
 
-**Hai lớp không đủ 200 ảnh.** Kho HF của `do_hop_kim_loai` và `khau_trang_y_te` đã dùng hết. Ngày 2026-12-12, người phụ trách Issue #15 quyết định **chấp nhận 126 và 89 ảnh**, không chụp bổ sung. Bootstrap vẫn in `[WARN]` cho hai lớp này nhưng ghi manifest bình thường, vì ngưỡng dừng lỗi là dưới 50 ảnh. Các rủi ro kèm theo:
+**Hai lớp không đủ 200 ảnh.** Kho HF của `do_hop_kim_loai` và `khau_trang_y_te` đã dùng hết. Bootstrap vẫn in `[WARN]` cho hai lớp này nhưng ghi manifest bình thường, vì ngưỡng dừng lỗi là dưới 50 ảnh. Các rủi ro kèm theo:
 
 1. **Test set nhỏ.** Với group split 70/15/15, `khau_trang_y_te` chỉ còn khoảng 13 ảnh test và `do_hop_kim_loai` khoảng 19 ảnh. Recall theo lớp của hai lớp này dao động mạnh: với khẩu trang, sai 1 ảnh là lệch khoảng 7–8 điểm %.
 2. **Nhầm khẩu trang có hệ quả nặng hơn.** `khau_trang_y_te` thuộc luồng rác khác và có điều kiện lây nhiễm. Cần theo dõi riêng hàng của lớp này trong confusion matrix, nhất là các ca bị nhầm sang lớp tái chế. Ngược lại, nhầm `do_hop_kim_loai` với `lon_nhom` không ảnh hưởng tới người dùng, vì cả hai đều là `recyclable`.
@@ -131,10 +123,8 @@ Môi trường: Python 3.12.3 (`ml/.venv`), seed `RANDOM_SEED = 42`, `MAX_PER_CL
 ml/.venv/bin/python ml/src/data/bootstrap_dataset.py \
   --hf-drop-list ml/src/data/hf_drop_list.csv \
   --hf-relabel-list ml/src/data/hf_relabel_list.csv
-ml/.venv/bin/python ml/tests/test_local_vn_loader.py
+ml/.venv/bin/python ml/tests/test_local_vn_loader.p
 ```
-
-Kết quả ngày 2026-12-12: `[PASS] Wrote 3815 verified image records to ml/datasets/manifest.csv.` và `Ran 23 tests ... OK`.
 
 Lệnh đếm bảng ở mục 3 (chạy sau lệnh bootstrap ở trên):
 
@@ -161,5 +151,3 @@ for d in sorted(Path("ml/datasets/raw").iterdir()):
           + f" | {dr} | {dr / raw:.1%} | {len(names)} ({n_rel} relabel) | {raw - dr - (len(names) - n_rel)} |")
 EOF
 ```
-
-Script hỗ trợ duyệt ảnh (tạo contact sheet, ghi đề xuất, chạy vòng backfill) nằm trong `ml/datasets/review/`. Thư mục này bị gitignore cùng với ảnh nên không được commit.
