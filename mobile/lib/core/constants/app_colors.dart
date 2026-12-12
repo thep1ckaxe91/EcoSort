@@ -25,11 +25,14 @@ class AppColors {
   static const Color hazardousLight = Color(0xFFFEE2E2);
   static const Color hazardousDark = Color(0xFF7F1D1D);
 
+  static const outline = Color(0xFF908B80);
+  static const cameraSurface = Color(0xFF24231F);
+
   // Background & Surface
-  static const Color background = Color(0xFFF8F9FA);
+  static const Color background = Color(0xFFFBFAF6);
   static const Color surface = Colors.white;
-  static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF616161);
+  static const Color textPrimary = Color(0xFF211F1A);
+  static const Color textSecondary = Color(0xFF59564E);
 
   // Trợ năng / Tương phản cao
   static const Color highContrastBorder = Color(0xFF1E1E1E);

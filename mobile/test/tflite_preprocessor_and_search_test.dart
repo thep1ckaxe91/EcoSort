@@ -34,6 +34,8 @@ class _MockTestAsrEngine implements AsrEngine {
     required String localeId,
     required ValueChanged<String> onTranscript,
     Duration listenFor = const Duration(seconds: 6),
+    ValueChanged<String>? onPartial,
+    ValueChanged<List<String>>? onFinalAlternates,
   }) async {
     onTranscript('hộp sữa giấy đã rửa sạch');
   }
@@ -114,13 +116,17 @@ void main() {
 
       expect(find.text('Chất thải nguy hại'), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(find.text('Để riêng, không bỏ lẫn'), findsOneWidget);
+      expect(find.text('Tin cậy: 91%'), findsNothing);
+      await tester.tap(find.text('Vì sao?'));
+      await tester.pumpAndSettle();
       expect(find.text('Tin cậy: 91%'), findsOneWidget);
-      expect(find.text('• CV 9368/BTNMT-KSONMT, mục 3.1.3'), findsOneWidget);
+      expect(find.text('CV 9368/BTNMT-KSONMT, mục 3.1.3'), findsOneWidget);
 
-      final card = tester.widget<Card>(find.byType(Card));
-      final shape = card.shape! as RoundedRectangleBorder;
-      expect(shape.side.color.toARGB32(),
-          AppColors.hazardous.withValues(alpha: 0.4).toARGB32());
+      final banner = tester.widget<Container>(
+        find.ancestor(of: find.text('Để riêng, không bỏ lẫn'), matching: find.byType(Container)).first,
+      );
+      expect((banner.decoration! as BoxDecoration).color, AppColors.hazardous);
     });
 
     testWidgets('OfflineSearchSheet filters Vietnamese queries with diacritics',
@@ -175,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Toggle Elderly Mode
-      await tester.tap(find.byIcon(Icons.accessibility_new));
+      await tester.tap(find.text('Chữ lớn'));
       await tester.pumpAndSettle();
       expect(settingsRepo.load().elderlyModeEnabled, isTrue);
 
@@ -183,6 +189,10 @@ void main() {
       await tester.tap(find.byIcon(Icons.mic));
       await tester.pumpAndSettle();
       expect(find.text('Vỏ hộp sữa giấy'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Quét món khác'));
+      await tester.tap(find.text('Quét món khác'));
+      await tester.pumpAndSettle();
 
       // 3. Capture records benchmark sample and shows hazardous battery card
       await tester.tap(find.byIcon(Icons.camera_alt));

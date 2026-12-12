@@ -28,6 +28,8 @@ class _FakeAsrEngine implements AsrEngine {
     required String localeId,
     required ValueChanged<String> onTranscript,
     Duration listenFor = const Duration(seconds: 6),
+    ValueChanged<String>? onPartial,
+    ValueChanged<List<String>>? onFinalAlternates,
   }) async {
     lastLocale = localeId;
     _listening = true;
@@ -88,6 +90,31 @@ void main() {
 
       final banana = resolver.resolve('vỏ chuối');
       expect(banana.matchedRule?.itemId, 'rau_cu_qua_thua');
+    });
+
+    test('VoiceQueryResolver khớp nguyên từ, không đoán khi chưa rõ', () {
+      // "pi" là kết quả nghe dở, không được khớp "Hộp pizza".
+      expect(resolver.resolve('pi').matchedRule, isNull);
+      expect(resolver.resolve('pi').candidates, isEmpty);
+
+      // Chỉ nói "hộp": nhiều món có chữ "hộp" nên hỏi lại thay vì chọn bừa.
+      final box = resolver.resolve('hộp');
+      expect(box.matchedRule, isNull);
+      expect(box.candidates.length, greaterThan(1));
+
+      // Nói trọn tên thì chọn thẳng.
+      expect(resolver.resolve('hộp pizza').matchedRule?.itemId, 'thung_bia_carton');
+      expect(resolver.resolve('cho hỏi pin tiểu bỏ đâu').matchedRule?.itemId,
+          'pin_da_qua_su_dung');
+
+      // Nói mỗi chữ "pin": các cách nghe nhầm hay gặp vẫn ra pin.
+      for (final heard in ['pin', 'Pin.', 'bin', 'phin', 'ping']) {
+        expect(resolver.resolve(heard).matchedRule?.itemId, 'pin_da_qua_su_dung',
+            reason: heard);
+      }
+      // Phương án nghe chính sai nhưng phương án dự phòng đúng.
+      expect(resolver.resolveAny(['xin', 'pin con thỏ']).matchedRule?.itemId,
+          'pin_da_qua_su_dung');
     });
 
     test('AsrService initializes vi_VN locale and delivers transcripts', () async {

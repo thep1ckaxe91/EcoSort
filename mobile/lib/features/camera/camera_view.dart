@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import '../../core/asr/asr_service.dart';
@@ -44,8 +45,13 @@ class CameraView extends StatefulWidget {
 class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   CameraController? _controller;
   bool _isCameraInitialized = false;
+  bool _busy = false;
+  bool _lowConfidence = false;
+  List<WasteRuleItem> _guesses = const [];
   bool _isFlashOn = false;
   bool _isListeningVoice = false;
+  String _voicePartial = '';
+  Timer? _voiceTimeout;
   String? _statusMessage;
   ResultCard? _currentResult;
 
@@ -80,7 +86,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       await _classifier.initialize();
     } catch (e) {
       // Fallback an toàn sang Mock khi chạy headless test (chưa có libtensorflowlite_c)
-      debugPrint('[CameraView] TFLite unavailable ($e), falling back to MockWasteClassifier.');
+      debugPrint(
+          '[CameraView] TFLite unavailable ($e), falling back to MockWasteClassifier.');
       if (widget.classifier == null) {
         _classifier = MockWasteClassifier(defaultLabel: 'hop_sua_giay');
         await _classifier.initialize();
@@ -115,7 +122,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       try {
         _settingsRepository = await UserSettingsRepository.create();
       } catch (e) {
-        debugPrint('[CameraView] Error initializing UserSettingsRepository: $e');
+        debugPrint(
+            '[CameraView] Error initializing UserSettingsRepository: $e');
       }
     }
 
@@ -133,6 +141,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _voiceTimeout?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _controller?.dispose();
     _classifier.dispose();
@@ -258,8 +267,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   }
 
   Future<void> _toggleElderlyMode() async {
-    final repo = _settingsRepository ??
-        UserSettingsRepository(InMemoryKeyValueStore());
+    final repo =
+        _settingsRepository ?? UserSettingsRepository(InMemoryKeyValueStore());
     _settingsRepository ??= repo;
     final updated = await repo.setElderlyMode(!_settings.elderlyModeEnabled);
     if (!mounted) return;
@@ -271,7 +280,24 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     );
   }
 
-  void _openOfflineSearch() {
+  TextScaler _effectiveTextScaler(BuildContext context) {
+    final current = MediaQuery.textScalerOf(context);
+    return current.scale(1.0) >= _settings.textScaleFactor
+        ? current
+        : TextScaler.linear(_settings.textScaleFactor);
+  }
+
+  Widget _scaledOverlay(BuildContext context, Widget child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: _effectiveTextScaler(context)),
+        child: child,
+      );
+
+  void _openOfflineSearch({
+    String? initialQuery,
+    List<WasteRuleItem>? suggestions,
+    String? title,
+  }) {
     final ruleRepo = _ruleRepository;
     if (ruleRepo == null) {
       _showNotice('Đang nạp cơ sở dữ liệu phân loại, vui lòng thử lại.');
@@ -284,14 +310,19 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => OfflineSearchSheet(
-        repository: ruleRepo,
-        onRuleSelected: (rule) => _handleResolvedRule(
-          ruleRepo: ruleRepo,
-          rule: rule,
-          confidence: 1.0,
-        ),
-      ),
+      builder: (ctx) => _scaledOverlay(
+          ctx,
+          OfflineSearchSheet(
+            repository: ruleRepo,
+            initialQuery: initialQuery,
+            suggestions: suggestions,
+            title: title,
+            onRuleSelected: (rule) => _handleResolvedRule(
+              ruleRepo: ruleRepo,
+              rule: rule,
+              confidence: 1.0,
+            ),
+          )),
     );
   }
 
@@ -303,39 +334,80 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     }
 
     if (_isListeningVoice) {
+      _voiceTimeout?.cancel();
       await _asrService.stopListening();
-      if (mounted) setState(() => _isListeningVoice = false);
+      if (mounted) {
+        setState(() {
+          _isListeningVoice = false;
+          _voicePartial = '';
+        });
+      }
       return;
     }
 
-    final started = await _asrService.startListening(
-      onTranscript: (transcript) {
-        if (!mounted) return;
-        setState(() => _isListeningVoice = false);
-        final match = VoiceQueryResolver(ruleRepo).resolve(transcript);
-        if (match.matchedRule == null) {
-          _showNotice('Chưa nhận rõ món "$transcript". Thử mở tìm kiếm nhé.');
-          return;
-        }
-        _handleResolvedRule(
-          ruleRepo: ruleRepo,
-          rule: match.matchedRule!,
-          confidence: 1.0,
-          inferredIsClean: match.inferredIsClean,
-          inferredHasFood: match.inferredHasFood,
+    setState(() {
+      _isListeningVoice = true;
+      _voicePartial = '';
+    });
+    void handleFinal(List<String> transcripts) {
+      // Chặn gọi lặp: một lượt nghe chỉ mở một kết quả.
+      if (!mounted || !_isListeningVoice) return;
+      _voiceTimeout?.cancel();
+      setState(() {
+        _isListeningVoice = false;
+        _voicePartial = '';
+      });
+      final transcript = transcripts.first;
+      final match = VoiceQueryResolver(ruleRepo).resolveAny(transcripts);
+      if (match.matchedRule == null) {
+        // Không tự đoán: cho người dùng thấy app nghe được gì và tự chọn.
+        _openOfflineSearch(
+          initialQuery: match.candidates.isEmpty ? transcript : null,
+          suggestions: match.candidates.isEmpty ? null : match.candidates,
+          title: match.candidates.isEmpty
+              ? 'App nghe được “$transcript”. Sửa lại tên món nhé'
+              : 'App nghe được “$transcript”. Ý bạn là món nào?',
         );
+        return;
+      }
+      _handleResolvedRule(
+        ruleRepo: ruleRepo,
+        rule: match.matchedRule!,
+        confidence: 1.0,
+        inferredIsClean: match.inferredIsClean,
+        inferredHasFood: match.inferredHasFood,
+      );
+    }
+
+    final started = await _asrService.startListening(
+      onPartial: (text) {
+        if (mounted && _isListeningVoice) setState(() => _voicePartial = text);
       },
+      onFinalAlternates: handleFinal,
+      onTranscript: (t) => handleFinal([t]),
     );
 
     if (!mounted) return;
     if (started) {
-      setState(() => _isListeningVoice = true);
-      _showNotice(
-        'Đang nghe tiếng Việt... Hãy nói tên vật phẩm.',
-        duration: const Duration(seconds: 3),
-      );
+      if (_isListeningVoice) {
+        // Từ ngắn ("pin") đôi khi không có kết quả cuối trên Android: hết giờ nghe
+        // (6 giây) mà vẫn chưa xử lý thì dùng chữ đang nghe được, hoặc báo chưa nghe rõ.
+        _voiceTimeout?.cancel();
+        _voiceTimeout = Timer(const Duration(seconds: 7), () {
+          if (!mounted || !_isListeningVoice) return;
+          final heard = _voicePartial;
+          if (heard.isNotEmpty) {
+            handleFinal([heard]);
+          } else {
+            setState(() => _isListeningVoice = false);
+            _asrService.stopListening();
+            _showNotice('Chưa nghe rõ. Bấm Nói và nói lại, hoặc chọn Gõ tên.');
+          }
+        });
+      }
     } else {
-      _showNotice('Micro chưa sẵn sàng. Bạn có thể bấm biểu tượng Tìm kiếm ở góc trên.');
+      setState(() => _isListeningVoice = false);
+      _showNotice('Micro chưa sẵn sàng. Bạn có thể chọn Gõ tên.');
     }
   }
 
@@ -348,6 +420,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       builder: (ctx) => AlertDialog(
         title: const Text('Hiệu năng & Nhật ký Offline (v2)'),
         content: Text(
+          'Chuỗi ${_streakSummary?.dailyStreak ?? 0} ngày · ${_streakSummary?.ecoPoints ?? 0} điểm\n'
           'Số mẫu đã đo: ${summary.sampleCount}\n'
           'Inference p50 / p95: ${summary.p50InferenceMs.toStringAsFixed(1)} ms / ${summary.p95InferenceMs.toStringAsFixed(1)} ms\n'
           'Tổng thời gian p95: ${summary.p95TaskTimeMs.toStringAsFixed(0)} ms\n'
@@ -366,6 +439,16 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   }
 
   Future<void> _onCapture() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await _capture();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _capture() async {
     final taskStopwatch = Stopwatch()..start();
 
     // 1. Chụp ảnh nếu camera thật đã khởi tạo
@@ -382,7 +465,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     if (!mounted) return;
 
     // 2. Chạy suy luận on-device qua WasteClassifier
-    final result = await _classifier.classifyImage(imageInput ?? 'mock_capture.jpg');
+    final result =
+        await _classifier.classifyImage(imageInput ?? 'mock_capture.jpg');
     taskStopwatch.stop();
 
     _benchmarkLogger.record(
@@ -396,9 +480,21 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
 
     // 3. Kiểm tra độ tự tin nhận diện (ngưỡng 0.60 per PRD & review HCI)
     if (!result.isConfident) {
-      _showNotice(
-        'Hình ảnh chưa đủ rõ nét. Vui lòng chụp lại gần hơn hoặc bật đèn Flash.',
-      );
+      // Không chắc không có nghĩa là ảnh mờ: món có thể nằm ngoài 20 lớp
+      // hoặc model phân vân giữa vài món. Cho người dùng chọn thay vì đoán.
+      final repo = _ruleRepository;
+      final indices = result.topClassIndices.isNotEmpty
+          ? result.topClassIndices
+          : [if (result.classIndex != null) result.classIndex!];
+      setState(() {
+        _guesses = repo == null
+            ? const []
+            : indices
+                .map(repo.lookupByIndex)
+                .whereType<WasteRuleItem>()
+                .toList(growable: false);
+        _lowConfidence = true;
+      });
       return;
     }
 
@@ -434,27 +530,39 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     required double confidence,
     bool? inferredIsClean,
     bool? inferredHasFood,
+    String? correctingId,
   }) {
-    final itemName = rule.commonNamesVi.isNotEmpty
-        ? rule.commonNamesVi.first
-        : AppStrings.sampleItemTetraPak;
+    final itemName = rule.itemId == 'manh_gom_su_thuy_tinh_vo'
+        ? 'Mảnh thủy tinh hoặc gốm sứ vỡ'
+        : rule.commonNamesVi.isNotEmpty
+            ? rule.commonNamesVi.first
+            : AppStrings.sampleItemTetraPak;
 
     if (rule.requiresClarification && inferredIsClean == null) {
       showDialog(
         context: context,
-        barrierDismissible: false,
-        builder: (ctx) => ClarificationDialog(
-          itemName: itemName,
-          promptMessage: rule.clarificationQuestionVi,
-          onStateSelected: (state) {
-            final decision = ruleRepo.resolvePhysicalState(rule, state);
-            _displayDecision(
+        barrierDismissible: true,
+        builder: (ctx) => _scaledOverlay(
+            ctx,
+            ClarificationDialog(
               itemName: itemName,
-              decision: decision,
-              confidence: confidence,
-            );
-          },
-        ),
+              rule: rule,
+              onReportWrong: () => _handleReportWrong(
+                classIndex: rule.classIndex,
+                itemId: rule.itemId,
+                confidence: confidence,
+              ),
+              onBranchSelected: (branch) {
+                final decision = ruleRepo.resolveState(rule,
+                    isClean: branch.isClean, hasFood: branch.hasFood);
+                _displayDecision(
+                  itemName: itemName,
+                  decision: decision,
+                  correctingId: correctingId,
+                  confidence: confidence,
+                );
+              },
+            )),
       );
     } else {
       final decision = ruleRepo.resolveState(
@@ -474,23 +582,27 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     required String itemName,
     required ResolvedWasteDecision decision,
     required double confidence,
+    String? correctingId,
   }) async {
     if (!mounted) return;
-
-    // Ghi nhận thành tích Eco-Streak ngoại tuyến (US-05)
-    final updatedStreak = await _streakRepository?.recordConfirmedSort(
-      itemName: itemName,
-      stream: decision.stream,
-      classIndex: decision.item.classIndex,
-      itemId: decision.item.itemId,
-      confidence: confidence,
-    );
-
+    final repo = _streakRepository;
+    final time = DateTime.now();
+    final historyId = correctingId ??
+        '${time.microsecondsSinceEpoch}_${decision.item.itemId}';
+    if (correctingId != null) {
+      await repo?.correctStream(historyId, decision.stream);
+    } else {
+      _streakSummary = await repo?.recordConfirmedSort(
+          itemName: itemName,
+          stream: decision.stream,
+          classIndex: decision.item.classIndex,
+          itemId: decision.item.itemId,
+          confidence: confidence,
+          now: time);
+    }
     if (!mounted) return;
     setState(() {
-      if (updatedStreak != null) {
-        _streakSummary = updatedStreak;
-      }
+      _lowConfidence = false;
       _currentResult = ResultCard(
         itemName: itemName,
         stream: decision.stream,
@@ -500,6 +612,17 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         legalCitation: decision.legalCitation,
         confidence: confidence < 1.0 ? confidence : null,
         ttsText: decision.ttsReadoutVi,
+        chosenLabel: decision.item.requiresClarification
+            ? decision.branch.uiOptionLabelVi
+            : null,
+        onChangeAnswer:
+            decision.item.requiresClarification && _ruleRepository != null
+                ? () => _handleResolvedRule(
+                    ruleRepo: _ruleRepository!,
+                    rule: decision.item,
+                    confidence: confidence,
+                    correctingId: historyId)
+                : null,
         onClose: () {
           if (mounted) setState(() => _currentResult = null);
         },
@@ -515,7 +638,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   void _showFallbackDialog() {
     showDialog(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (ctx) => ClarificationDialog(
         itemName: AppStrings.sampleItemTetraPak,
         onStateSelected: (state) {
@@ -559,30 +682,11 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     required String itemId,
     required double confidence,
   }) async {
+    // Chỉ lưu nhãn trên máy, không gửi đi nên không cần hỏi đồng ý.
+    // Khi làm đồng bộ (backlog B1) phải thêm bước xin đồng ý trước khi gửi.
     final feedbackRepo = _feedbackRepository;
     if (feedbackRepo != null) {
       if (!feedbackRepo.hasPrivacyOptIn) {
-        final granted = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Đồng ý gửi phản hồi ẩn danh?'),
-            content: const Text(
-              'Phản hồi chỉ lưu nhãn phân loại ẩn danh (không lưu khuôn mặt hay dữ liệu cá nhân) '
-              'để cải thiện độ chính xác của EcoSort.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Hủy'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Đồng ý'),
-              ),
-            ],
-          ),
-        );
-        if (granted != true) return;
         await feedbackRepo.setPrivacyOptIn(true);
       }
       try {
@@ -599,194 +703,264 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       }
     }
 
-    _showNotice('Cảm ơn bạn! Phản hồi phân loại sai đã được ghi nhận ngoại tuyến.');
+    if (!mounted) return;
+    _returnToCamera();
+    _showNotice(AppStrings.feedbackThankYou);
+    _openOfflineSearch();
   }
+
+  void _returnToCamera() => setState(() {
+        _currentResult = null;
+        _lowConfidence = false;
+      });
 
   @override
   Widget build(BuildContext context) {
-    final effectiveScaler = TextScaler.linear(_settings.textScaleFactor);
-    final streak = _streakSummary;
-
+    final scanning = _currentResult == null && !_lowConfidence;
+    final foreground = scanning ? Colors.white : AppColors.textPrimary;
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: effectiveScaler),
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          title: GestureDetector(
-            onLongPress: _showBenchmarkDialog,
-            child: const Text(AppStrings.appName),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: _effectiveTextScaler(context)),
+      child: PopScope(
+        canPop: scanning,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _returnToCamera();
+        },
+        child: Scaffold(
+          backgroundColor:
+              scanning ? AppColors.cameraSurface : AppColors.background,
+          appBar: AppBar(
+            centerTitle: false,
+            backgroundColor:
+                scanning ? AppColors.cameraSurface : AppColors.background,
+            foregroundColor: foreground,
+            title: GestureDetector(
+                onLongPress: _showBenchmarkDialog,
+                child: Text(AppStrings.appName,
+                    style: TextStyle(
+                        color: foreground, fontWeight: FontWeight.w800))),
+            actions: [
+              if (scanning && _isCameraInitialized)
+                IconButton(
+                    onPressed: _toggleFlash,
+                    tooltip: AppStrings.cameraFlash,
+                    icon: Icon(_isFlashOn ? Icons.flash_on : Icons.flash_off)),
+              TextButton.icon(
+                  onPressed: _toggleElderlyMode,
+                  style: TextButton.styleFrom(foregroundColor: foreground),
+                  icon: Icon(_settings.elderlyModeEnabled
+                      ? Icons.check
+                      : Icons.text_fields),
+                  label: const Text('Chữ lớn')),
+              const SizedBox(width: 8),
+            ],
           ),
-          centerTitle: false,
-          actions: [
-            if (streak != null)
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.foodWasteLight,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      '${streak.dailyStreak}d · ${streak.ecoPoints}đ',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.foodWasteDark,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            IconButton(
-              icon: const Icon(Icons.search),
-              tooltip: 'Tra cứu ngoại tuyến',
-              onPressed: _openOfflineSearch,
-            ),
-            IconButton(
-              icon: Icon(
-                Icons.accessibility_new,
-                color: _settings.elderlyModeEnabled
-                    ? AppColors.recyclable
-                    : AppColors.textPrimary,
-              ),
-              tooltip: 'Chế độ Người cao tuổi (chữ to & tự động đọc)',
-              onPressed: _toggleElderlyMode,
-            ),
-          ],
-        ),
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // 1. Lớp hiển thị Camera Preview (hoặc Mock HUD khi không có phần cứng)
-            if (_isCameraInitialized && _controller != null)
-              CameraPreview(_controller!)
-            else
-              Container(
-                color: Colors.black87,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      _statusMessage ?? AppStrings.cameraPrompt,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white70, fontSize: 16),
-                    ),
-                  ),
-                ),
-              ),
-
-            // 2. Khung ngắm Viewfinder HUD (Viền tương phản cao, bóng đổ nhẹ chống chói trên vật sáng)
-            Center(
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.75,
-                height: MediaQuery.of(context).size.width * 0.75,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.white, width: 2.5),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black38,
-                      blurRadius: 8,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // 3. Chỉ dẫn chữ to cho người cao tuổi (WCAG 2.1 AA)
-            Positioned(
-              top: 24,
-              left: 20,
-              right: 20,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  AppStrings.cameraPrompt,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-
-            // 4. Thẻ kết quả phân loại rác
-            if (_currentResult != null)
-              Positioned(
-                bottom: 130,
-                left: 16,
-                right: 16,
-                child: _currentResult!,
-              ),
-
-            // 5. Cụm điều khiển ở đáy màn hình theo Wireframe HCI
-            Positioned(
-              bottom: 30,
-              left: 24,
-              right: 24,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Nút Flash (duy nhất ở cụm điều khiển dưới)
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.black45,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      iconSize: 28,
-                      icon: Icon(
-                        _isFlashOn ? Icons.flash_on : Icons.flash_off,
-                        color: _isFlashOn ? Colors.yellow : Colors.white,
-                      ),
-                      tooltip: AppStrings.cameraFlash,
-                      onPressed: _toggleFlash,
-                    ),
-                  ),
-
-                  // Nút chụp to ở giữa (HCI Accessibility >= 72dp)
-                  SizedBox(
-                    width: 76,
-                    height: 76,
-                    child: FloatingActionButton(
-                      backgroundColor: AppColors.foodWaste,
-                      elevation: 6,
-                      tooltip: AppStrings.captureButtonTooltip,
-                      onPressed: _onCapture,
-                      shape: const CircleBorder(),
-                      child: const Icon(Icons.camera_alt, color: Colors.white, size: 38),
-                    ),
-                  ),
-
-                  // Nút trợ năng / Giọng nói (Voice ASR)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: _isListeningVoice ? AppColors.recyclable : Colors.black45,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      iconSize: 28,
-                      icon: const Icon(Icons.mic, color: Colors.white),
-                      tooltip: AppStrings.voiceInputTooltip,
-                      onPressed: _onVoiceSearch,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          body: SafeArea(
+              child: _currentResult ??
+                  (_lowConfidence ? _retryView() : _scanner())),
         ),
       ),
     );
   }
+
+  void _pickGuess(WasteRuleItem rule) {
+    final repo = _ruleRepository;
+    if (repo == null) return;
+    _returnToCamera();
+    _handleResolvedRule(ruleRepo: repo, rule: rule, confidence: 1.0);
+  }
+
+  String _guessName(WasteRuleItem rule) =>
+      rule.itemId == 'manh_gom_su_thuy_tinh_vo'
+          ? 'Mảnh thủy tinh hoặc gốm sứ vỡ'
+          : rule.primaryNameVi;
+
+  Widget _retryView() => ListView(padding: const EdgeInsets.all(24), children: [
+        Text(AppStrings.unsureTitle,
+            style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 8),
+        Text(_guesses.isEmpty ? AppStrings.unsureNoGuess : AppStrings.unsureGuessPrompt),
+        const SizedBox(height: 16),
+        for (final rule in _guesses)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(56),
+                alignment: Alignment.centerLeft,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => _pickGuess(rule),
+              child: Row(children: [
+                Expanded(child: Text(_guessName(rule))),
+                const Icon(Icons.chevron_right),
+              ]),
+            ),
+          ),
+        const SizedBox(height: 8),
+        Text(AppStrings.unsureOtherWays,
+            style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+            icon: const Icon(Icons.keyboard_outlined),
+            onPressed: _openOfflineSearch,
+            label: const Text('Gõ tên món')),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+            icon: const Icon(Icons.camera_alt_outlined),
+            onPressed: _returnToCamera,
+            label: const Text('Chụp lại')),
+        if (_isCameraInitialized && !_isFlashOn)
+          TextButton(
+              onPressed: () async {
+                await _toggleFlash();
+                if (mounted) _returnToCamera();
+              },
+              child: const Text('Chỗ tối? Bật đèn và chụp lại')),
+      ]);
+
+  Widget _scanner() => Column(children: [
+        Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+          if (_isCameraInitialized && _controller != null)
+            CameraPreview(_controller!),
+          Center(
+              child: FractionallySizedBox(
+                  widthFactor: .66,
+                  heightFactor: .66,
+                  child: Center(
+                      child: AspectRatio(
+                          aspectRatio: 1,
+                          child:
+                              CustomPaint(painter: const _FramePainter()))))),
+          if (!_isCameraInitialized && _statusMessage != null)
+            Center(
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 44),
+                    child: Text(_statusMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70)))),
+          Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                  margin: const EdgeInsets.all(12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(12)),
+                  child: _isListeningVoice
+                      ? Semantics(
+                          liveRegion: true,
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            const Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(Icons.mic, color: Colors.white, size: 20),
+                              SizedBox(width: 6),
+                              Text('Đang nghe… nói tên món, vd “pin tiểu”',
+                                  style: TextStyle(color: Colors.white70)),
+                            ]),
+                            if (_voicePartial.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text('“$_voicePartial”',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w600)),
+                            ],
+                          ]))
+                      : const Text(AppStrings.cameraPrompt,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white)))),
+        ])),
+        ColoredBox(
+            color: const Color(0xff141412),
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _control(_isListeningVoice ? 'Dừng' : 'Nói', Icons.mic,
+                          _onVoiceSearch),
+                      _control(_busy ? 'Đang quét' : 'Chụp', Icons.camera_alt,
+                          _onCapture,
+                          shutter: true),
+                      _control('Gõ tên', Icons.keyboard_outlined,
+                          _openOfflineSearch),
+                    ]))),
+      ]);
+
+  Widget _control(String label, IconData icon, VoidCallback action,
+      {bool shutter = false}) {
+    return Flexible(
+        child: Semantics(
+            button: true,
+            child: InkWell(
+                onTap: _busy ? null : action,
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                          width: shutter ? 76 : 48,
+                          height: shutter ? 76 : 48,
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color:
+                                  shutter ? Colors.transparent : Colors.white12,
+                              border: shutter
+                                  ? Border.all(color: Colors.white, width: 3)
+                                  : null),
+                          child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: shutter
+                                      ? AppColors.background
+                                      : Colors.transparent),
+                              child: Icon(icon,
+                                  color: shutter
+                                      ? AppColors.textPrimary
+                                      : Colors.white))),
+                      const SizedBox(height: 5),
+                      Text(label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white)),
+                    ])))));
+  }
+}
+
+class _FramePainter extends CustomPainter {
+  const _FramePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(0, 26)
+      ..lineTo(0, 10)
+      ..quadraticBezierTo(0, 0, 10, 0)
+      ..lineTo(26, 0);
+    canvas.save();
+    for (var i = 0; i < 4; i++) {
+      paint
+        ..color = Colors.black38
+        ..strokeWidth = 5;
+      canvas.drawPath(path, paint);
+      paint
+        ..color = AppColors.background
+        ..strokeWidth = 3;
+      canvas.drawPath(path, paint);
+      canvas.translate(size.width, 0);
+      canvas.rotate(1.5707963267948966);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter oldDelegate) => false;
 }

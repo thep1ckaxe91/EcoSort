@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoSort · Prototype v3</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:#211f1a;background:#e4e0d6}
+body{margin:0;min-height:100svh;display:grid;align-content:center;justify-content:center;padding:24px}
+main{margin:auto;width:min(420px,calc(100vw - 48px))}
+article{min-height:min(690px,80svh);border-radius:30px;background:#fbfaf6;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 44px #153a3024}
+header,.bar,.methods,.sub{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:14px 20px;border-bottom:1px solid #808a802f}
+.brand{font-size:1.45em;letter-spacing:-.06em;font-weight:800}.brand span{font-weight:450}
+button,input,select,summary{font:inherit}button,select,summary{cursor:pointer}button,input,select{border:1px solid #cac5ba;background:transparent;color:inherit;border-radius:12px;padding:10px 14px;min-height:48px}
+.page input[type="search"],.page .row,.page .back,.page .sub button,.page .choices button:not(.primary),footer button:not(.primary){border-color:#908b80}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bc7813;outline-offset:2px}
+button:hover{background:#80978b1c}
+h1,h2,p{margin:0}h1{font-size:1.85em;line-height:1.17;letter-spacing:-.045em}h2{font-size:1em}p{line-height:1.55}
+#view{display:flex;flex-direction:column;flex:1}.page{padding:24px;display:grid;gap:18px;align-content:start;flex:1}
+footer{padding:12px 24px 24px;display:grid;gap:10px}.primary{background:#24231f;color:white;font-weight:700;min-height:56px}.primary:hover{background:#39372f}
+small,.muted{color:#59564e}.sub{justify-content:flex-start;flex-wrap:wrap}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;background:white}.row::after{content:'›';font-size:1.3em}
+.choices{display:grid;gap:10px}.scene{background:radial-gradient(ellipse at 36% 32%,#49463d,#292822 67%,#201f1b);color:white;flex:1;display:grid;align-content:center;justify-items:center;padding:30px 16px;gap:22px}
+.frame{width:min(210px,60vw);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.frame i{position:absolute;width:25px;height:25px;border:solid #f2efe7;border-width:3px 0 0 3px;top:0;left:0;border-radius:7px 0 0}
+.frame i:nth-child(2){left:auto;right:0;transform:rotate(90deg)}.frame i:nth-child(3){top:auto;bottom:0;transform:rotate(-90deg)}.frame i:nth-child(4){inset:auto 0 0 auto;transform:rotate(180deg)}
+.frame svg{width:85%;filter:drop-shadow(5px 14px 6px #07161048)}.frame.blur svg{filter:blur(6px)}
+.methods{background:#141412;color:white;justify-content:space-evenly;padding:20px 10px}.methods button{border:0;color:inherit;min-width:72px;display:grid;justify-items:center;gap:6px}.disc{display:grid;place-items:center;border-radius:50%;width:48px;height:48px;background:#ffffff18;font-size:24px}.shutter{width:76px;height:76px;border:3px solid white;background:#fafbf1;box-shadow:inset 0 0 0 4px #141412}
+.methods svg{width:24px;height:24px}.hero{border-left:6px solid var(--accent);padding:16px 18px;background:#eef1e8;border-radius:0 16px 16px 0}.hero h1{color:var(--accent);margin-top:4px}.hazard{background:#fff0ec}.choice{border:0;border-bottom:1px solid #d2dbd3;border-radius:0;text-align:left}summary{min-height:48px;padding:12px 0;font-weight:650}input,select{width:100%;background:white}.demo{margin:16px 6px;color:#565249}.demo label{display:block;margin:0 0 8px}.big article{font-size:1.2rem}.big article button{min-height:60px}button[aria-pressed=true]{background:#e7dfce}.back{align-self:flex-start}.status{color:#574313}
+@media(max-width:480px){body{padding:0;align-content:start}main{width:100vw}article{border-radius:0;min-height:88svh}.demo{margin:12px 18px}}
+.row .mini{width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden}
+.row .mini svg{display:block;width:100%}.row .answer{flex:1}
+.hero{background:var(--accent);color:white;border:0;border-radius:20px;padding:20px}.hero h1{color:inherit}
+article:has(.scene) header{background:#24231f;color:#fbfaf6}
+article:has(.scene) header button{border-color:#79776e}
+article:has(.scene) header button[aria-pressed=true]{color:#24231f}
+@media(min-width:481px){article{border:8px solid #171613;border-radius:40px}}
+.detected{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #cac5ba;border-radius:16px;background:white}
+.detected .thumb{width:64px;height:64px;flex:none;border-radius:12px;background:#2a2924;color:#f2efe7;display:grid;place-items:center}
+.detected .thumb svg{width:80%}.detected strong{display:block;font-size:1.25em;line-height:1.25}
+.unsure{background:#fff6df;border-radius:12px;padding:10px 12px}
+.escape{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #d2dbd3;padding-top:14px}
+</style>
+<main>
+<article>
+<header><strong class="brand">Eco<span>Sort</span></strong><button id="size" aria-pressed="false">Chữ lớn</button></header>
+<div id="view"></div>
+</article>
+<details class="demo"><summary>Kịch bản mô phỏng</summary><label for="sample">Vật trong khung chụp</label><select id="sample"><option value="thung_bia_carton">Hộp bìa carton</option><option value="pin_da_qua_su_dung">Pin đã dùng</option><option value="misread">Củ khoai (app nhận nhầm thành túi ni-lông)</option><option value="coc_nhua_tra_sua">Ly trà sữa</option><option value="blur">Ảnh mờ</option></select><p>Camera và giọng nói dùng mẫu có sẵn. Tra cứu chạy ngoại tuyến trên 20 lớp của EcoSort.</p></details>
+</main>
+<script>
+// Dữ liệu hiển thị trích từ mobile/assets/kb/rules.json để mở trực tiếp bằng file://.
+const rules = [
+{"id": "chai_nhua_pet", "names": ["Chai nhựa PET", "Vỏ chai nước suối", "Chai nước ngọt nhựa", "Bình nhựa sạch"], "ask": "Chai nhựa này đã được đổ hết nước và tráng sạch bên trong chưa?", "options": [{"label": "Đã rửa sạch / Khô ráo", "stream": "recyclable", "action": "Loại bỏ chất lỏng bên trong, tháo nắp, thu gọn hoặc bóp dẹt thân chai và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1"}, {"label": "Dính bẩn / Còn nước hoặc dầu mỡ", "stream": "residual_waste", "action": "Đổ bỏ chất lỏng thừa. Hãy tráng sạch để tái chế (Màu Cam), hoặc bỏ vào thùng Rác sinh hoạt khác (Màu Xám) nếu dính dầu mỡ đặc.", "citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1 & 3.3.4"}]},
+{"id": "lon_nhom", "names": ["Lon nhôm", "Vỏ lon bia", "Vỏ lon nước ngọt", "Lon nước giải khát"], "ask": "Lon nhôm này đã đổ cạn nước ngọt/bia bên trong chưa?", "options": [{"label": "Đã đổ cạn & Tráng sạch", "stream": "recyclable", "action": "Loại bỏ hết đồ uống bên trong, thu gọn/bóp dẹt vỏ lon và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1"}, {"label": "Còn nước thừa / Dính bẩn", "stream": "residual_waste", "action": "Đổ cạn nước ngọt/bia thừa và tráng qua nước để bỏ thùng Tái chế (Màu Cam), tránh gây mùi và bẩn lô tái chế.", "citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1"}]},
+{"id": "hop_sua_giay", "names": ["Vỏ hộp sữa giấy", "Hộp sữa tươi Tetra Pak", "Hộp sữa Milo", "Hộp nước trái cây giấy"], "ask": "Hộp sữa giấy này đã được tráng sạch sữa thừa và bóp dẹt chưa?", "options": [{"label": "Đã rửa sạch / Khô ráo", "stream": "recyclable", "action": "Rút bỏ ống hút nhựa (bỏ rác khác), tráng sạch, ép dẹt hộp và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.1 & 1.1.2"}, {"label": "Còn cặn sữa / Chưa rửa", "stream": "residual_waste", "action": "Cặn sữa thừa gây chua mốc làm hỏng giấy tái chế. Hãy bỏ vào thùng Rác sinh hoạt khác (Màu Xám) hoặc súc sạch để tái chế.", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2"}]},
+{"id": "coc_nhua_tra_sua", "names": ["Cốc nhựa trà sữa", "Ly nhựa trà sữa", "Ly nhựa cà phê mang đi", "Cốc nhựa"], "ask": "Cốc nhựa này đã đổ hết đá, trân châu và tráng sạch chưa?", "options": [{"label": "Đã rửa sạch / Khô ráo", "stream": "recyclable", "action": "Bóc bỏ màng ép miệng cốc và ống hút (bỏ rác khác mục 3.3.3); thân ly nhựa sạch bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.2.2"}, {"label": "Còn trân châu / Sữa / Đá thừa", "stream": "residual_waste", "action": "Đổ trân châu/thạch thừa vào Rác thực phẩm (Xanh lá), màng ép + ống hút vào Rác khác (Xám), còn thân ly rửa sạch mới cho vào Tái chế (Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1, 3.3.3 & 1.2.2"}]},
+{"id": "giay_bao_sach_vo", "names": ["Giấy báo cũ", "Sách vở cũ", "Giấy in văn phòng", "Tạp chí", "Bì thư"], "ask": "Giấy này còn khô ráo và sạch hay đã bị thấm dầu mỡ/ướt bẩn?", "options": [{"label": "Khô ráo & Không nhiễm bẩn", "stream": "recyclable", "action": "Tháo ghim sắt hoặc bìa bọc nhựa, xếp gọn và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2"}, {"label": "Thấm dầu mỡ / Ướt bẩn", "stream": "residual_waste", "action": "Chỉ các loại bao bì/giấy không nhiễm bẩn mới được tái chế. Giấy thấm dầu mỡ hoặc ướt bẩn bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2 & 3.3.6"}]},
+{"id": "thung_bia_carton", "names": ["Thùng bìa carton", "Hộp giấy đóng hàng", "Hộp bánh bằng bìa", "Hộp pizza"], "ask": "Bìa carton này có sạch khô hay bị dính dầu mỡ thức ăn (như đáy hộp pizza)?", "options": [{"label": "Khô ráo & Không dính mỡ", "stream": "recyclable", "action": "Loại bỏ sản phẩm đựng bên trong, gỡ băng dính nhựa, ép dẹt thùng carton và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2"}, {"label": "Dính dầu mỡ / Thức ăn", "stream": "residual_waste", "action": "Gạt thức ăn thừa vào thùng Thực phẩm (Xanh lá). Phần bìa thấm dầu mỡ phải bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2"}]},
+{"id": "chai_lo_thuy_tinh", "names": ["Chai thủy tinh", "Chai nước mắm thủy tinh", "Lọ thủy tinh đựng gia vị", "Chai rượu thủy tinh"], "ask": "Chai lọ thủy tinh này đã được tháo nắp và đổ bỏ hết cặn gia vị/chất lỏng chưa?", "options": [{"label": "Đã tráng sạch & Tháo nắp", "stream": "recyclable", "action": "Tháo nắp, xếp gọn nhẹ nhàng vào thùng Rác tái chế (Màu Cam) để hạn chế va đập gây vỡ.", "citation": "CV 9368/BTNMT-KSONMT, mục 1.4.1"}, {"label": "Còn sốt gia vị / Chưa đổ sạch", "stream": "residual_waste", "action": "Đổ bỏ sản phẩm chứa đựng bên trong, tráng sạch rồi bỏ thùng Tái chế (Cam); nếu dính dầu đặc không rửa được thì đậy kín bỏ thùng Xám.", "citation": "CV 9368/BTNMT-KSONMT, mục 1.4.1"}]},
+{"id": "do_hop_kim_loai", "names": ["Vỏ đồ hộp kim loại", "Hộp cá hộp bằng sắt", "Lon sữa đặc bằng thiếc", "Khay nhôm đựng thức ăn"], "ask": "Vỏ đồ hộp kim loại này đã được vét hết thức ăn và tráng sạch dầu mỡ chưa?", "options": [{"label": "Đã rửa sạch dầu mỡ", "stream": "recyclable", "action": "Ấn phần nắp sắc nhọn vào bên trong hộp để an toàn, thu gọn và bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1"}, {"label": "Còn dầu mỡ / Thức ăn thừa", "stream": "residual_waste", "action": "Loại bỏ thức ăn thừa vào Rác thực phẩm (Xanh lá). Vỏ hộp dính mỡ chưa rửa phải bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1 & 2.1"}]},
+{"id": "rau_cu_qua_thua", "names": ["Rau củ quả héo hỏng", "Vỏ trái cây", "Vỏ chuối", "Vỏ cam", "Gốc rau thừa"], "ask": null, "options": [{"label": "Mặc định (Rác thực phẩm)", "stream": "food_waste", "action": "Bỏ dây buộc hoặc túi ni-lông đựng ngoài, đựng trong túi/thùng kín tránh rò rỉ mùi và bỏ vào thùng Rác thực phẩm (Màu Xanh lá).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1"}]},
+{"id": "thuc_an_thua_com_canh", "names": ["Cơm canh thừa", "Bún phở thừa", "Thực phẩm hết hạn", "Xương thịt cá bỏ đi"], "ask": null, "options": [{"label": "Mặc định (Thức ăn thừa)", "stream": "food_waste", "action": "Chắt bỏ phần nước canh lỏng qua lưới lọc, đựng phần cái trong túi kín không rò rỉ và bỏ vào thùng Rác thực phẩm (Màu Xanh lá).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1"}]},
+{"id": "ba_tra_ca_phe", "names": ["Bã trà", "Túi lọc trà đã dùng", "Bã cà phê", "Xác mía", "Lõi ngô"], "ask": null, "options": [{"label": "Mặc định (Chất thải khác còn lại)", "stream": "residual_waste", "action": "Theo hướng dẫn của Bộ TN&MT (mục 3.3.1), bã trà (kể cả túi trà) và bã cà phê thuộc nhóm Rác sinh hoạt khác. Hãy vắt ráo nước và bỏ vào thùng Màu Xám.", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1"}]},
+{"id": "vo_trung", "names": ["Vỏ trứng gà", "Vỏ trứng vịt", "Vỏ hạt cứng", "Vỏ ốc vỏ sò"], "ask": null, "options": [{"label": "Mặc định (Chất thải khác còn lại)", "stream": "residual_waste", "action": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Theo CV 9368 (mục 3.3.1), vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1"}]},
+{"id": "la_chuoi_la_dong", "names": ["Lá chuối gói xôi", "Lá dong gói bánh chưng", "Lá cây rụng", "Cành cây nhỏ"], "ask": "Trên lá gói còn dính nhiều cơm/xôi/bánh thừa bên trong không?", "options": [{"label": "Chỉ có lá gói / Lá cây khô", "stream": "residual_waste", "action": "Theo CV 9368 (mục 3.3.1), lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1"}, {"label": "Còn dính xôi / Cơm / Bánh thừa", "stream": "residual_waste", "action": "Gạt hết cơm/xôi/bánh thừa vào thùng Rác thực phẩm (Xanh lá), sau đó bó gọn lá gói cùng dây buộc bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.1"}]},
+{"id": "hop_xop_dung_thuc_an", "names": ["Hộp xốp đựng cơm", "Hộp xốp đựng xôi bún", "Khay xốp trắng", "Thìa ống hút nhựa 1 lần"], "ask": "Bên trong hộp xốp này đã được đổ hết thức ăn thừa ra ngoài chưa?", "options": [{"label": "Đã đổ hết thức ăn thừa", "stream": "residual_waste", "action": "Hộp xốp và đồ nhựa dùng 1 lần dù sạch hay bẩn đều không tái chế. Hãy bẻ gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3"}, {"label": "Còn thức ăn thừa bên trong", "stream": "residual_waste", "action": "BẮT BUỘC trút hết cơm/thức ăn thừa vào thùng Rác thực phẩm (Xanh lá) trước, sau đó bỏ vỏ hộp xốp vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.3"}]},
+{"id": "tui_nilon_ban", "names": ["Túi ni-lông đi chợ", "Túi bóng kính", "Màng bọc thực phẩm", "Túi nilon"], "ask": "Túi ni-lông này còn sạch, khô ráo hay đã dính bẩn/ướt thức ăn?", "options": [{"label": "Túi dày, Sạch & Khô ráo", "stream": "recyclable", "action": "Nên giữ lại tái sử dụng nhiều lần, hoặc buộc gọn bao bì nhựa sạch bỏ vào thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1"}, {"label": "Dính bẩn / Ướt / Màng bọc thức ăn", "stream": "residual_waste", "action": "Đổ bỏ rác thực phẩm bên trong (nếu có), sau đó bỏ túi ni-lông bẩn vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.4"}]},
+{"id": "giay_an_da_qua_su_dung", "names": ["Giấy ăn đã qua sử dụng", "Giấy vệ sinh đã dùng", "Khăn giấy ướt", "Tã bỉm", "Bông tẩy trang"], "ask": null, "options": [{"label": "Mặc định (Đồ vệ sinh đã dùng)", "stream": "residual_waste", "action": "Giấy ăn, giấy ướt và tã bỉm đã dùng thuộc nhóm Rác sinh hoạt khác. Hãy cuộn gọn, gói kín và bỏ vào thùng Màu Xám.", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3"}]},
+{"id": "khau_trang_y_te", "names": ["Khẩu trang y tế đã dùng", "Khẩu trang vải cũ", "Bông băng gạc"], "ask": "Khẩu trang này là khẩu trang dùng hằng ngày hay của người đang mắc bệnh truyền nhiễm?", "options": [{"label": "Khẩu trang dùng hằng ngày (người khỏe)", "stream": "residual_waste", "action": "Gập đôi mặt trong lại, dùng dây đeo buộc gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3"}, {"label": "Từ người bệnh / Nhiễm khuẩn", "stream": "hazardous_display", "action": "CẢNH BÁO NGUY HẠI: Khẩu trang, bông băng từ người bệnh là Chất thải nguy hại (mục 3.1.1). Cho vào túi kín riêng, không bỏ lẫn rác thường.", "citation": "CV 9368/BTNMT-KSONMT, mục 3.1.1"}]},
+{"id": "manh_gom_su_thuy_tinh_vo", "names": ["Mảnh bát đĩa sành sứ vỡ", "Mảnh cốc thủy tinh vỡ", "Kính vỡ", "Chậu gốm vỡ"], "ask": "Mảnh vỡ này là thủy tinh trong suốt hay bát đĩa gốm, sành, sứ?", "options": [{"label": "Mảnh thủy tinh / Kính vỡ", "stream": "recyclable", "action": "Theo CV 9368 (mục 1.4.3), thủy tinh vỡ vẫn tái chế được. Hãy gói kín nhiều lớp giấy dày tránh đứt tay và bỏ thùng Rác tái chế (Màu Cam).", "citation": "CV 9368/BTNMT-KSONMT, mục 1.4.3"}, {"label": "Mảnh gốm, sành, sứ vỡ", "stream": "residual_waste", "action": "Sành, sứ không tái chế chung với thủy tinh (mục 3.3.5). Hãy bọc kỹ bằng giấy báo dày hoặc hộp cứng rồi bỏ thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.5"}]},
+{"id": "pin_da_qua_su_dung", "names": ["Pin tiểu đã dùng", "Pin đồng hồ điều khiển", "Pin điện thoại hỏng", "Ắc quy cũ"], "ask": null, "options": [{"label": "Mặc định (Chất thải nguy hại)", "stream": "hazardous_display", "action": "CHẤT THẢI NGUY HẠI: Giữ nguyên hình dạng, tuyệt đối không tháo rời hay đập vỡ. Cất vào lọ khô riêng, dán băng dính 2 đầu và mang tới điểm thu hồi pin.", "citation": "CV 9368/BTNMT-KSONMT, mục 3.1.3"}]},
+{"id": "vo_goi_mi_bim_bim", "names": ["Vỏ gói mì tôm", "Vỏ gói bim bim snack", "Túi cà phê tráng nhôm", "Vỏ kẹo"], "ask": "Vỏ gói này đã được đổ hết vụn thức ăn/dầu mỡ bên trong chưa?", "options": [{"label": "Đã đổ sạch vụn thức ăn", "stream": "residual_waste", "action": "Bao bì phức hợp đa lớp tráng nhôm không tái chế cơ học được. Hãy xếp gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 3.3.6"}, {"label": "Còn vụn mì / Gia vị thừa", "stream": "residual_waste", "action": "Trút hết vụn thức ăn thừa vào thùng Rác thực phẩm (Xanh lá), sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác (Màu Xám).", "citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.6"}]}
+];
+const streams = {
+  "recyclable": {
+    "name": "Rác tái chế",
+    "color": "#C2410C"
+  },
+  "food_waste": {
+    "name": "Rác thực phẩm",
+    "color": "#2E7D32"
+  },
+  "residual_waste": {
+    "name": "Rác sinh hoạt khác",
+    "color": "#4B5563"
+  },
+  "hazardous_display": {
+    "name": "Chất thải nguy hại",
+    "color": "#B42318"
+  }
+};
+const view = document.querySelector('#view');
+const sample = document.querySelector('#sample');
+let current;
+let clearRetake = false;
+function button(label, action, style='') {
+  const el = document.createElement('button');
+  el.textContent = label;
+  el.className = style;
+  el.onclick = action;
+  return el;
+}
+function mount(html) {
+  window.speechSynthesis?.cancel();
+  view.innerHTML = html;
+  const title = view.querySelector('h1');
+  if (title) {
+    title.tabIndex = -1;
+    title.focus({preventScroll:true});
+  }
+}
+function backToScan() {
+  view.querySelector('.back').onclick = camera;
+}
+const sampleArt = {
+  thung_bia_carton: `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M18 52h84l-8 44a6 6 0 0 1-6 5H32a6 6 0 0 1-6-5z"/><path d="M14 52h92l-6-14H20z"/><path d="M40 70h40" opacity=".5"/></svg>`,
+  coc_nhua_tra_sua: `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M32 34h56l-8 70H40z"/><path d="M28 34h64"/><path d="M66 34 78 8"/><circle cx="50" cy="90" r="3.5"/><circle cx="62" cy="94" r="3.5"/><circle cx="70" cy="86" r="3.5"/><path d="M36 54h48" opacity=".5"/></svg>`,
+  pin_da_qua_su_dung: `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="40" y="24" width="40" height="80" rx="7"/><rect x="51" y="15" width="18" height="9" rx="2"/><path d="M60 50v16M52 58h16"/><path d="M52 86h16" opacity=".5"/></svg>`,
+};
+sampleArt.misread = `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M24 62c0-20 18-34 40-32s34 16 32 34-20 30-40 28-32-12-32-30z"/><circle cx="48" cy="52" r="2"/><circle cx="72" cy="68" r="2"/><circle cx="60" cy="82" r="2"/></svg>`;
+const cartonPictures = [
+`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#ECEBE6"/>
+    <path d="M7 19h34l-3 19a3 3 0 0 1-3 2.5H13a3 3 0 0 1-3-2.5z" fill="#E3C79B" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M5 19h38l-3-7H8z" fill="#EDD5AD" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M17 29.5l4.5 4.5L31 24.5" stroke="#1B1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+`<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#ECEBE6"/>
+    <path d="M7 19h34l-3 19a3 3 0 0 1-3 2.5H13a3 3 0 0 1-3-2.5z" fill="#D9B98A" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M5 19h38l-3-7H8z" fill="#E6C99C" stroke="#1B1A17" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="17" cy="27" rx="5" ry="3.4" fill="#9A6A2A" opacity=".75"/>
+    <ellipse cx="30" cy="32" rx="6" ry="3" fill="#9A6A2A" opacity=".6"/>
+    <path d="M25 24c1-1.6 3-1.6 3.6 0" stroke="#B5432A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="35" cy="25" r="1.6" fill="#F7F3E9" stroke="#1B1A17" stroke-width="1"/><circle cx="12" cy="34" r="1.3" fill="#F7F3E9" stroke="#1B1A17" stroke-width="1"/></svg>`
+];
+const mic = '<path d="M9 11V6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Zm-3 0a6 6 0 0 0 12 0m-6 6v4m-4 0h8"/>';
+const keys = '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h2m3 0h2m3 0h2m-11 4h10"/>';
+function icon(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+path+'</svg>'}
+function camera() {
+  const blurry = sample.value === 'blur' && !clearRetake;
+  const art = sampleArt[sample.value] || sampleArt.thung_bia_carton;
+  mount('<div class="scene"><div class="frame '+(blurry?'blur':'')+'" aria-hidden="true"><i></i><i></i><i></i><i></i>'+art+'</div><p>Đưa món đồ vào khung rồi bấm Chụp.</p></div><div class="methods"><button id="voice"><span class="disc">'+icon(mic)+'</span>Nói</button><button id="snap"><span class="disc shutter"></span>Chụp</button><button id="type"><span class="disc">'+icon(keys)+'</span>Gõ tên</button></div>');
+  document.querySelector('#snap').onclick = () => blurry ? low() : sample.value === 'misread' ? resolve('tui_nilon_ban',{confidence:0.52,photo:true}) : resolve(sample.value === 'blur' ? 'thung_bia_carton' : sample.value,{confidence:0.91,photo:true});
+  document.querySelector('#type').onclick = search;
+  document.querySelector('#voice').onclick = voice;
+  document.querySelector('#snap').focus({preventScroll:true});
+}
+function page(title) {
+  mount('<section class="page"><button class="back">‹ Màn quét</button><h1></h1><div class="choices"></div></section>');
+  backToScan();
+  view.querySelector('h1').textContent = title;
+  view.querySelector('h1').focus();
+  return view.querySelector('.choices');
+}
+function low() {
+  const area = page('Chưa nhìn rõ món đồ');
+  const note = document.createElement('p');
+  note.textContent = 'Giữ máy ổn định hoặc bật đèn nếu vật đang ở trong tối.';
+  function retake() { clearRetake = true; camera(); }
+  area.append(note, button('Chụp lại',retake,'primary'), button('Bật đèn và chụp lại',retake), button('Gõ tên món',search));
+}
+function voice() {
+  const area = page('Nói tên món đồ');
+  area.innerHTML = '<p>Chọn một câu nói mẫu để thử nhận diện.</p>';
+  area.append(button('“Hộp pizza”',()=>resolve('thung_bia_carton'),'row'),button('“Pin tiểu đã dùng”',()=>resolve('pin_da_qua_su_dung'),'row'),button('Gõ tên món',search));
+}
+function norm(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim()}
+function search() {
+  const area = page('Bạn muốn phân loại món gì?');
+  area.innerHTML = '<input id="query" type="search" aria-label="Tên món đồ" placeholder="Ví dụ: hộp sữa, kính vỡ"><small role="status"></small><div class="choices" id="matches"></div>';
+  const input = area.querySelector('input');
+  function filter() {
+    const found = rules.filter(r=>r.names.some(name=>norm(name).includes(norm(input.value))));
+    area.querySelector('small').textContent = found.length ? found.length+' món phù hợp' : 'Chưa tìm thấy. Thử tên ngắn hơn, như “hộp” hoặc “pin”.';
+    area.querySelector('#matches').replaceChildren(...found.map(r=>button(displayName(r),()=>resolve(r.id),'row')));
+  }
+  input.oninput = filter; filter(); input.focus();
+}
+// Màu thùng chưa thống nhất giữa các địa phương: chỉ hiển thị tên nhóm rác.
+function plain(text){
+  return text.replace(/\s*\((?:Màu |màu )?(?:Cam|Xám|Xanh lá|Xanh)\)/g,'')
+    .replace(/thùng (?:Màu |màu )?Xám/g,'thùng Rác sinh hoạt khác')
+    .replace(/thùng Màu Xanh lá/g,'thùng Rác thực phẩm');
+}
+function displayName(rule) {
+  return rule.id === 'manh_gom_su_thuy_tinh_vo' ? 'Mảnh thủy tinh hoặc gốm sứ vỡ' : rule.names[0];
+}
+function resolve(id, scan={}) {
+  current = rules.find(r=>r.id === id);
+  current.scan = scan;
+  if (!current.ask) return result(0);
+  const area = page(current.ask);
+  const head = document.createElement('div');
+  head.className = 'detected';
+  const art = scan.photo ? (sampleArt[sample.value] || sampleArt.thung_bia_carton) : '';
+  head.innerHTML = (art ? '<span class="thumb" aria-label="Ảnh vừa chụp">'+art+'</span>' : '')+'<span><small>'+(scan.photo?'App nhận ra':'Bạn đã chọn')+'</small><strong></strong></span>';
+  head.querySelector('strong').textContent = displayName(current);
+  view.querySelector('h1').before(head);
+  if (scan.confidence !== undefined && scan.confidence < 0.6) {
+    const warn = document.createElement('p'); warn.className = 'unsure';
+    warn.textContent = 'App chưa chắc lắm. Nếu không phải '+displayName(current).toLowerCase()+', bấm “Không phải món này”.';
+    view.querySelector('h1').before(warn);
+  }
+  current.options.forEach((option,index)=>{
+    const choice = button(option.label,()=>result(index),'row');
+    if (id === 'thung_bia_carton') {
+      choice.innerHTML = '<span class="mini" aria-hidden="true">'+cartonPictures[index]+'</span><span class="answer"></span>';
+      choice.querySelector('.answer').textContent = option.label;
+    }
+    area.append(choice);
+  });
+  const escape = document.createElement('div'); escape.className = 'escape';
+  escape.append(button('Không phải món này',wrongItem), button('Chụp lại',camera));
+  area.append(escape);
+}
+function wrongItem() {
+  const area = page('Xin lỗi, app nhận nhầm. Món của bạn là gì?');
+  area.innerHTML = '';
+  area.append(button('Gõ tên món',search,'primary'), button('Chụp lại',camera), button('Nói tên món',voice));
+}
+function result(index) {
+  const option = current.options[index];
+  const stream = streams[option.stream];
+  mount('<section class="page"><div class="hero"><p id="item"></p><h1></h1></div><div><h2>Việc cần làm</h2><p id="action"></p></div><div class="sub"></div><small role="status"></small><details><summary>Vì sao?</summary><p id="source"></p></details></section><footer></footer>');
+  const hero = view.querySelector('.hero');
+  hero.style.setProperty('--accent',stream.color);
+  hero.classList.toggle('hazard',option.stream==='hazardous_display');
+  view.querySelector('#item').textContent = displayName(current);
+  if (option.stream === 'hazardous_display') {
+    view.querySelector('#item').textContent = stream.name+' · '+displayName(current);
+    view.querySelector('h1').textContent = 'Để riêng, không bỏ lẫn';
+  } else {
+    view.querySelector('h1').textContent = stream.name;
+  }
+  view.querySelector('#action').textContent = plain(option.action);
+  view.querySelector('#source').textContent = (current.ask ? 'Trạng thái đã chọn: '+option.label+'. ' : '')+'Căn cứ phân loại: '+option.citation+'.';
+  const controls = view.querySelector('.sub');
+  controls.append(button('Nghe hướng dẫn',()=>{
+    const status = view.querySelector('[role=status]');
+    if (!window.speechSynthesis) {status.textContent='Trình duyệt chưa hỗ trợ đọc to.'; return}
+    const utterance = new SpeechSynthesisUtterance(plain(option.action)); utterance.lang='vi-VN';
+    utterance.onerror=()=>{status.textContent='Chưa phát được giọng đọc.'};
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
+  }));
+  if(current.ask) controls.append(button('Đổi câu trả lời',()=>resolve(current.id)));
+  view.querySelector('footer').append(button('Quét món khác',camera,'primary'),button('Chọn lại món',search));
+}
+sample.onchange=()=>{clearRetake=false;camera()};
+document.querySelector('#size').onclick = event => event.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('big'));
+camera();
+</script>
+</html>

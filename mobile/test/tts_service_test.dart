@@ -50,13 +50,13 @@ void main() {
     });
 
     test('initializes vi-VN configuration once and speaks text', () async {
-      await service.speak('Đây là chai nhựa sạch, bỏ vào thùng màu cam.');
+      await service.speak('Đây là chai nhựa sạch, bỏ vào thùng.');
 
       expect(fakeEngine.configured, isTrue);
       expect(fakeEngine.configuredRate, 0.48);
       expect(fakeEngine.stopCalls, 1);
       expect(fakeEngine.spokenTexts, [
-        'Đây là chai nhựa sạch, bỏ vào thùng màu cam.',
+        'Đây là chai nhựa sạch, bỏ vào thùng.',
       ]);
       expect(service.isSpeaking, isTrue);
 

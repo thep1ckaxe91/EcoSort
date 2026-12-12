@@ -11,6 +11,8 @@ abstract class AsrEngine {
     required String localeId,
     required ValueChanged<String> onTranscript,
     Duration listenFor,
+    ValueChanged<String>? onPartial,
+    ValueChanged<List<String>>? onFinalAlternates,
   });
   Future<void> stop();
   bool get isListening;
@@ -43,16 +45,31 @@ class SpeechToTextAsrEngine implements AsrEngine {
     required String localeId,
     required ValueChanged<String> onTranscript,
     Duration listenFor = const Duration(seconds: 6),
+    ValueChanged<String>? onPartial,
+    ValueChanged<List<String>>? onFinalAlternates,
   }) async {
     final plugin = _resolvePlugin();
     await plugin.listen(
       listenOptions: SpeechListenOptions(
         localeId: localeId,
         listenFor: listenFor,
+        partialResults: true,
       ),
       onResult: (result) {
-        if (result.recognizedWords.isNotEmpty) {
+        // Chỉ xử lý câu đã nói xong. Kết quả tạm (vd "pi") có thể khớp nhầm
+        // "Hộp pizza" rồi mở thêm màn thứ hai khi nghe đủ "pin tiểu".
+        if (result.recognizedWords.isEmpty) return;
+        if (result.finalResult) {
+          // Từ ngắn như "pin" hay bị nghe nhầm; các phương án dự phòng của
+          // bộ nhận giọng thường chứa chữ đúng.
+          final alts = result.alternates
+              .map((w) => w.recognizedWords)
+              .where((w) => w.isNotEmpty)
+              .toList(growable: false);
+          if (alts.isNotEmpty) onFinalAlternates?.call(alts);
           onTranscript(result.recognizedWords);
+        } else {
+          onPartial?.call(result.recognizedWords);
         }
       },
     );
@@ -74,12 +91,17 @@ class VoiceQueryMatch {
   final bool? inferredIsClean;
   final bool? inferredHasFood;
 
+  /// Các món có thể đúng khi câu nói chưa đủ rõ (vd chỉ nói "hộp").
+  /// Rỗng khi đã chắc chắn ([matchedRule] khác null) hoặc không khớp món nào.
+  final List<WasteRuleItem> candidates;
+
   const VoiceQueryMatch({
     required this.rawTranscript,
     required this.normalizedItemQuery,
     required this.matchedRule,
     required this.inferredIsClean,
     required this.inferredHasFood,
+    this.candidates = const [],
   });
 
   /// True nếu câu nói đã chứa đủ trạng thái để bỏ qua hộp thoại hỏi lại (Clarification Dialog).
@@ -128,12 +150,43 @@ class VoiceQueryResolver {
     'giup toi',
   ];
 
+  /// Cách bộ nhận giọng hay nghe nhầm khi người dùng nói từng chữ ngắn.
+  /// Chỉ áp dụng khi cả câu chỉ có đúng chữ đó, để không đổi nghĩa câu dài.
+  static const Map<String, String> _shortMishears = {
+    'bin': 'pin',
+    'pín': 'pin',
+    'pỉn': 'pin',
+    'pinh': 'pin',
+    'phin': 'pin',
+    'pim': 'pin',
+    'pinn': 'pin',
+    'ping': 'pin',
+    'in': 'pin',
+  };
+
   final WasteRuleRepository _repository;
 
   const VoiceQueryResolver(this._repository);
 
+  /// Thử lần lượt các phương án nghe được; lấy phương án đầu tiên ra món chắc chắn,
+  /// nếu không thì phương án đầu có gợi ý, cuối cùng là phương án chính.
+  VoiceQueryMatch resolveAny(List<String> transcripts) {
+    final options = transcripts.where((t) => t.trim().isNotEmpty).toList();
+    if (options.isEmpty) return resolve('');
+    final results = options.map(resolve).toList(growable: false);
+    for (final r in results) {
+      if (r.matchedRule != null) return r;
+    }
+    for (final r in results) {
+      if (r.candidates.isNotEmpty) return r;
+    }
+    return results.first;
+  }
+
   VoiceQueryMatch resolve(String transcript) {
-    final raw = transcript.trim();
+    var raw = transcript.trim();
+    final single = raw.toLowerCase().replaceAll(RegExp(r'[,.;:!?]+'), '').trim();
+    raw = _shortMishears[single] ?? raw;
     if (raw.isEmpty) {
       return const VoiceQueryMatch(
         rawTranscript: '',
@@ -174,16 +227,29 @@ class VoiceQueryResolver {
     }
     final cleanedQuery = stripped.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    // Thử khớp đầy đủ trước; nếu người dùng nói thêm từ thừa thì lùi dần theo n-gram.
-    WasteRuleItem? matched = _bestMatch(cleanedQuery);
-    if (matched == null && cleanedQuery.isNotEmpty) {
-      final words = cleanedQuery.split(' ');
-      for (var len = words.length - 1; len >= 1 && matched == null; len--) {
-        for (var start = 0; start <= words.length - len; start++) {
-          final sub = words.sublist(start, start + len).join(' ');
-          matched = _bestMatch(sub);
-          if (matched != null) break;
-        }
+    // Giữ dấu khi câu nói có dấu: bỏ dấu thì "củ" (khoai) trùng "cũ" (giấy báo cũ).
+    final keepMarks = WasteRuleRepository.hasVietnameseDiacritics(raw);
+    final kept = _words(cleanedQuery).toSet();
+    final spokenWords = keepMarks
+        ? _words(raw).where((w) =>
+            kept.contains(WasteRuleRepository.stripVietnameseDiacritics(w)))
+        : _words(cleanedQuery);
+    final ranked = _rank(spokenWords.toSet(), keepMarks);
+    WasteRuleItem? matched;
+    var candidates = <WasteRuleItem>[];
+    if (ranked.isNotEmpty) {
+      final best = ranked.first;
+      final runnerUp = ranked.length > 1 ? ranked[1] : null;
+      final clearWinner = runnerUp == null || best.compareTo(runnerUp) < 0;
+      // Chắc chắn khi: khớp trọn tên món, hoặc khớp >= 2 từ và hơn hẳn món khác.
+      if (clearWinner && (best.fullName || best.words >= 2 || runnerUp == null)) {
+        matched = best.rule;
+      } else {
+        candidates = ranked
+            .where((m) => m.compareTo(best) == 0 || m.words == best.words)
+            .take(4)
+            .map((m) => m.rule)
+            .toList(growable: false);
       }
     }
 
@@ -193,13 +259,56 @@ class VoiceQueryResolver {
       matchedRule: matched,
       inferredIsClean: isClean,
       inferredHasFood: hasFood,
+      candidates: candidates,
     );
   }
 
-  WasteRuleItem? _bestMatch(String query) {
-    if (query.isEmpty) return null;
-    final hits = _repository.search(query);
-    return hits.isNotEmpty ? hits.first : null;
+  /// Chấm điểm theo nguyên từ (không theo mẩu chữ), để "pi" không khớp "pizza".
+  /// Với mỗi món lấy tên khớp tốt nhất: số từ của tên có trong câu nói,
+  /// ưu tiên tên được nói trọn vẹn.
+  static Iterable<String> _words(String text) => text
+      .toLowerCase()
+      .replaceAll(RegExp(r'[,.;:!?()/&-]+'), ' ')
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty);
+
+  List<_VoiceScore> _rank(Set<String> spoken, bool keepMarks) {
+    if (spoken.isEmpty) return const [];
+    final scores = <_VoiceScore>[];
+    for (final rule in _repository.rules) {
+      _VoiceScore? best;
+      for (final name in rule.commonNamesVi) {
+        final words = _words(keepMarks
+                ? name
+                : WasteRuleRepository.stripVietnameseDiacritics(name))
+            .toSet(); // "Hộp cá hộp…" không được tính "hộp" hai lần
+        if (words.isEmpty) continue;
+        final hit = words.where(spoken.contains).length;
+        if (hit == 0) continue;
+        final score = _VoiceScore(rule, hit, hit == words.length, hit / words.length);
+        if (best == null || score.compareTo(best) < 0) best = score;
+      }
+      if (best != null) scores.add(best);
+    }
+    scores.sort((a, b) => a.compareTo(b));
+    return scores;
+  }
+}
+
+class _VoiceScore implements Comparable<_VoiceScore> {
+  final WasteRuleItem rule;
+  final int words;
+  final bool fullName;
+  final double coverage;
+
+  const _VoiceScore(this.rule, this.words, this.fullName, this.coverage);
+
+  /// Âm: tốt hơn. 0: ngang nhau.
+  @override
+  int compareTo(_VoiceScore other) {
+    if (words != other.words) return other.words - words;
+    if (fullName != other.fullName) return fullName ? -1 : 1;
+    return other.coverage.compareTo(coverage);
   }
 }
 
@@ -249,6 +358,8 @@ class AsrService {
   Future<bool> startListening({
     required ValueChanged<String> onTranscript,
     Duration listenFor = const Duration(seconds: 6),
+    ValueChanged<String>? onPartial,
+    ValueChanged<List<String>>? onFinalAlternates,
   }) async {
     final ready = await ensureInitialized();
     if (!ready) return false;
@@ -257,6 +368,8 @@ class AsrService {
         localeId: 'vi_VN',
         onTranscript: onTranscript,
         listenFor: listenFor,
+        onPartial: onPartial,
+        onFinalAlternates: onFinalAlternates,
       );
       return true;
     } on MissingPluginException {

@@ -19,6 +19,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 subprojects {
+    if (name == "tflite_flutter") {
+        plugins.withId("com.android.library") {
+            extensions.getByType<com.android.build.api.variant.LibraryAndroidComponentsExtension>()
+                .finalizeDsl { library ->
+                    library.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                    library.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                }
+        }
+    }
     if (name == "camera_android_camerax") {
         plugins.withId("com.android.library") {
             dependencies.add("implementation", "androidx.concurrent:concurrent-futures:1.2.0")

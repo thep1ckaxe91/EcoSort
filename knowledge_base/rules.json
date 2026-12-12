@@ -51,8 +51,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1",
-          "actionable_instructions_vi": "Loại bỏ chất lỏng bên trong, tháo nắp, thu gọn hoặc bóp dẹt thân chai và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Loại bỏ chất lỏng bên trong, tháo nắp, thu gọn hoặc bóp dẹt thân chai và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -62,8 +62,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1 & 3.3.4",
-          "actionable_instructions_vi": "Đổ bỏ chất lỏng thừa. Hãy tráng sạch để tái chế (Màu Cam), hoặc bỏ vào thùng Rác sinh hoạt khác (Màu Xám) nếu dính dầu mỡ đặc.",
-          "tts_readout_vi": "Chai nhựa còn cặn bẩn, hãy đổ hết nước và tráng sạch để tái chế, hoặc bỏ vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "Đổ bỏ chất lỏng thừa. Hãy tráng sạch để tái chế, hoặc bỏ vào thùng Rác sinh hoạt khác nếu dính dầu mỡ đặc.",
+          "tts_readout_vi": "Chai nhựa còn cặn bẩn, hãy đổ hết nước và tráng sạch để tái chế, hoặc bỏ vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -89,8 +89,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
-          "actionable_instructions_vi": "Loại bỏ hết đồ uống bên trong, thu gọn/bóp dẹt vỏ lon và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Đây là vỏ lon nhôm sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Loại bỏ hết đồ uống bên trong, thu gọn/bóp dẹt vỏ lon và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Đây là vỏ lon nhôm sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -100,8 +100,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
-          "actionable_instructions_vi": "Đổ cạn nước ngọt/bia thừa và tráng qua nước để bỏ thùng Tái chế (Màu Cam), tránh gây mùi và bẩn lô tái chế.",
-          "tts_readout_vi": "Lon nhôm còn nước thừa, hãy đổ cạn và tráng qua nước trước khi bỏ vào thùng tái chế màu cam."
+          "actionable_instructions_vi": "Đổ cạn nước ngọt/bia thừa và tráng qua nước để bỏ thùng Tái chế, tránh gây mùi và bẩn lô tái chế.",
+          "tts_readout_vi": "Lon nhôm còn nước thừa, hãy đổ cạn và tráng qua nước trước khi bỏ vào thùng tái chế."
         }
       ]
     },
@@ -127,8 +127,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.1 & 1.1.2",
-          "actionable_instructions_vi": "Rút bỏ ống hút nhựa (bỏ rác khác), tráng sạch, ép dẹt hộp và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Vỏ hộp sữa đã sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Rút bỏ ống hút nhựa (bỏ Rác sinh hoạt khác), tráng sạch, ép dẹt hộp và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Vỏ hộp sữa đã sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -138,8 +138,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
-          "actionable_instructions_vi": "Cặn sữa thừa gây chua mốc làm hỏng giấy tái chế. Hãy bỏ vào thùng Rác sinh hoạt khác (Màu Xám) hoặc súc sạch để tái chế.",
-          "tts_readout_vi": "Hộp sữa còn cặn bẩn, hãy bỏ vào thùng rác sinh hoạt khác màu xám hoặc tráng sạch để tái chế."
+          "actionable_instructions_vi": "Cặn sữa thừa gây chua mốc làm hỏng giấy tái chế. Hãy bỏ vào thùng Rác sinh hoạt khác hoặc súc sạch để tái chế.",
+          "tts_readout_vi": "Hộp sữa còn cặn bẩn, hãy bỏ vào thùng rác sinh hoạt khác hoặc tráng sạch để tái chế."
         }
       ]
     },
@@ -165,8 +165,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.2",
-          "actionable_instructions_vi": "Bóc bỏ màng ép miệng cốc và ống hút (bỏ rác khác mục 3.3.3); thân ly nhựa sạch bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Cốc nhựa đã rửa sạch, hãy bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Bóc bỏ màng ép miệng cốc và ống hút (bỏ Rác sinh hoạt khác mục 3.3.3); thân ly nhựa sạch bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Cốc nhựa đã rửa sạch, hãy bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -176,8 +176,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1, 3.3.3 & 1.2.2",
-          "actionable_instructions_vi": "Đổ trân châu/thạch thừa vào Rác thực phẩm (Xanh lá), màng ép + ống hút vào Rác khác (Xám), còn thân ly rửa sạch mới cho vào Tái chế (Cam).",
-          "tts_readout_vi": "Cốc còn trân châu hoặc nước thừa, hãy đổ phần ăn được vào thùng thực phẩm xanh lá và bỏ vỏ cốc bẩn vào thùng xám."
+          "actionable_instructions_vi": "Đổ trân châu/thạch thừa vào Rác thực phẩm, màng ép + ống hút vào Rác sinh hoạt khác, còn thân ly rửa sạch mới cho vào Tái chế.",
+          "tts_readout_vi": "Cốc còn trân châu hoặc nước thừa, hãy đổ phần ăn được vào thùng rác thực phẩm và bỏ vỏ cốc bẩn vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -203,8 +203,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
-          "actionable_instructions_vi": "Tháo ghim sắt hoặc bìa bọc nhựa, xếp gọn và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Đây là giấy sạch và khô, hãy xếp gọn và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Tháo ghim sắt hoặc bìa bọc nhựa, xếp gọn và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Đây là giấy sạch và khô, hãy xếp gọn và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -214,8 +214,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2 & 3.3.6",
-          "actionable_instructions_vi": "Chỉ các loại bao bì/giấy không nhiễm bẩn mới được tái chế. Giấy thấm dầu mỡ hoặc ướt bẩn bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Giấy đã dính dầu mỡ hoặc ướt bẩn, hãy bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Chỉ các loại bao bì/giấy không nhiễm bẩn mới được tái chế. Giấy thấm dầu mỡ hoặc ướt bẩn bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Giấy đã dính dầu mỡ hoặc ướt bẩn, hãy bỏ vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -241,8 +241,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
-          "actionable_instructions_vi": "Loại bỏ sản phẩm đựng bên trong, gỡ băng dính nhựa, ép dẹt thùng carton và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Bìa các tông sạch, hãy gỡ băng dính, gấp phẳng và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Loại bỏ sản phẩm đựng bên trong, gỡ băng dính nhựa, ép dẹt thùng carton và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Bìa các tông sạch, hãy gỡ băng dính, gấp phẳng và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -252,8 +252,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
-          "actionable_instructions_vi": "Gạt thức ăn thừa vào thùng Thực phẩm (Xanh lá). Phần bìa thấm dầu mỡ phải bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Bìa các tông đã thấm dầu mỡ, hãy bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Gạt thức ăn thừa vào thùng Thực phẩm. Phần bìa thấm dầu mỡ phải bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Bìa các tông đã thấm dầu mỡ, hãy bỏ vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -279,8 +279,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.4.1",
-          "actionable_instructions_vi": "Tháo nắp, xếp gọn nhẹ nhàng vào thùng Rác tái chế (Màu Cam) để hạn chế va đập gây vỡ.",
-          "tts_readout_vi": "Chai thủy tinh đã sạch, hãy tháo nắp và đặt nhẹ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Tháo nắp, xếp gọn nhẹ nhàng vào thùng Rác tái chế để hạn chế va đập gây vỡ.",
+          "tts_readout_vi": "Chai thủy tinh đã sạch, hãy tháo nắp và đặt nhẹ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -290,8 +290,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.4.1",
-          "actionable_instructions_vi": "Đổ bỏ sản phẩm chứa đựng bên trong, tráng sạch rồi bỏ thùng Tái chế (Cam); nếu dính dầu đặc không rửa được thì đậy kín bỏ thùng Xám.",
-          "tts_readout_vi": "Chai thủy tinh còn cặn bẩn, hãy tráng sạch nước trước khi bỏ vào thùng tái chế màu cam."
+          "actionable_instructions_vi": "Đổ bỏ sản phẩm chứa đựng bên trong, tráng sạch rồi bỏ thùng Tái chế; nếu dính dầu đặc không rửa được thì đậy kín bỏ thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Chai thủy tinh còn cặn bẩn, hãy tráng sạch nước trước khi bỏ vào thùng tái chế."
         }
       ]
     },
@@ -317,8 +317,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
-          "actionable_instructions_vi": "Ấn phần nắp sắc nhọn vào bên trong hộp để an toàn, thu gọn và bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Vỏ đồ hộp kim loại đã sạch, hãy cẩn thận cạnh sắc và bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Ấn phần nắp sắc nhọn vào bên trong hộp để an toàn, thu gọn và bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Vỏ đồ hộp kim loại đã sạch, hãy cẩn thận cạnh sắc và bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -328,8 +328,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1 & 2.1",
-          "actionable_instructions_vi": "Loại bỏ thức ăn thừa vào Rác thực phẩm (Xanh lá). Vỏ hộp dính mỡ chưa rửa phải bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Hộp kim loại còn dính thức ăn, hãy đổ thức ăn vào thùng xanh lá và bỏ vỏ bẩn vào thùng xám."
+          "actionable_instructions_vi": "Loại bỏ thức ăn thừa vào Rác thực phẩm. Vỏ hộp dính mỡ chưa rửa phải bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Hộp kim loại còn dính thức ăn, hãy đổ thức ăn vào thùng rác thực phẩm và bỏ vỏ bẩn vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -355,8 +355,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1",
-          "actionable_instructions_vi": "Bỏ dây buộc hoặc túi ni-lông đựng ngoài, đựng trong túi/thùng kín tránh rò rỉ mùi và bỏ vào thùng Rác thực phẩm (Màu Xanh lá).",
-          "tts_readout_vi": "Đây là rau củ quả thừa, hãy bỏ vào thùng rác thực phẩm màu xanh lá."
+          "actionable_instructions_vi": "Bỏ dây buộc hoặc túi ni-lông đựng ngoài, đựng trong túi/thùng kín tránh rò rỉ mùi và bỏ vào thùng Rác thực phẩm.",
+          "tts_readout_vi": "Đây là rau củ quả thừa, hãy bỏ vào thùng rác thực phẩm."
         }
       ]
     },
@@ -382,8 +382,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1",
-          "actionable_instructions_vi": "Chắt bỏ phần nước canh lỏng qua lưới lọc, đựng phần cái trong túi kín không rò rỉ và bỏ vào thùng Rác thực phẩm (Màu Xanh lá).",
-          "tts_readout_vi": "Đây là thức ăn thừa, hãy chắt bỏ nước và đổ vào thùng rác thực phẩm màu xanh lá."
+          "actionable_instructions_vi": "Chắt bỏ phần nước canh lỏng qua lưới lọc, đựng phần cái trong túi kín không rò rỉ và bỏ vào thùng Rác thực phẩm.",
+          "tts_readout_vi": "Đây là thức ăn thừa, hãy chắt bỏ nước và đổ vào thùng rác thực phẩm."
         }
       ]
     },
@@ -409,8 +409,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
-          "actionable_instructions_vi": "Theo hướng dẫn của Bộ TN&MT (mục 3.3.1), bã trà (kể cả túi trà) và bã cà phê thuộc nhóm Rác sinh hoạt khác. Hãy vắt ráo nước và bỏ vào thùng Màu Xám.",
-          "tts_readout_vi": "Theo quy định, bã trà và cà phê thuộc nhóm rác sinh hoạt khác, hãy bỏ vào thùng màu xám."
+          "actionable_instructions_vi": "Theo hướng dẫn của Bộ TN&MT (mục 3.3.1), bã trà (kể cả túi trà) và bã cà phê thuộc nhóm Rác sinh hoạt khác. Hãy vắt ráo nước và bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Theo quy định, bã trà và cà phê thuộc nhóm rác sinh hoạt khác, hãy bỏ vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -436,8 +436,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
-          "actionable_instructions_vi": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Theo CV 9368 (mục 3.3.1), vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Vỏ trứng thuộc nhóm rác sinh hoạt khác, không bỏ chung với thức ăn thừa, hãy bỏ vào thùng màu xám."
+          "actionable_instructions_vi": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Theo CV 9368 (mục 3.3.1), vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác.",
+          "tts_readout_vi": "Vỏ trứng thuộc nhóm rác sinh hoạt khác, không bỏ chung với thức ăn thừa, hãy bỏ vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -463,8 +463,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
-          "actionable_instructions_vi": "Theo CV 9368 (mục 3.3.1), lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Lá gói đã hết thức ăn, hãy thu gọn và bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Theo CV 9368 (mục 3.3.1), lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác.",
+          "tts_readout_vi": "Lá gói đã hết thức ăn, hãy thu gọn và bỏ vào thùng rác sinh hoạt khác."
         },
         {
           "is_clean": false,
@@ -474,8 +474,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.1",
-          "actionable_instructions_vi": "Gạt hết cơm/xôi/bánh thừa vào thùng Rác thực phẩm (Xanh lá), sau đó bó gọn lá gói cùng dây buộc bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Hãy gạt thức ăn thừa vào thùng xanh lá, rồi bỏ lá gói vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "Gạt hết cơm/xôi/bánh thừa vào thùng Rác thực phẩm, sau đó bó gọn lá gói cùng dây buộc bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Hãy gạt thức ăn thừa vào thùng rác thực phẩm, rồi bỏ lá gói vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -501,8 +501,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3",
-          "actionable_instructions_vi": "Hộp xốp và đồ nhựa dùng 1 lần dù sạch hay bẩn đều không tái chế. Hãy bẻ gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Hộp xốp không tái chế được, hãy bẻ gọn và bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Hộp xốp và đồ nhựa dùng 1 lần dù sạch hay bẩn đều không tái chế. Hãy bẻ gọn và bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Hộp xốp không tái chế được, hãy bẻ gọn và bỏ vào thùng rác sinh hoạt khác."
         },
         {
           "is_clean": false,
@@ -512,8 +512,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.3",
-          "actionable_instructions_vi": "BẮT BUỘC trút hết cơm/thức ăn thừa vào thùng Rác thực phẩm (Xanh lá) trước, sau đó bỏ vỏ hộp xốp vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Hãy đổ hết thức ăn thừa sang thùng màu xanh lá, sau đó bỏ vỏ hộp xốp vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "BẮT BUỘC trút hết cơm/thức ăn thừa vào thùng Rác thực phẩm trước, sau đó bỏ vỏ hộp xốp vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Hãy đổ hết thức ăn thừa sang thùng Rác thực phẩm, sau đó bỏ vỏ hộp xốp vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -539,8 +539,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1",
-          "actionable_instructions_vi": "Nên giữ lại tái sử dụng nhiều lần, hoặc buộc gọn bao bì nhựa sạch bỏ vào thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Túi ni lông sạch và khô, hãy giữ lại dùng tiếp hoặc bỏ vào thùng rác tái chế màu cam."
+          "actionable_instructions_vi": "Nên giữ lại tái sử dụng nhiều lần, hoặc buộc gọn bao bì nhựa sạch bỏ vào thùng Rác tái chế.",
+          "tts_readout_vi": "Túi ni lông sạch và khô, hãy giữ lại dùng tiếp hoặc bỏ vào thùng rác tái chế."
         },
         {
           "is_clean": false,
@@ -550,8 +550,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.4",
-          "actionable_instructions_vi": "Đổ bỏ rác thực phẩm bên trong (nếu có), sau đó bỏ túi ni-lông bẩn vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Túi ni lông đã dính bẩn, hãy bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Đổ bỏ rác thực phẩm bên trong (nếu có), sau đó bỏ túi ni-lông bẩn vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Túi ni lông đã dính bẩn, hãy bỏ vào thùng rác sinh hoạt khác."
         }
       ]
     },
@@ -577,8 +577,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3",
-          "actionable_instructions_vi": "Giấy ăn, giấy ướt và tã bỉm đã dùng thuộc nhóm Rác sinh hoạt khác. Hãy cuộn gọn, gói kín và bỏ vào thùng Màu Xám.",
-          "tts_readout_vi": "Giấy ăn và đồ vệ sinh đã dùng không tái chế được, hãy gói gọn và bỏ vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "Giấy ăn, giấy ướt và tã bỉm đã dùng thuộc nhóm Rác sinh hoạt khác. Hãy cuộn gọn, gói kín và bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Giấy ăn và đồ vệ sinh đã dùng không tái chế được, hãy gói gọn và bỏ vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -604,8 +604,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.3",
-          "actionable_instructions_vi": "Gập đôi mặt trong lại, dùng dây đeo buộc gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Đây là khẩu trang đã dùng, hãy gập gọn và bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Gập đôi mặt trong lại, dùng dây đeo buộc gọn và bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Đây là khẩu trang đã dùng, hãy gập gọn và bỏ vào thùng rác sinh hoạt khác."
         },
         {
           "is_clean": false,
@@ -642,8 +642,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.4.3",
-          "actionable_instructions_vi": "Theo CV 9368 (mục 1.4.3), thủy tinh vỡ vẫn tái chế được. Hãy gói kín nhiều lớp giấy dày tránh đứt tay và bỏ thùng Rác tái chế (Màu Cam).",
-          "tts_readout_vi": "Thủy tinh vỡ vẫn tái chế được, hãy bọc kỹ cạnh sắc bằng giấy dày và bỏ vào thùng màu cam."
+          "actionable_instructions_vi": "Theo CV 9368 (mục 1.4.3), thủy tinh vỡ vẫn tái chế được. Hãy gói kín nhiều lớp giấy dày tránh đứt tay và bỏ thùng Rác tái chế.",
+          "tts_readout_vi": "Thủy tinh vỡ vẫn tái chế được, hãy bọc kỹ cạnh sắc bằng giấy dày và bỏ vào thùng Rác tái chế."
         },
         {
           "is_clean": false,
@@ -653,8 +653,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.5",
-          "actionable_instructions_vi": "Sành, sứ không tái chế chung với thủy tinh (mục 3.3.5). Hãy bọc kỹ bằng giấy báo dày hoặc hộp cứng rồi bỏ thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Sành sứ vỡ không tái chế được, hãy bọc kỹ cạnh sắc rồi bỏ vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "Sành, sứ không tái chế chung với thủy tinh (mục 3.3.5). Hãy bọc kỹ bằng giấy báo dày hoặc hộp cứng rồi bỏ thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Sành sứ vỡ không tái chế được, hãy bọc kỹ cạnh sắc rồi bỏ vào thùng Rác sinh hoạt khác."
         }
       ]
     },
@@ -707,8 +707,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.6",
-          "actionable_instructions_vi": "Bao bì phức hợp đa lớp tráng nhôm không tái chế cơ học được. Hãy xếp gọn và bỏ vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Vỏ gói mì và bim bim không tái chế được, hãy bỏ vào thùng rác sinh hoạt khác màu xám."
+          "actionable_instructions_vi": "Bao bì phức hợp đa lớp tráng nhôm không tái chế cơ học được. Hãy xếp gọn và bỏ vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Vỏ gói mì và bim bim không tái chế được, hãy bỏ vào thùng rác sinh hoạt khác."
         },
         {
           "is_clean": false,
@@ -718,8 +718,8 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": true,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1 & 3.3.6",
-          "actionable_instructions_vi": "Trút hết vụn thức ăn thừa vào thùng Rác thực phẩm (Xanh lá), sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác (Màu Xám).",
-          "tts_readout_vi": "Hãy đổ hết vụn thức ăn thừa vào thùng xanh lá, sau đó bỏ vỏ gói vào thùng rác khác màu xám."
+          "actionable_instructions_vi": "Trút hết vụn thức ăn thừa vào thùng Rác thực phẩm, sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác.",
+          "tts_readout_vi": "Hãy đổ hết vụn thức ăn thừa vào thùng rác thực phẩm, sau đó bỏ vỏ gói vào thùng Rác sinh hoạt khác."
         }
       ]
     }
