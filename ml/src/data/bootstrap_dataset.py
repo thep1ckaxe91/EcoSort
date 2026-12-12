@@ -10,7 +10,7 @@ import random
 import re
 import urllib.error
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +29,18 @@ HF_TRAIN_CSV_URL = f"{HF_BASE_URL}/train.csv"
 
 MAX_PER_CLASS = 200
 RANDOM_SEED = 42
+
+# Manual HF data-cleaning drop list (Issue #15): ml/src/data/hf_drop_list.csv
+HF_DROP_LIST_HEADER: tuple[str, ...] = ("item_id", "filename", "reason")
+# stock_cutout: object digitally cut out / floating on a blank background (a real photo on a
+# plain studio background is kept). illustration: render, drawing, screenshot, scan or die-line.
+HF_DROP_REASONS: frozenset[str] = frozenset(
+    {"stock_cutout", "illustration", "wrong_label", "blurry", "watermark", "duplicate"}
+)
+_HF_CACHE_FILENAME_RE = re.compile(r"hf_\d+_[^/\\]+\.jpg")
+# Manual HF relabel list: reviewed images of one class that belong to another one
+# (e.g. steel food tins found in the aluminium-can folder), ml/src/data/hf_relabel_list.csv
+HF_RELABEL_LIST_HEADER: tuple[str, ...] = ("from_item_id", "filename", "to_item_id")
 
 # Mapping verified against fritz1024/garbage-classify-with-chinese classname.txt & train.csv
 ITEM_TO_HF_FOLDERS: dict[str, list[str]] = {
@@ -96,6 +108,134 @@ def fetch_hf_folder_index(csv_url: str = HF_TRAIN_CSV_URL) -> dict[str, list[str
             folder_id = parts[1]
             by_folder.setdefault(folder_id, []).append(rel_path)
     return by_folder
+
+
+def hf_cache_filename(folder_id: str, hf_rel_path: str) -> str:
+    """Return the raw/ cache filename of one HF image; also the `filename` key of the drop list."""
+    return f"hf_{folder_id}_{Path(hf_rel_path).stem}.jpg"
+
+
+def load_hf_drop_list(drop_list_path: Path, labels: Sequence[str]) -> dict[str, set[str]]:
+    """Load the manual QA drop list CSV (item_id,filename,reason) into item_id -> {filename}.
+
+    Raises ValueError on a wrong header, unknown item_id, unknown reason, malformed
+    filename or duplicated (item_id, filename) row, so a typo never silently keeps a bad image.
+    """
+    label_set = set(labels)
+    drops: dict[str, set[str]] = {}
+    with drop_list_path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if header is None or tuple(col.strip() for col in header) != HF_DROP_LIST_HEADER:
+            raise ValueError(
+                f"{drop_list_path}: header must be {','.join(HF_DROP_LIST_HEADER)}, got {header}"
+            )
+        for line_no, row in enumerate(reader, start=2):
+            if not any(cell.strip() for cell in row):
+                continue
+            if len(row) != len(HF_DROP_LIST_HEADER):
+                raise ValueError(f"{drop_list_path}:{line_no}: expected 3 columns, got {len(row)}")
+            item_id, filename, reason = (cell.strip() for cell in row)
+            if item_id not in label_set:
+                raise ValueError(f"{drop_list_path}:{line_no}: unknown item_id '{item_id}'")
+            if reason not in HF_DROP_REASONS:
+                raise ValueError(
+                    f"{drop_list_path}:{line_no}: unknown reason '{reason}' "
+                    f"(allowed: {sorted(HF_DROP_REASONS)})"
+                )
+            if not _HF_CACHE_FILENAME_RE.fullmatch(filename):
+                raise ValueError(
+                    f"{drop_list_path}:{line_no}: filename '{filename}' must look like hf_<folder>_<stem>.jpg"
+                )
+            dropped = drops.setdefault(item_id, set())
+            if filename in dropped:
+                raise ValueError(f"{drop_list_path}:{line_no}: duplicate row for {item_id}/{filename}")
+            dropped.add(filename)
+    return drops
+
+
+def filter_hf_candidates(
+    item_id: str,
+    candidates: Sequence[tuple[str, str]],
+    drops: Mapping[str, set[str]],
+) -> list[tuple[str, str]]:
+    """Drop (folder_id, hf_rel_path) candidates listed for item_id, preserving the given order.
+
+    Call it after the seeded shuffle so reviewed images keep their positions and the
+    remaining candidates backfill the freed slots.
+    """
+    dropped = drops.get(item_id)
+    if not dropped:
+        return list(candidates)
+    return [
+        (folder_id, rel_path)
+        for folder_id, rel_path in candidates
+        if hf_cache_filename(folder_id, rel_path) not in dropped
+    ]
+
+
+def load_hf_relabel_list(
+    relabel_list_path: Path, labels: Sequence[str]
+) -> list[tuple[str, str, str]]:
+    """Load the manual relabel CSV (from_item_id,filename,to_item_id) as rows in file order.
+
+    Raises ValueError on a wrong header, unknown item_id, from == to, malformed filename,
+    a filename that is not from one of from_item_id's HF folders, or a filename listed twice.
+    """
+    label_set = set(labels)
+    rows: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    with relabel_list_path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if header is None or tuple(col.strip() for col in header) != HF_RELABEL_LIST_HEADER:
+            raise ValueError(
+                f"{relabel_list_path}: header must be {','.join(HF_RELABEL_LIST_HEADER)}, got {header}"
+            )
+        for line_no, row in enumerate(reader, start=2):
+            if not any(cell.strip() for cell in row):
+                continue
+            if len(row) != len(HF_RELABEL_LIST_HEADER):
+                raise ValueError(f"{relabel_list_path}:{line_no}: expected 3 columns, got {len(row)}")
+            from_item, filename, to_item = (cell.strip() for cell in row)
+            for item_id in (from_item, to_item):
+                if item_id not in label_set:
+                    raise ValueError(f"{relabel_list_path}:{line_no}: unknown item_id '{item_id}'")
+            if from_item == to_item:
+                raise ValueError(f"{relabel_list_path}:{line_no}: from_item_id equals to_item_id")
+            if not _HF_CACHE_FILENAME_RE.fullmatch(filename):
+                raise ValueError(
+                    f"{relabel_list_path}:{line_no}: filename '{filename}' must look like hf_<folder>_<stem>.jpg"
+                )
+            if filename.split("_", 2)[1] not in ITEM_TO_HF_FOLDERS[from_item]:
+                raise ValueError(
+                    f"{relabel_list_path}:{line_no}: '{filename}' is not from an HF folder of {from_item}"
+                )
+            if filename in seen:
+                raise ValueError(f"{relabel_list_path}:{line_no}: '{filename}' is listed twice")
+            seen.add(filename)
+            rows.append((from_item, filename, to_item))
+    return rows
+
+
+def relabeled_hf_candidates(
+    to_item_id: str,
+    relabels: Sequence[tuple[str, str, str]],
+    by_folder: Mapping[str, Sequence[str]],
+) -> list[tuple[str, str]]:
+    """Return (folder_id, hf_rel_path) of images relabeled into to_item_id, in relabel-list order.
+
+    They are appended AFTER the class's own (shuffled, filtered) candidates, so they only fill
+    slots the class cannot fill itself and the shared rng state is never touched.
+    """
+    wanted = [filename for _, filename, to_item in relabels if to_item == to_item_id]
+    if not wanted:
+        return []
+    by_name: dict[str, tuple[str, str]] = {}
+    for folder_id in {name.split("_", 2)[1] for name in wanted}:
+        for rel_path in by_folder.get(folder_id, []):
+            by_name[hf_cache_filename(folder_id, rel_path)] = (folder_id, rel_path)
+    return [by_name[name] for name in wanted if name in by_name]
 
 
 def download_and_validate_image(task: DownloadTask) -> SampleRecord | None:
@@ -289,12 +429,32 @@ def build_dataset(
     vn_replace_classes: bool = False,
     min_vn_objects: int = 8,
     manifest_path: Path = MANIFEST_PATH,
+    hf_drop_list: Path | None = None,
+    hf_relabel_list: Path | None = None,
 ) -> int:
     """Download balanced 20-class dataset + local_vn overrides, validate, and write manifest CSV."""
     labels = load_canonical_labels()
     missing_maps = [name for name in labels if name not in ITEM_TO_HF_FOLDERS]
     if missing_maps:
         raise KeyError(f"Missing HF mapping for labels: {missing_maps}")
+
+    # Load before any network call so a malformed drop list fails fast.
+    hf_drops: dict[str, set[str]] = (
+        load_hf_drop_list(hf_drop_list, labels) if hf_drop_list is not None else {}
+    )
+    if hf_drop_list is not None:
+        print(
+            f"[INFO] --hf-drop-list active: {sum(len(v) for v in hf_drops.values())} image(s) "
+            f"across {len(hf_drops)} class(es) from {hf_drop_list}"
+        )
+    hf_relabels: list[tuple[str, str, str]] = (
+        load_hf_relabel_list(hf_relabel_list, labels) if hf_relabel_list is not None else []
+    )
+    relabeled_out: dict[str, set[str]] = {}
+    for from_item, filename, _ in hf_relabels:
+        relabeled_out.setdefault(from_item, set()).add(filename)
+    if hf_relabel_list is not None:
+        print(f"[INFO] --hf-relabel-list active: {len(hf_relabels)} image(s) from {hf_relabel_list}")
 
     local_records = collect_local_vn_samples(labels, local_vn_dir=local_vn_dir)
     replaced_classes: set[str] = (
@@ -324,11 +484,44 @@ def build_dataset(
                 for rel_path in by_folder.get(folder_id, []):
                     candidates.append((folder_id, rel_path))
             rng.shuffle(candidates)
+            # Filter AFTER the shuffle: reviewed images keep their seeded order, dropped slots are
+            # backfilled by the next candidates, and the shared rng state for later classes is unchanged.
+            if item_id in hf_drops:
+                kept_candidates = filter_hf_candidates(item_id, candidates, hf_drops)
+                n_matched = len(candidates) - len(kept_candidates)
+                n_unmatched = len(hf_drops[item_id]) - n_matched
+                print(
+                    f"[INFO] class {class_idx:02d} ({item_id}): dropped {n_matched} HF candidate(s) "
+                    f"via drop list, {len(kept_candidates)} remain."
+                )
+                if n_unmatched:
+                    print(
+                        f"[WARN] class {class_idx:02d} ({item_id}): {n_unmatched} drop-list filename(s) "
+                        "match no HF candidate (typo or wrong item_id?)."
+                    )
+                if len(kept_candidates) < max_per_class:
+                    print(
+                        f"[WARN] class {class_idx:02d} ({item_id}): only {len(kept_candidates)} HF "
+                        f"candidate(s) left after drop list (< max_per_class={max_per_class})."
+                    )
+                candidates = kept_candidates
+            if hf_relabels:
+                # A relabeled image never stays in its source class; the target class gets it
+                # after its own candidates (skipping any the target's drop list rejects).
+                candidates = filter_hf_candidates(item_id, candidates, relabeled_out)
+                extra = filter_hf_candidates(
+                    item_id, relabeled_hf_candidates(item_id, hf_relabels, by_folder), hf_drops
+                )
+                if extra:
+                    print(
+                        f"[INFO] class {class_idx:02d} ({item_id}): +{len(extra)} relabeled HF "
+                        f"candidate(s) appended after {len(candidates)} own candidate(s)."
+                    )
+                candidates = candidates + extra
             selected = candidates[: max_per_class + 15]
             class_dir = RAW_DIR / f"{class_idx:02d}_{item_id}"
             for folder_id, rel_path in selected:
-                stem = Path(rel_path).stem
-                dest = class_dir / f"hf_{folder_id}_{stem}.jpg"
+                dest = class_dir / hf_cache_filename(folder_id, rel_path)
                 tasks.append(
                     DownloadTask(
                         class_index=class_idx,
@@ -400,6 +593,24 @@ def main() -> int:
         default=MANIFEST_PATH,
         help="Output manifest CSV path (default: ml/datasets/manifest.csv).",
     )
+    parser.add_argument(
+        "--hf-drop-list",
+        type=Path,
+        default=None,
+        help=(
+            "Manual QA CSV (item_id,filename,reason) of HF images to skip, "
+            "e.g. ml/src/data/hf_drop_list.csv; freed slots are backfilled from remaining candidates."
+        ),
+    )
+    parser.add_argument(
+        "--hf-relabel-list",
+        type=Path,
+        default=None,
+        help=(
+            "Manual CSV (from_item_id,filename,to_item_id) moving reviewed HF images to the right "
+            "class, e.g. ml/src/data/hf_relabel_list.csv; appended after the target's own candidates."
+        ),
+    )
     args = parser.parse_args()
 
     return build_dataset(
@@ -409,6 +620,8 @@ def main() -> int:
         vn_replace_classes=args.vn_replace_classes,
         min_vn_objects=args.min_vn_objects,
         manifest_path=args.manifest,
+        hf_drop_list=args.hf_drop_list,
+        hf_relabel_list=args.hf_relabel_list,
     )
 
 

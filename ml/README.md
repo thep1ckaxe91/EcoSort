@@ -20,6 +20,10 @@ uv pip install --python .venv/bin/python -r <(python3 -c 'import tomllib; print(
    ml/.venv/bin/python ml/src/data/bootstrap_dataset.py
    # Or replace HuggingFace classes once >= 8 local physical objects exist per VN class:
    ml/.venv/bin/python ml/src/data/bootstrap_dataset.py --vn-replace-classes --min-vn-objects 8
+   # Apply the manual HF QA lists (Issue #15, see docs/evaluation/hf_data_cleaning_report.md):
+   ml/.venv/bin/python ml/src/data/bootstrap_dataset.py \
+     --hf-drop-list ml/src/data/hf_drop_list.csv \
+     --hf-relabel-list ml/src/data/hf_relabel_list.csv
    ```
 2. **Run Object-Level GroupShuffleSplit (70/15/15, zero frame leakage)**:
    ```bash
