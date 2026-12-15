@@ -34,8 +34,17 @@
       "item_id": "chai_nhua_pet",
       "category_code": "plastic",
       "common_names": {
-        "vi": ["Chai nhựa PET", "Vỏ chai nước suối", "Chai nước ngọt nhựa", "Bình nhựa sạch"],
-        "en": ["PET plastic bottle", "Water bottle", "Soda bottle"]
+        "vi": [
+          "Chai nhựa PET",
+          "Vỏ chai nước suối",
+          "Chai nước ngọt nhựa",
+          "Bình nhựa sạch"
+        ],
+        "en": [
+          "PET plastic bottle",
+          "Water bottle",
+          "Soda bottle"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -74,8 +83,17 @@
       "item_id": "lon_nhom",
       "category_code": "metal",
       "common_names": {
-        "vi": ["Lon nhôm", "Vỏ lon bia", "Vỏ lon nước ngọt", "Lon nước giải khát"],
-        "en": ["Aluminum can", "Beer can", "Soda can"]
+        "vi": [
+          "Lon nhôm",
+          "Vỏ lon bia",
+          "Vỏ lon nước ngọt",
+          "Lon nước giải khát"
+        ],
+        "en": [
+          "Aluminum can",
+          "Beer can",
+          "Soda can"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -114,8 +132,16 @@
       "item_id": "hop_sua_giay",
       "category_code": "composite",
       "common_names": {
-        "vi": ["Vỏ hộp sữa giấy", "Hộp sữa tươi Tetra Pak", "Hộp sữa Milo", "Hộp nước trái cây giấy"],
-        "en": ["Tetra Pak milk carton", "Paper beverage carton"]
+        "vi": [
+          "Vỏ hộp sữa giấy",
+          "Hộp sữa tươi Tetra Pak",
+          "Hộp sữa Milo",
+          "Hộp nước trái cây giấy"
+        ],
+        "en": [
+          "Tetra Pak milk carton",
+          "Paper beverage carton"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -154,8 +180,16 @@
       "item_id": "coc_nhua_tra_sua",
       "category_code": "plastic",
       "common_names": {
-        "vi": ["Cốc nhựa trà sữa", "Ly nhựa trà sữa", "Ly nhựa cà phê mang đi", "Cốc nhựa"],
-        "en": ["Bubble tea plastic cup", "Takeaway coffee plastic cup"]
+        "vi": [
+          "Cốc nhựa trà sữa",
+          "Ly nhựa trà sữa",
+          "Ly nhựa cà phê mang đi",
+          "Cốc nhựa"
+        ],
+        "en": [
+          "Bubble tea plastic cup",
+          "Takeaway coffee plastic cup"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -194,8 +228,18 @@
       "item_id": "giay_bao_sach_vo",
       "category_code": "paper",
       "common_names": {
-        "vi": ["Giấy báo cũ", "Sách vở cũ", "Giấy in văn phòng", "Tạp chí", "Bì thư"],
-        "en": ["Old newspaper", "Used notebooks", "Office paper"]
+        "vi": [
+          "Giấy báo cũ",
+          "Sách vở cũ",
+          "Giấy in văn phòng",
+          "Tạp chí",
+          "Bì thư"
+        ],
+        "en": [
+          "Old newspaper",
+          "Used notebooks",
+          "Office paper"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -234,8 +278,17 @@
       "item_id": "thung_bia_carton",
       "category_code": "paper",
       "common_names": {
-        "vi": ["Thùng bìa carton", "Hộp giấy đóng hàng", "Hộp bánh bằng bìa", "Hộp pizza"],
-        "en": ["Cardboard box", "Shipping carton", "Pizza box"]
+        "vi": [
+          "Thùng bìa carton",
+          "Hộp giấy đóng hàng",
+          "Hộp bánh bằng bìa",
+          "Hộp pizza"
+        ],
+        "en": [
+          "Cardboard box",
+          "Shipping carton",
+          "Pizza box"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -274,8 +327,17 @@
       "item_id": "chai_lo_thuy_tinh",
       "category_code": "glass",
       "common_names": {
-        "vi": ["Chai thủy tinh", "Chai nước mắm thủy tinh", "Lọ thủy tinh đựng gia vị", "Chai rượu thủy tinh"],
-        "en": ["Glass bottle", "Fish sauce glass bottle", "Glass jar"]
+        "vi": [
+          "Chai thủy tinh",
+          "Chai nước mắm thủy tinh",
+          "Lọ thủy tinh đựng gia vị",
+          "Chai rượu thủy tinh"
+        ],
+        "en": [
+          "Glass bottle",
+          "Fish sauce glass bottle",
+          "Glass jar"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -314,8 +376,17 @@
       "item_id": "do_hop_kim_loai",
       "category_code": "metal",
       "common_names": {
-        "vi": ["Vỏ đồ hộp kim loại", "Hộp cá hộp bằng sắt", "Lon sữa đặc bằng thiếc", "Khay nhôm đựng thức ăn"],
-        "en": ["Metal food can", "Tin can", "Condensed milk can"]
+        "vi": [
+          "Vỏ đồ hộp kim loại",
+          "Hộp cá hộp bằng sắt",
+          "Lon sữa đặc bằng thiếc",
+          "Khay nhôm đựng thức ăn"
+        ],
+        "en": [
+          "Metal food can",
+          "Tin can",
+          "Condensed milk can"
+        ]
       },
       "default_stream": "recyclable",
       "condition": "cleanliness_check",
@@ -354,8 +425,19 @@
       "item_id": "rau_cu_qua_thua",
       "category_code": "organic",
       "common_names": {
-        "vi": ["Rau củ quả héo hỏng", "Vỏ trái cây", "Vỏ chuối", "Vỏ cam", "Gốc rau thừa"],
-        "en": ["Vegetable scraps", "Fruit peels", "Banana peel", "Spoiled produce"]
+        "vi": [
+          "Rau củ quả héo hỏng",
+          "Vỏ trái cây",
+          "Vỏ chuối",
+          "Vỏ cam",
+          "Gốc rau thừa"
+        ],
+        "en": [
+          "Vegetable scraps",
+          "Fruit peels",
+          "Banana peel",
+          "Spoiled produce"
+        ]
       },
       "default_stream": "food_waste",
       "condition": "none",
@@ -383,8 +465,17 @@
       "item_id": "thuc_an_thua_com_canh",
       "category_code": "organic",
       "common_names": {
-        "vi": ["Cơm canh thừa", "Bún phở thừa", "Thực phẩm hết hạn", "Xương thịt cá bỏ đi"],
-        "en": ["Leftover rice and soup", "Expired food", "Cooked food waste"]
+        "vi": [
+          "Cơm canh thừa",
+          "Bún phở thừa",
+          "Thực phẩm hết hạn",
+          "Xương thịt cá bỏ đi"
+        ],
+        "en": [
+          "Leftover rice and soup",
+          "Expired food",
+          "Cooked food waste"
+        ]
       },
       "default_stream": "food_waste",
       "condition": "none",
@@ -412,8 +503,18 @@
       "item_id": "ba_tra_ca_phe",
       "category_code": "organic",
       "common_names": {
-        "vi": ["Bã trà", "Túi lọc trà đã dùng", "Bã cà phê", "Xác mía", "Lõi ngô"],
-        "en": ["Tea leaves residue", "Used tea bag", "Coffee grounds"]
+        "vi": [
+          "Bã trà",
+          "Túi lọc trà đã dùng",
+          "Bã cà phê",
+          "Xác mía",
+          "Lõi ngô"
+        ],
+        "en": [
+          "Tea leaves residue",
+          "Used tea bag",
+          "Coffee grounds"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "none",
@@ -432,7 +533,7 @@
           "actionable_instructions_vi": "Theo hướng dẫn của Bộ TN&MT (mục 3.3.1), bã trà (kể cả túi trà) và bã cà phê thuộc nhóm Rác sinh hoạt khác. Hãy vắt ráo nước và bỏ vào thùng Rác sinh hoạt khác.",
           "tts_readout_vi": "Theo quy định, bã trà và cà phê thuộc nhóm rác sinh hoạt khác, hãy bỏ vào thùng Rác sinh hoạt khác.",
           "keep_tip_vi": "Có thể ủ phân hoặc phơi khô để khử mùi.",
-          "keep_detail_vi": "Ủ chung với phân compost hoặc rải mỏng quanh gốc cây. Bã cà phê phơi khô dùng khử mùi tủ lạnh, giày dép. Lưu ý: Theo CV 9368 (mục 3.3.1), khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
+          "keep_detail_vi": "Ủ chung với phân compost hoặc rải mỏng quanh gốc cây. Bã cà phê phơi khô dùng khử mùi tủ lạnh, giày dép. Lưu ý: Khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
         }
       ]
     },
@@ -441,8 +542,16 @@
       "item_id": "vo_trung",
       "category_code": "organic",
       "common_names": {
-        "vi": ["Vỏ trứng gà", "Vỏ trứng vịt", "Vỏ hạt cứng", "Vỏ ốc vỏ sò"],
-        "en": ["Eggshells", "Nut shells"]
+        "vi": [
+          "Vỏ trứng gà",
+          "Vỏ trứng vịt",
+          "Vỏ hạt cứng",
+          "Vỏ ốc vỏ sò"
+        ],
+        "en": [
+          "Eggshells",
+          "Nut shells"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "none",
@@ -458,10 +567,10 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
-          "actionable_instructions_vi": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Theo CV 9368 (mục 3.3.1), vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác.",
+          "actionable_instructions_vi": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Tuy nhiên vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác.",
           "tts_readout_vi": "Vỏ trứng thuộc nhóm rác sinh hoạt khác, không bỏ chung với thức ăn thừa, hãy bỏ vào thùng Rác sinh hoạt khác.",
           "keep_tip_vi": "Có thể rửa, phơi khô, nghiền nhỏ để bón cây.",
-          "keep_detail_vi": "Rửa sạch, phơi khô, nghiền nhỏ rồi trộn vào đất trồng cây để bổ sung canxi. Lưu ý: Theo CV 9368 (mục 3.3.1), khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
+          "keep_detail_vi": "Rửa sạch, phơi khô, nghiền nhỏ rồi trộn vào đất trồng cây để bổ sung canxi. Lưu ý: Khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
         }
       ]
     },
@@ -470,8 +579,17 @@
       "item_id": "la_chuoi_la_dong",
       "category_code": "organic",
       "common_names": {
-        "vi": ["Lá chuối gói xôi", "Lá dong gói bánh chưng", "Lá cây rụng", "Cành cây nhỏ"],
-        "en": ["Banana leaf wrapper", "Dong leaf wrapper", "Garden leaves"]
+        "vi": [
+          "Lá chuối gói xôi",
+          "Lá dong gói bánh chưng",
+          "Lá cây rụng",
+          "Cành cây nhỏ"
+        ],
+        "en": [
+          "Banana leaf wrapper",
+          "Dong leaf wrapper",
+          "Garden leaves"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "food_separation_check",
@@ -487,7 +605,7 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
-          "actionable_instructions_vi": "Theo CV 9368 (mục 3.3.1), lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác.",
+          "actionable_instructions_vi": "Lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác.",
           "tts_readout_vi": "Lá gói đã hết thức ăn, hãy thu gọn và bỏ vào thùng rác sinh hoạt khác.",
           "keep_tip_vi": "Có thể ủ phân hoặc phủ quanh gốc cây.",
           "keep_detail_vi": "Lá gói sạch, lá cây khô có thể ủ phân hoặc phủ quanh gốc cây để giữ ẩm. Lưu ý: Bỏ dây buộc nhựa trước khi ủ."
@@ -510,8 +628,16 @@
       "item_id": "hop_xop_dung_thuc_an",
       "category_code": "plastic",
       "common_names": {
-        "vi": ["Hộp xốp đựng cơm", "Hộp xốp đựng xôi bún", "Khay xốp trắng", "Thìa ống hút nhựa 1 lần"],
-        "en": ["Styrofoam meal box", "EPS foam food container"]
+        "vi": [
+          "Hộp xốp đựng cơm",
+          "Hộp xốp đựng xôi bún",
+          "Khay xốp trắng",
+          "Thìa ống hút nhựa 1 lần"
+        ],
+        "en": [
+          "Styrofoam meal box",
+          "EPS foam food container"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "food_separation_check",
@@ -548,8 +674,16 @@
       "item_id": "tui_nilon_ban",
       "category_code": "plastic",
       "common_names": {
-        "vi": ["Túi ni-lông đi chợ", "Túi bóng kính", "Màng bọc thực phẩm", "Túi nilon"],
-        "en": ["Plastic grocery bag", "Cling film wrap"]
+        "vi": [
+          "Túi ni-lông đi chợ",
+          "Túi bóng kính",
+          "Màng bọc thực phẩm",
+          "Túi nilon"
+        ],
+        "en": [
+          "Plastic grocery bag",
+          "Cling film wrap"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "cleanliness_check",
@@ -586,8 +720,18 @@
       "item_id": "giay_an_da_qua_su_dung",
       "category_code": "paper",
       "common_names": {
-        "vi": ["Giấy ăn đã qua sử dụng", "Giấy vệ sinh đã dùng", "Khăn giấy ướt", "Tã bỉm", "Bông tẩy trang"],
-        "en": ["Used tissue paper", "Soiled paper napkin", "Wet wipes"]
+        "vi": [
+          "Giấy ăn đã qua sử dụng",
+          "Giấy vệ sinh đã dùng",
+          "Khăn giấy ướt",
+          "Tã bỉm",
+          "Bông tẩy trang"
+        ],
+        "en": [
+          "Used tissue paper",
+          "Soiled paper napkin",
+          "Wet wipes"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "none",
@@ -613,8 +757,15 @@
       "item_id": "khau_trang_y_te",
       "category_code": "textile_medical",
       "common_names": {
-        "vi": ["Khẩu trang y tế đã dùng", "Khẩu trang vải cũ", "Bông băng gạc"],
-        "en": ["Used surgical mask", "Disposable face mask"]
+        "vi": [
+          "Khẩu trang y tế đã dùng",
+          "Khẩu trang vải cũ",
+          "Bông băng gạc"
+        ],
+        "en": [
+          "Used surgical mask",
+          "Disposable face mask"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "infectious_check",
@@ -651,8 +802,17 @@
       "item_id": "manh_gom_su_thuy_tinh_vo",
       "category_code": "ceramic",
       "common_names": {
-        "vi": ["Mảnh bát đĩa sành sứ vỡ", "Mảnh cốc thủy tinh vỡ", "Kính vỡ", "Chậu gốm vỡ"],
-        "en": ["Broken ceramics", "Shattered glass shards", "Broken porcelain"]
+        "vi": [
+          "Mảnh bát đĩa sành sứ vỡ",
+          "Mảnh cốc thủy tinh vỡ",
+          "Kính vỡ",
+          "Chậu gốm vỡ"
+        ],
+        "en": [
+          "Broken ceramics",
+          "Shattered glass shards",
+          "Broken porcelain"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "material_check",
@@ -668,7 +828,7 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.4.3",
-          "actionable_instructions_vi": "Theo CV 9368 (mục 1.4.3), thủy tinh vỡ vẫn tái chế được. Hãy gói kín nhiều lớp giấy dày tránh đứt tay và bỏ thùng Rác tái chế.",
+          "actionable_instructions_vi": "Thủy tinh vỡ vẫn tái chế được. Hãy gói kín nhiều lớp giấy dày tránh đứt tay và bỏ thùng Rác tái chế.",
           "tts_readout_vi": "Thủy tinh vỡ vẫn tái chế được, hãy bọc kỹ cạnh sắc bằng giấy dày và bỏ vào thùng Rác tái chế."
         },
         {
@@ -691,8 +851,18 @@
       "item_id": "pin_da_qua_su_dung",
       "category_code": "hazardous",
       "common_names": {
-        "vi": ["Pin đã dùng", "Pin tiểu đã dùng", "Pin đồng hồ điều khiển", "Pin điện thoại hỏng", "Ắc quy cũ"],
-        "en": ["Used household battery", "AA/AAA battery", "Lithium battery"]
+        "vi": [
+          "Pin đã dùng",
+          "Pin tiểu đã dùng",
+          "Pin đồng hồ điều khiển",
+          "Pin điện thoại hỏng",
+          "Ắc quy cũ"
+        ],
+        "en": [
+          "Used household battery",
+          "AA/AAA battery",
+          "Lithium battery"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "hazardous_handling",
@@ -718,8 +888,17 @@
       "item_id": "vo_goi_mi_bim_bim",
       "category_code": "composite",
       "common_names": {
-        "vi": ["Vỏ gói mì tôm", "Vỏ gói bim bim snack", "Túi cà phê tráng nhôm", "Vỏ kẹo"],
-        "en": ["Instant noodle wrapper", "Snack chip bag", "Multi-layer foil pouch"]
+        "vi": [
+          "Vỏ gói mì tôm",
+          "Vỏ gói bim bim snack",
+          "Túi cà phê tráng nhôm",
+          "Vỏ kẹo"
+        ],
+        "en": [
+          "Instant noodle wrapper",
+          "Snack chip bag",
+          "Multi-layer foil pouch"
+        ]
       },
       "default_stream": "residual_waste",
       "condition": "food_separation_check",
