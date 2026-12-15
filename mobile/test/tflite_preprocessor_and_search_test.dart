@@ -190,6 +190,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Vỏ hộp sữa giấy'), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('Quét món khác'), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byType(ResultCard), matching: find.byType(Scrollable))
+              .first);
       await tester.ensureVisible(find.text('Quét món khác'));
       await tester.tap(find.text('Quét món khác'));
       await tester.pumpAndSettle();

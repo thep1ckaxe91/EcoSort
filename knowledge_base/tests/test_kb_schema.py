@@ -160,6 +160,52 @@ def run_verification() -> int:
     assert any(r["item_id"] == "manh_gom_su_thuy_tinh_vo" for r in engine.search("sành sứ"))
     print("[PASS] Verified Vietnamese diacritic and unsigned search over common_names aliases.")
 
+    # 4b. "Ngoài bỏ thùng" optional fields (schema 1.2.0): keep_tip_vi / keep_detail_vi
+    assert kb["schema_version"] == "1.2.0", f"Expected schema_version 1.2.0, found {kb['schema_version']}"
+    expected_keep_branches = {
+        ("chai_nhua_pet", 0),
+        ("lon_nhom", 0),
+        ("hop_sua_giay", 0),
+        ("coc_nhua_tra_sua", 0),
+        ("giay_bao_sach_vo", 0),
+        ("thung_bia_carton", 0),
+        ("chai_lo_thuy_tinh", 0),
+        ("do_hop_kim_loai", 0),
+        ("rau_cu_qua_thua", 0),
+        ("thuc_an_thua_com_canh", 0),
+        ("ba_tra_ca_phe", 0),
+        ("vo_trung", 0),
+        ("la_chuoi_la_dong", 0),
+        ("manh_gom_su_thuy_tinh_vo", 1),
+    }
+    found_keep_branches = set()
+    for rule in rules:
+        for b_idx, branch in enumerate(rule["state_rules"]):
+            has_tip = "keep_tip_vi" in branch
+            has_detail = "keep_detail_vi" in branch
+            assert has_tip == has_detail, f"{rule['item_id']}[{b_idx}] must define keep_tip_vi and keep_detail_vi together"
+            if not has_tip:
+                continue
+            found_keep_branches.add((rule["item_id"], b_idx))
+            assert 1 <= len(branch["keep_tip_vi"]) <= 70, f"{rule['item_id']}[{b_idx}] keep_tip_vi too long"
+            assert 1 <= len(branch["keep_detail_vi"]) <= 300, f"{rule['item_id']}[{b_idx}] keep_detail_vi too long"
+            assert not branch.get("is_hazardous_branch", False), f"{rule['item_id']}[{b_idx}] hazardous branch must not suggest keeping"
+    assert found_keep_branches == expected_keep_branches, (
+        f"keep_* branches mismatch: missing={expected_keep_branches - found_keep_branches}, "
+        f"unexpected={found_keep_branches - expected_keep_branches}"
+    )
+    # CV 9368 (mục 3.3.1): tận dụng tại nhà không đổi nhóm rác của vỏ trứng, bã trà
+    for item_id in ("vo_trung", "ba_tra_ca_phe"):
+        detail = engine.lookup_by_id(item_id)["state_rules"][0]["keep_detail_vi"]
+        assert "vẫn là Rác sinh hoạt khác" in detail, f"{item_id} keep_detail_vi must restate residual_waste"
+    print(f"[PASS] Verified {len(found_keep_branches)} 'Ngoài bỏ thùng' branches (keep_tip_vi <= 70, keep_detail_vi <= 300).")
+
+    # 4c. Luật Cơm canh thừa tổng quát (không chỉ canh)
+    leftover = engine.lookup_by_id("thuc_an_thua_com_canh")["state_rules"][0]
+    assert leftover["actionable_instructions_vi"].startswith("Tách riêng hộp, túi, màng bọc đựng ngoài.")
+    assert leftover["tts_readout_vi"] == "Đây là thức ăn thừa, hãy chắt ráo nước, buộc kín và bỏ vào thùng rác thực phẩm."
+    print("[PASS] Verified generalized leftover-food rule (thuc_an_thua_com_canh).")
+
     # 5. Parity check with mobile/assets/kb/
     mobile_kb_dir = REPO_ROOT / "mobile" / "assets" / "kb"
     if mobile_kb_dir.is_dir():

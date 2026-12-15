@@ -113,6 +113,18 @@
           "minLength": 10,
           "maxLength": 180,
           "description": "Câu thoại tiếng Việt tự nhiên đọc qua Flutter TTS cho chế độ Người cao tuổi (US-03)."
+        },
+        "keep_tip_vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Tùy chọn. Một dòng ngắn 'Ngoài bỏ thùng' (giữ lại, tái sử dụng, tận dụng). Hiển thị trên thẻ kết quả và được TTS đọc sau tts_readout_vi."
+        },
+        "keep_detail_vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Tùy chọn. Phần mở rộng của 'Ngoài bỏ thùng', hiện khi bấm 'Xem cách làm'. TTS không đọc trường này."
         }
       }
     },

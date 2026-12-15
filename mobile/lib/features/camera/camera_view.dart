@@ -401,13 +401,13 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           } else {
             setState(() => _isListeningVoice = false);
             _asrService.stopListening();
-            _showNotice('Chưa nghe rõ. Bấm Nói và nói lại, hoặc chọn Gõ tên.');
+            _showNotice('Chưa nghe rõ. Bấm Nói và nói lại, hoặc chọn Danh mục.');
           }
         });
       }
     } else {
       setState(() => _isListeningVoice = false);
-      _showNotice('Micro chưa sẵn sàng. Bạn có thể chọn Gõ tên.');
+      _showNotice('Micro chưa sẵn sàng. Bạn có thể chọn Danh mục.');
     }
   }
 
@@ -612,6 +612,8 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         legalCitation: decision.legalCitation,
         confidence: confidence < 1.0 ? confidence : null,
         ttsText: decision.ttsReadoutVi,
+        keepTip: decision.keepTipVi,
+        keepDetail: decision.keepDetailVi,
         chosenLabel: decision.item.requiresClarification
             ? decision.branch.uiOptionLabelVi
             : null,
@@ -804,9 +806,9 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
             style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 8),
         FilledButton.icon(
-            icon: const Icon(Icons.keyboard_outlined),
+            icon: const Icon(Icons.list_alt),
             onPressed: _openOfflineSearch,
-            label: const Text('Gõ tên món')),
+            label: const Text(AppStrings.catalogFromUnsure)),
         const SizedBox(height: 8),
         OutlinedButton.icon(
             icon: const Icon(Icons.camera_alt_outlined),
@@ -887,7 +889,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                       _control(_busy ? 'Đang quét' : 'Chụp', Icons.camera_alt,
                           _onCapture,
                           shutter: true),
-                      _control('Gõ tên', Icons.keyboard_outlined,
+                      _control(AppStrings.catalogButton, Icons.list_alt,
                           _openOfflineSearch),
                     ]))),
       ]);

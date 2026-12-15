@@ -154,7 +154,7 @@ This specification directly addresses the 4 core critiques delivered during mile
   - **Given** an inference card or disambiguation outcome is displayed,
   - **When** "Chế độ Người cao tuổi" is enabled OR the prominent speaker icon is tapped,
   - **Then** Flutter TTS (`vi-VN` locale engine) must initiate audio synthesis within $\le 1.0\text{s}$ of card presentation;
-  - **And** verbalize a concise, natural sentence: *"Đây là [Tên vật phẩm] [Trạng thái], hãy bỏ vào thùng [Tên nhóm rác] màu [Màu sắc]"* (e.g., *"Đây là chai nhựa sạch, hãy bỏ vào thùng rác tái chế màu cam"*).
+  - **And** verbalize a concise, natural sentence: *"Đây là [Tên vật phẩm] [Trạng thái], hãy bỏ vào thùng [Tên nhóm rác]"* (e.g., *"Đây là chai nhựa sạch, hãy bỏ vào thùng rác tái chế"*). Bin colors are not spoken: CV 9368 defines waste groups, not nationwide bin colors (removed 11/12/2026, `hci_review_v3.md` B5).
 
 - **AC-03.2: Accessible Typography Standards (Large-Text Mode)**
   - **Given** Elderly Mode is toggled on (or device system font scale is set $>1.2\times$),
@@ -177,6 +177,13 @@ This specification directly addresses the 4 core critiques delivered during mile
   - **Given** the user cannot or does not want to manipulate the camera,
   - **When** the user presses and holds the persistent microphone button and speaks a query (e.g., *"Pin đồng hồ hỏng", "Vỏ hộp bánh quy"*),
   - **Then** speech recognition must transcribe the query with Word Error Rate (WER) $\le 15\%$ in quiet/moderate indoor environments ($\le 60\text{dB}$) and retrieve the matching classification card from `rules.json` in $\le 1.5\text{s}$.
+
+- **AC-03.6: "Ngoài bỏ thùng" Tip Box & Spoken Text (v3.4, schema `1.2.0`)**
+  - **Given** the resolved state branch defines `keep_tip_vi` (and its paired `keep_detail_vi`),
+  - **When** the result card is displayed,
+  - **Then** a "Ngoài bỏ thùng" box must render **below** the actionable instructions, showing the one-line `keep_tip_vi` and a "Xem cách làm / Ẩn bớt" toggle (target $\ge 48 \times 48\text{dp}$) that reveals `keep_detail_vi`, without overflow at large text scale;
+  - **And** the single "Nghe hướng dẫn" button must speak `tts_readout_vi` + *" Ngoài bỏ thùng: "* + `keep_tip_vi` (e.g., *"Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế. Ngoài bỏ thùng: Có thể gom bán ve chai hoặc cắt làm chậu cây."*), and must **never** read `keep_detail_vi`;
+  - **And** hazardous branches must not show the box, and branches without `keep_tip_vi` speak `tts_readout_vi` only.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "legal_reference": "Luật Bảo vệ môi trường 2020 số 72/2020/QH14 (Điều 75), Nghị định 45/2022/NĐ-CP (Điều 26) & Công văn 9368/BTNMT-KSONMT (02/11/2023)",
   "total_classes": 20,
   "streams": {
@@ -52,7 +52,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.1",
           "actionable_instructions_vi": "Loại bỏ chất lỏng bên trong, tháo nắp, thu gọn hoặc bóp dẹt thân chai và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể gom bán ve chai hoặc cắt làm chậu cây.",
+          "keep_detail_vi": "Gom chai sạch, bóp dẹt, bán ve chai hoặc mang tới điểm thu gom phế liệu. Có thể cắt làm chậu trồng cây, bình tưới, hộp đựng đồ. Lưu ý: Không nên dùng lại chai PET để đựng đồ uống nhiều lần."
         },
         {
           "is_clean": false,
@@ -90,7 +92,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
           "actionable_instructions_vi": "Loại bỏ hết đồ uống bên trong, thu gọn/bóp dẹt vỏ lon và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Đây là vỏ lon nhôm sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Đây là vỏ lon nhôm sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể gom bóp dẹt, bán ve chai.",
+          "keep_detail_vi": "Gom lon sạch, bóp dẹt, bán ve chai. Nhôm là loại phế liệu dễ bán."
         },
         {
           "is_clean": false,
@@ -128,7 +132,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.1 & 1.1.2",
           "actionable_instructions_vi": "Rút bỏ ống hút nhựa (bỏ Rác sinh hoạt khác), tráng sạch, ép dẹt hộp và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Vỏ hộp sữa đã sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Vỏ hộp sữa đã sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể gom mang tới điểm thu gom vỏ hộp giấy.",
+          "keep_detail_vi": "Hộp giấy nhiều lớp thường không được ve chai thu. Gom hộp đã ép dẹt mang tới điểm hoặc chương trình thu gom vỏ hộp giấy (siêu thị, trường học). Có thể cắt làm khay ươm hạt. Lưu ý: Hộp còn cặn sữa giữ lâu sẽ bốc mùi, mốc."
         },
         {
           "is_clean": false,
@@ -166,7 +172,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.2.2",
           "actionable_instructions_vi": "Bóc bỏ màng ép miệng cốc và ống hút (bỏ Rác sinh hoạt khác mục 3.3.3); thân ly nhựa sạch bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Cốc nhựa đã rửa sạch, hãy bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Cốc nhựa đã rửa sạch, hãy bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể dùng làm cốc ươm cây hoặc đựng bút.",
+          "keep_detail_vi": "Ít nơi thu mua vì nhựa mỏng, giá trị thấp. Có thể dùng làm cốc ươm cây con, cốc đựng bút, đồ lặt vặt. Lưu ý: Cách tốt hơn là mang cốc cá nhân khi mua đồ uống."
         },
         {
           "is_clean": false,
@@ -204,7 +212,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
           "actionable_instructions_vi": "Tháo ghim sắt hoặc bìa bọc nhựa, xếp gọn và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Đây là giấy sạch và khô, hãy xếp gọn và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Đây là giấy sạch và khô, hãy xếp gọn và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể bán ve chai; sách vở còn dùng thì quyên góp.",
+          "keep_detail_vi": "Giấy báo, giấy vụn bán ve chai. Sách vở còn dùng được mang quyên góp hoặc tặng lại. Giấy in một mặt dùng làm giấy nháp; giấy báo dùng gói đồ, lót."
         },
         {
           "is_clean": false,
@@ -242,7 +252,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.1.2",
           "actionable_instructions_vi": "Loại bỏ sản phẩm đựng bên trong, gỡ băng dính nhựa, ép dẹt thùng carton và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Bìa các tông sạch, hãy gỡ băng dính, gấp phẳng và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Bìa các tông sạch, hãy gỡ băng dính, gấp phẳng và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể bán ve chai hoặc dùng lại để đóng gói.",
+          "keep_detail_vi": "Gấp phẳng, bán ve chai. Thùng còn chắc dùng lại để đóng gói, chuyển nhà, đựng đồ. Lưu ý: Để nơi khô ráo, tránh ẩm mốc và gián."
         },
         {
           "is_clean": false,
@@ -280,7 +292,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.4.1",
           "actionable_instructions_vi": "Tháo nắp, xếp gọn nhẹ nhàng vào thùng Rác tái chế để hạn chế va đập gây vỡ.",
-          "tts_readout_vi": "Chai thủy tinh đã sạch, hãy tháo nắp và đặt nhẹ vào thùng rác tái chế."
+          "tts_readout_vi": "Chai thủy tinh đã sạch, hãy tháo nắp và đặt nhẹ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể rửa sạch, dùng lại đựng gia vị, đồ khô.",
+          "keep_detail_vi": "Rửa sạch, tráng nước sôi, dùng lại đựng gia vị, đồ khô, ngâm đồ. Một số loại chai (bia, rượu) có thể bán ve chai. Lưu ý: Đặt nhẹ tay, tránh làm vỡ."
         },
         {
           "is_clean": false,
@@ -318,7 +332,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 1.3.1",
           "actionable_instructions_vi": "Ấn phần nắp sắc nhọn vào bên trong hộp để an toàn, thu gọn và bỏ vào thùng Rác tái chế.",
-          "tts_readout_vi": "Vỏ đồ hộp kim loại đã sạch, hãy cẩn thận cạnh sắc và bỏ vào thùng rác tái chế."
+          "tts_readout_vi": "Vỏ đồ hộp kim loại đã sạch, hãy cẩn thận cạnh sắc và bỏ vào thùng rác tái chế.",
+          "keep_tip_vi": "Có thể bán ve chai cùng phế liệu sắt.",
+          "keep_detail_vi": "Gom bán ve chai cùng phế liệu sắt, thiếc. Có thể dùng làm hộp đựng bút, chậu cây nhỏ. Lưu ý: Ấn phần nắp sắc vào trong hoặc bọc mép trước khi giữ lại."
         },
         {
           "is_clean": false,
@@ -356,7 +372,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1",
           "actionable_instructions_vi": "Bỏ dây buộc hoặc túi ni-lông đựng ngoài, đựng trong túi/thùng kín tránh rò rỉ mùi và bỏ vào thùng Rác thực phẩm.",
-          "tts_readout_vi": "Đây là rau củ quả thừa, hãy bỏ vào thùng rác thực phẩm."
+          "tts_readout_vi": "Đây là rau củ quả thừa, hãy bỏ vào thùng rác thực phẩm.",
+          "keep_tip_vi": "Có thể ủ phân compost để bón cây.",
+          "keep_detail_vi": "Ủ phân compost tại nhà (thùng ủ, chậu ủ) để bón cây. Vỏ cam, vỏ bưởi có thể ngâm làm nước rửa đa năng (enzyme). Lưu ý: Không bắt buộc. Nếu không ủ, bỏ thùng Rác thực phẩm như hướng dẫn ở trên."
         }
       ]
     },
@@ -382,8 +400,10 @@
           "is_hazardous_branch": false,
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 2.1",
-          "actionable_instructions_vi": "Chắt bỏ phần nước canh lỏng qua lưới lọc, đựng phần cái trong túi kín không rò rỉ và bỏ vào thùng Rác thực phẩm.",
-          "tts_readout_vi": "Đây là thức ăn thừa, hãy chắt bỏ nước và đổ vào thùng rác thực phẩm."
+          "actionable_instructions_vi": "Tách riêng hộp, túi, màng bọc đựng ngoài. Chắt ráo nước canh, nước dùng. Cho cơm, bún, xương, thức ăn hỏng vào túi buộc kín rồi bỏ vào thùng Rác thực phẩm.",
+          "tts_readout_vi": "Đây là thức ăn thừa, hãy chắt ráo nước, buộc kín và bỏ vào thùng rác thực phẩm.",
+          "keep_tip_vi": "Phần còn ăn được thì bảo quản tủ lạnh ăn tiếp.",
+          "keep_detail_vi": "Phần còn ăn được thì cho hộp kín, bảo quản tủ lạnh để ăn tiếp. Cơm, rau thừa còn sạch có thể cho vật nuôi. Lưu ý: Không cho chó mèo ăn xương nhỏ, đồ quá mặn, cay. Hạn chế ủ thịt cá, dầu mỡ vì dễ bốc mùi và thu hút chuột."
         }
       ]
     },
@@ -410,7 +430,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
           "actionable_instructions_vi": "Theo hướng dẫn của Bộ TN&MT (mục 3.3.1), bã trà (kể cả túi trà) và bã cà phê thuộc nhóm Rác sinh hoạt khác. Hãy vắt ráo nước và bỏ vào thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Theo quy định, bã trà và cà phê thuộc nhóm rác sinh hoạt khác, hãy bỏ vào thùng Rác sinh hoạt khác."
+          "tts_readout_vi": "Theo quy định, bã trà và cà phê thuộc nhóm rác sinh hoạt khác, hãy bỏ vào thùng Rác sinh hoạt khác.",
+          "keep_tip_vi": "Có thể ủ phân hoặc phơi khô để khử mùi.",
+          "keep_detail_vi": "Ủ chung với phân compost hoặc rải mỏng quanh gốc cây. Bã cà phê phơi khô dùng khử mùi tủ lạnh, giày dép. Lưu ý: Theo CV 9368 (mục 3.3.1), khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
         }
       ]
     },
@@ -437,7 +459,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
           "actionable_instructions_vi": "Nhiều người hay nhầm vỏ trứng là rác thực phẩm. Theo CV 9368 (mục 3.3.1), vỏ trứng và vỏ hạt cứng thuộc Rác sinh hoạt khác.",
-          "tts_readout_vi": "Vỏ trứng thuộc nhóm rác sinh hoạt khác, không bỏ chung với thức ăn thừa, hãy bỏ vào thùng Rác sinh hoạt khác."
+          "tts_readout_vi": "Vỏ trứng thuộc nhóm rác sinh hoạt khác, không bỏ chung với thức ăn thừa, hãy bỏ vào thùng Rác sinh hoạt khác.",
+          "keep_tip_vi": "Có thể rửa, phơi khô, nghiền nhỏ để bón cây.",
+          "keep_detail_vi": "Rửa sạch, phơi khô, nghiền nhỏ rồi trộn vào đất trồng cây để bổ sung canxi. Lưu ý: Theo CV 9368 (mục 3.3.1), khi bỏ đi vẫn là Rác sinh hoạt khác; tận dụng tại nhà không đổi nhóm rác."
         }
       ]
     },
@@ -464,7 +488,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.1",
           "actionable_instructions_vi": "Theo CV 9368 (mục 3.3.1), lá cây và lá gói đã hết thức ăn được thu gọn vào nhóm Rác sinh hoạt khác.",
-          "tts_readout_vi": "Lá gói đã hết thức ăn, hãy thu gọn và bỏ vào thùng rác sinh hoạt khác."
+          "tts_readout_vi": "Lá gói đã hết thức ăn, hãy thu gọn và bỏ vào thùng rác sinh hoạt khác.",
+          "keep_tip_vi": "Có thể ủ phân hoặc phủ quanh gốc cây.",
+          "keep_detail_vi": "Lá gói sạch, lá cây khô có thể ủ phân hoặc phủ quanh gốc cây để giữ ẩm. Lưu ý: Bỏ dây buộc nhựa trước khi ủ."
         },
         {
           "is_clean": false,
@@ -654,7 +680,9 @@
           "secondary_food_stream_required": false,
           "legal_citation": "CV 9368/BTNMT-KSONMT, mục 3.3.5",
           "actionable_instructions_vi": "Sành, sứ không tái chế chung với thủy tinh (mục 3.3.5). Hãy bọc kỹ bằng giấy báo dày hoặc hộp cứng rồi bỏ thùng Rác sinh hoạt khác.",
-          "tts_readout_vi": "Sành sứ vỡ không tái chế được, hãy bọc kỹ cạnh sắc rồi bỏ vào thùng Rác sinh hoạt khác."
+          "tts_readout_vi": "Sành sứ vỡ không tái chế được, hãy bọc kỹ cạnh sắc rồi bỏ vào thùng Rác sinh hoạt khác.",
+          "keep_tip_vi": "Mảnh gốm nhỏ có thể lót đáy chậu cây.",
+          "keep_detail_vi": "Mảnh gốm, sành nhỏ có thể lót đáy chậu cây giúp thoát nước. Lưu ý: Nguy cơ đứt tay, cần bọc kỹ cạnh sắc."
         }
       ]
     },
