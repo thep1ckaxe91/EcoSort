@@ -54,6 +54,10 @@ class AppStrings {
   /// Tiền tố TTS đọc trước keep_tip_vi, sau câu tts_readout_vi.
   static const String keepSpokenPrefix = 'Ngoài bỏ thùng: ';
 
+  // Kết quả mở từ Danh mục (tra cứu, chưa quét)
+  static const String scanAgainButton = 'Quét món khác';
+  static const String backToMainButton = 'Quay lại màn hình chính';
+
   // Danh mục rác (thay cho "Gõ tên")
   static const String catalogButton = 'Danh mục';
   static const String catalogFromUnsure = 'Tìm trong danh mục';

@@ -142,7 +142,7 @@ flowchart TD
 **Bản Flutter v3.4 (15/12/2026).** Nút "Gõ tên" ở thanh dưới đổi thành **Danh mục** (icon danh sách). Màn "Chưa nhận ra món này" đổi "Gõ tên món" thành **Tìm trong danh mục**. Lý do: nhãn cũ chỉ gợi ý gõ, trong khi người lớn tuổi thường muốn xem danh sách rồi chọn (nhận biết thay vì nhớ lại).
 - Tiêu đề "Danh mục rác (20 loại)"; ô tìm kiếm gợi ý "Tìm tên rác, ví dụ: hộp sữa, kính vỡ". Mở sẵn **toàn bộ 20 lớp**, không tự bật bàn phím; bàn phím chỉ tự bật khi có chữ điền sẵn từ giọng nói.
 - Hàng chip lọc **Tất cả · Tái chế · Thực phẩm · Rác khác · Nguy hại**. Một lớp có nhiều nhánh thì nằm trong mọi nhóm mà nhánh của nó có thể ra (ví dụ hộp sữa nằm cả ở Tái chế và Rác khác), nên lọc không làm mất món nào. Chip ẩn ở chế độ "Ý bạn là món nào?" sau giọng nói.
-- Chọn một lớp vẫn đi luồng cũ: hỏi trạng thái nếu cần, rồi ra kết quả.
+- Chọn một lớp vẫn đi luồng cũ: hỏi trạng thái nếu cần, rồi ra kết quả. Vì đây là **tra cứu, chưa quét**, kết quả mở từ bảng Danh mục (kể cả khi mở từ "Tìm trong danh mục", sau "Kết quả này sai?" hoặc danh sách "Ý bạn là món nào?") có nút chính **Quay lại màn hình chính** thay cho "Quét món khác", không có nút "Kết quả này sai?" / "Báo sai", và **không cộng điểm, không ghi lịch sử**.
 - **Chưa làm trong Flutter:** Hay được tra, lưới 10 loại vật liệu và gợi ý dễ nhầm ở trên. Chip lọc theo **nhóm** lệch với nguyên tắc "chọn theo vật liệu, không theo nhóm" của mục này, xem mục 8.
 
 ### 4.4 Kết quả

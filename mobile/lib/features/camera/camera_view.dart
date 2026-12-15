@@ -321,6 +321,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
               ruleRepo: ruleRepo,
               rule: rule,
               confidence: 1.0,
+              fromCatalog: true,
             ),
           )),
     );
@@ -531,6 +532,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     bool? inferredIsClean,
     bool? inferredHasFood,
     String? correctingId,
+    bool fromCatalog = false,
   }) {
     final itemName = rule.itemId == 'manh_gom_su_thuy_tinh_vo'
         ? 'Mảnh thủy tinh hoặc gốm sứ vỡ'
@@ -547,11 +549,14 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
             ClarificationDialog(
               itemName: itemName,
               rule: rule,
-              onReportWrong: () => _handleReportWrong(
-                classIndex: rule.classIndex,
-                itemId: rule.itemId,
-                confidence: confidence,
-              ),
+              // Tra từ Danh mục thì không có dự đoán nào để báo sai.
+              onReportWrong: fromCatalog
+                  ? null
+                  : () => _handleReportWrong(
+                        classIndex: rule.classIndex,
+                        itemId: rule.itemId,
+                        confidence: confidence,
+                      ),
               onBranchSelected: (branch) {
                 final decision = ruleRepo.resolveState(rule,
                     isClean: branch.isClean, hasFood: branch.hasFood);
@@ -560,6 +565,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                   decision: decision,
                   correctingId: correctingId,
                   confidence: confidence,
+                  fromCatalog: fromCatalog,
                 );
               },
             )),
@@ -574,6 +580,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
         itemName: itemName,
         decision: decision,
         confidence: confidence,
+        fromCatalog: fromCatalog,
       );
     }
   }
@@ -583,13 +590,17 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     required ResolvedWasteDecision decision,
     required double confidence,
     String? correctingId,
+    bool fromCatalog = false,
   }) async {
     if (!mounted) return;
     final repo = _streakRepository;
     final time = DateTime.now();
     final historyId = correctingId ??
         '${time.microsecondsSinceEpoch}_${decision.item.itemId}';
-    if (correctingId != null) {
+    if (fromCatalog) {
+      // Tra cứu trong Danh mục chưa phải một lượt phân loại:
+      // không cộng điểm, không ghi lịch sử.
+    } else if (correctingId != null) {
       await repo?.correctStream(historyId, decision.stream);
     } else {
       _streakSummary = await repo?.recordConfirmedSort(
@@ -623,16 +634,20 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
                     ruleRepo: _ruleRepository!,
                     rule: decision.item,
                     confidence: confidence,
-                    correctingId: historyId)
+                    correctingId: fromCatalog ? null : historyId,
+                    fromCatalog: fromCatalog)
                 : null,
         onClose: () {
           if (mounted) setState(() => _currentResult = null);
         },
-        onReportWrong: () => _handleReportWrong(
-          classIndex: decision.item.classIndex,
-          itemId: decision.item.itemId,
-          confidence: confidence,
-        ),
+        fromCatalog: fromCatalog,
+        onReportWrong: fromCatalog
+            ? null
+            : () => _handleReportWrong(
+                  classIndex: decision.item.classIndex,
+                  itemId: decision.item.itemId,
+                  confidence: confidence,
+                ),
       );
     });
   }

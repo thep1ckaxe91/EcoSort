@@ -38,6 +38,10 @@ class ResultCard extends StatefulWidget {
   /// Phần mở rộng "Xem cách làm" (`keep_detail_vi`). Chỉ hiển thị, TTS không đọc.
   final String? keepDetail;
 
+  /// Kết quả mở từ Danh mục (tra cứu, chưa quét): nút chính là
+  /// "Quay lại màn hình chính" và không có nút "Kết quả này sai?".
+  final bool fromCatalog;
+
   const ResultCard({
     super.key,
     required this.itemName,
@@ -54,6 +58,7 @@ class ResultCard extends StatefulWidget {
     this.ttsText,
     this.keepTip,
     this.keepDetail,
+    this.fromCatalog = false,
   });
 
   @override
@@ -182,9 +187,12 @@ class _ResultCardState extends State<ResultCard> {
         if (widget.onClose != null)
           FilledButton.icon(
               onPressed: widget.onClose,
-              icon: const Icon(Icons.close),
-              label: const Text('Quét món khác')),
-        TextButton.icon(
+              icon: Icon(widget.fromCatalog ? Icons.arrow_back : Icons.close),
+              label: Text(widget.fromCatalog
+                  ? AppStrings.backToMainButton
+                  : AppStrings.scanAgainButton)),
+        if (!widget.fromCatalog)
+          TextButton.icon(
             onPressed: widget.onReportWrong ??
                 () {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

@@ -284,6 +284,102 @@ void main() {
       expect(find.text(AppStrings.catalogTitle(20)), findsOneWidget);
     });
 
+    Future<EcoStreakRepository> pumpCamera(WidgetTester tester,
+        {MockWasteClassifier? classifier}) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final streak = EcoStreakRepository(InMemoryKeyValueStore());
+      await tester.pumpWidget(MaterialApp(
+        home: CameraView(
+          classifier: classifier ?? MockWasteClassifier(labels: ['lon_nhom']),
+          ruleRepository: repo,
+          streakRepository: streak,
+          feedbackRepository: FeedbackRepository(InMemoryKeyValueStore()),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      return streak;
+    }
+
+    Future<void> pickFromCatalog(
+        WidgetTester tester, String query, String name) async {
+      await tester.tap(find.text(AppStrings.catalogButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> scrollCardTo(WidgetTester tester, Finder target) =>
+        tester.scrollUntilVisible(target, 200,
+            scrollable: find
+                .descendant(
+                    of: find.byType(ResultCard),
+                    matching: find.byType(Scrollable))
+                .first);
+
+    testWidgets(
+        'catalog result: "Quay lại màn hình chính", no report button, no points',
+        (tester) async {
+      final streak = await pumpCamera(tester);
+      await pickFromCatalog(tester, 'vo trung', 'Vỏ trứng gà');
+
+      expect(find.byType(ResultCard), findsOneWidget);
+      expect(tester.widget<ResultCard>(find.byType(ResultCard)).fromCatalog,
+          isTrue);
+      await scrollCardTo(tester, find.text(AppStrings.backToMainButton));
+      expect(find.text(AppStrings.scanAgainButton), findsNothing);
+      expect(find.text(AppStrings.reportWrongButton), findsNothing);
+      // Tra cứu không phải một lượt phân loại
+      expect(streak.getSummary().totalSorted, 0);
+      expect(streak.getSummary().ecoPoints, 0);
+
+      await tester.tap(find.text(AppStrings.backToMainButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultCard), findsNothing);
+      expect(find.text(AppStrings.catalogButton), findsOneWidget);
+    });
+
+    testWidgets(
+        'catalog item with question: dialog has no "Báo sai"; change answer adds no points',
+        (tester) async {
+      final streak = await pumpCamera(tester);
+      await pickFromCatalog(tester, 'hop sua', 'Vỏ hộp sữa giấy');
+
+      expect(find.text(AppStrings.reportWrongShort), findsNothing);
+      await tester.tap(find.text('Đã rửa sạch / Khô ráo'));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.reportWrongButton), findsNothing);
+
+      // Đổi câu trả lời vẫn dùng được, kết quả mới vẫn là tra cứu
+      await tester.tap(find.text('Đổi câu trả lời'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Còn cặn sữa / Chưa rửa'));
+      await tester.pumpAndSettle();
+      await scrollCardTo(tester, find.text(AppStrings.backToMainButton));
+      expect(find.text(AppStrings.reportWrongButton), findsNothing);
+      expect(streak.getSummary().totalSorted, 0);
+    });
+
+    testWidgets('camera result still shows "Quét món khác" and report button, and counts',
+        (tester) async {
+      final classifier = MockWasteClassifier(labels: ['vo_trung'])
+        ..setMockResult(
+            label: 'vo_trung',
+            confidence: 0.95,
+            inferenceTimeMs: 40,
+            classIndex: 11);
+      final streak = await pumpCamera(tester, classifier: classifier);
+      await tester.tap(find.byIcon(Icons.camera_alt));
+      await tester.pumpAndSettle();
+      await scrollCardTo(tester, find.text(AppStrings.reportWrongButton));
+      expect(find.text(AppStrings.scanAgainButton), findsOneWidget);
+      expect(find.text(AppStrings.backToMainButton), findsNothing);
+      expect(streak.getSummary().totalSorted, 1);
+    });
+
     testWidgets('suggestion mode hides filter chips', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
