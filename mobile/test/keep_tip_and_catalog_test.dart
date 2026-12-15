@@ -380,6 +380,34 @@ void main() {
       expect(streak.getSummary().totalSorted, 1);
     });
 
+    testWidgets('catalog rows paint their own clipped background (no bleed over search box)',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: OfflineSearchSheet(repository: repo, onRuleSelected: (_) {}),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile))) {
+        // tileColor/shape của ListTile vẽ lên Material của cả bảng, không bị
+        // danh sách cắt khi cuộn
+        expect(tile.tileColor, isNull);
+        expect(tile.shape, isNull);
+      }
+      final row = tester.widget<Material>(
+          find.byKey(const ValueKey('catalogTile_chai_nhua_pet')));
+      expect(row.color, Colors.white);
+      expect(row.clipBehavior, Clip.antiAlias);
+
+      // Cuộn hết danh sách: dòng nào trôi lên trên đều phải nằm dưới mép danh sách
+      final listTop = tester.getTopLeft(find.byType(ListView)).dy;
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      expect(listTop, greaterThan(tester.getBottomLeft(find.byType(TextField)).dy));
+    });
+
     testWidgets('suggestion mode hides filter chips', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(

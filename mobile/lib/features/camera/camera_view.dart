@@ -18,6 +18,37 @@ import '../result/clarification_dialog.dart';
 import '../result/result_card.dart';
 
 /// Màn hình Camera Preview & Quét nhận diện rác thời gian thực theo chuẩn Wireframe
+/// Việc cần làm với camera khi vòng đời app thay đổi.
+enum CameraLifecycleAction { none, release, resume }
+
+/// Quyết định tắt / mở lại camera theo vòng đời app.
+///
+/// - Rời màn hình (kéo thanh thông báo, chuyển app) khi camera đang chạy:
+///   tắt camera để trả cho hệ thống.
+/// - Quay lại app: chỉ mở lại khi chính app đã tắt camera ở bước trên.
+///   Không mở lại sau khi người dùng từ chối quyền, để tránh hỏi quyền lặp
+///   (hộp thoại xin quyền cũng làm app chuyển inactive rồi resumed).
+CameraLifecycleAction cameraLifecycleAction(
+  AppLifecycleState state, {
+  required bool hasActiveCamera,
+  required bool pausedByLifecycle,
+}) {
+  switch (state) {
+    case AppLifecycleState.inactive:
+    case AppLifecycleState.hidden:
+    case AppLifecycleState.paused:
+      return hasActiveCamera
+          ? CameraLifecycleAction.release
+          : CameraLifecycleAction.none;
+    case AppLifecycleState.resumed:
+      return pausedByLifecycle
+          ? CameraLifecycleAction.resume
+          : CameraLifecycleAction.none;
+    case AppLifecycleState.detached:
+      return CameraLifecycleAction.none;
+  }
+}
+
 class CameraView extends StatefulWidget {
   final WasteClassifier? classifier;
   final WasteRuleRepository? ruleRepository;
@@ -45,6 +76,9 @@ class CameraView extends StatefulWidget {
 class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   CameraController? _controller;
   bool _isCameraInitialized = false;
+
+  /// App đã tự tắt camera khi rời màn hình; bật thì mở lại khi quay về.
+  bool _cameraPausedByLifecycle = false;
   bool _busy = false;
   bool _lowConfidence = false;
   List<WasteRuleItem> _guesses = const [];
@@ -151,20 +185,32 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final cameraController = _controller;
-    if (cameraController == null || !cameraController.value.isInitialized) {
-      return;
-    }
+    // Trước đây hàm thoát sớm khi _controller == null, nên sau khi tắt camera
+    // ở inactive thì resumed không bao giờ mở lại: camera đen sau khi kéo
+    // thanh thông báo hoặc chuyển app.
+    final action = cameraLifecycleAction(
+      state,
+      hasActiveCamera:
+          cameraController != null && cameraController.value.isInitialized,
+      pausedByLifecycle: _cameraPausedByLifecycle,
+    );
 
-    if (state == AppLifecycleState.inactive) {
-      cameraController.dispose();
-      if (mounted) {
-        setState(() {
-          _controller = null;
-          _isCameraInitialized = false;
-        });
-      }
-    } else if (state == AppLifecycleState.resumed) {
-      _initializeCamera();
+    switch (action) {
+      case CameraLifecycleAction.release:
+        _cameraPausedByLifecycle = true;
+        _isFlashOn = false;
+        cameraController!.dispose();
+        if (mounted) {
+          setState(() {
+            _controller = null;
+            _isCameraInitialized = false;
+          });
+        }
+      case CameraLifecycleAction.resume:
+        _cameraPausedByLifecycle = false;
+        _initializeCamera();
+      case CameraLifecycleAction.none:
+        break;
     }
   }
 

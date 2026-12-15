@@ -196,12 +196,19 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           final item = visible[index];
-                          return ListTile(
-                            tileColor: Colors.white,
+                          // Nền và viền đặt trên Material riêng của từng dòng
+                          // (không dùng tileColor/shape của ListTile): ListTile
+                          // vẽ nền lên Material của cả bảng nên khi cuộn, khung
+                          // dòng bị lộ ra sau ô tìm kiếm và hàng chip.
+                          return Material(
+                            key: ValueKey('catalogTile_${item.itemId}'),
+                            color: Colors.white,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                                 side:
                                     const BorderSide(color: AppColors.outline)),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4,
                               vertical: 4,
@@ -221,7 +228,7 @@ class _OfflineSearchSheetState extends State<OfflineSearchSheet> {
                               Navigator.pop(context);
                               widget.onRuleSelected(item);
                             },
-                          );
+                          ));
                         },
                       ),
               ),
