@@ -691,7 +691,7 @@
       "item_id": "pin_da_qua_su_dung",
       "category_code": "hazardous",
       "common_names": {
-        "vi": ["Pin tiểu đã dùng", "Pin đồng hồ điều khiển", "Pin điện thoại hỏng", "Ắc quy cũ"],
+        "vi": ["Pin đã dùng", "Pin tiểu đã dùng", "Pin đồng hồ điều khiển", "Pin điện thoại hỏng", "Ắc quy cũ"],
         "en": ["Used household battery", "AA/AAA battery", "Lithium battery"]
       },
       "default_stream": "residual_waste",

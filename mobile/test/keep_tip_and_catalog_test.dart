@@ -250,7 +250,7 @@ void main() {
       await tester.tap(find.text(AppStrings.filterHazardous));
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsNWidgets(2));
-      expect(find.text('Pin tiểu đã dùng'), findsOneWidget);
+      expect(find.text('Pin đã dùng'), findsOneWidget);
       expect(find.text('Khẩu trang y tế đã dùng'), findsOneWidget);
     });
 

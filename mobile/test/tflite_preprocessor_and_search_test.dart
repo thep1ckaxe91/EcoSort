@@ -202,7 +202,7 @@ void main() {
       // 3. Capture records benchmark sample and shows hazardous battery card
       await tester.tap(find.byIcon(Icons.camera_alt));
       await tester.pumpAndSettle();
-      expect(find.text('Pin tiểu đã dùng'), findsOneWidget);
+      expect(find.text('Pin đã dùng'), findsOneWidget);
       expect(find.text('Chất thải nguy hại'), findsOneWidget);
       expect(logger.samples.length, 1);
     });
