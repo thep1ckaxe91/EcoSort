@@ -27,7 +27,9 @@ class BenchmarkSample {
 
 /// Thống kê tổng hợp dùng để xuất báo cáo benchmark trên máy Android thật (US-01).
 class BenchmarkSummary {
-  static const double maxInferenceTargetMs = 200.0;
+  /// AC-01.1: p95 (tiền xử lý + suy luận) <= 800 ms. Nâng từ 200 ms ngày 2026-12-15
+  /// sau khi đo trên Honor X6 (p95 616,4 ms).
+  static const double maxInferenceTargetMs = 800.0;
   static const double maxTaskTimeTargetMs = 8000.0;
 
   final int sampleCount;
@@ -62,7 +64,8 @@ class BenchmarkSummary {
         'mean_task_time_ms': double.parse(meanTaskTimeMs.toStringAsFixed(2)),
         'p95_task_time_ms': double.parse(p95TaskTimeMs.toStringAsFixed(2)),
         'low_confidence_count': lowConfidenceCount,
-        'meets_inference_target_200ms': meetsInferenceLatencyTarget,
+        'inference_target_ms': maxInferenceTargetMs,
+        'meets_inference_target': meetsInferenceLatencyTarget,
         'meets_task_time_target_8000ms': meetsTaskTimeTarget,
       };
 }

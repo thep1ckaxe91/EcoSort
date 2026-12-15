@@ -40,10 +40,15 @@ class UserSettingsRepository {
   }
 
   UserSettings load() {
+    final elderly = _store.getBool(_kElderly) ?? false;
+    final overrode = _store.getBool(_kUserSetTts) ?? false;
     return UserSettings(
-      elderlyModeEnabled: _store.getBool(_kElderly) ?? false,
-      autoSpeakEnabled: _store.getBool(_kAutoSpeak) ?? false,
-      userOverrodeTts: _store.getBool(_kUserSetTts) ?? false,
+      elderlyModeEnabled: elderly,
+      // Chưa tự chọn Đọc to thì tự đọc đi theo Chữ lớn. Cách tính này cũng sửa
+      // máy đã lưu "tự đọc = bật" sau khi tắt Chữ lớn ở bản cũ.
+      autoSpeakEnabled:
+          overrode ? (_store.getBool(_kAutoSpeak) ?? false) : elderly,
+      userOverrodeTts: overrode,
     );
   }
 
@@ -53,12 +58,14 @@ class UserSettingsRepository {
 
   /// Bật/tắt chế độ Người cao tuổi ("Chữ to, nút to").
   /// Khi bật, tự động bật Đọc to trừ khi người dùng trước đó đã tự tay tắt Đọc to.
+  /// Khi tắt, tự động tắt Đọc to (chế độ thường chỉ đọc khi bấm "Nghe hướng dẫn"),
+  /// trừ khi người dùng đã tự chọn Đọc to.
   Future<UserSettings> setElderlyMode(bool enabled) async {
     final current = load();
     var nextAutoSpeak = current.autoSpeakEnabled;
 
-    if (enabled && !current.userOverrodeTts) {
-      nextAutoSpeak = true;
+    if (!current.userOverrodeTts) {
+      nextAutoSpeak = enabled;
     }
 
     await _store.setBool(_kElderly, enabled);
