@@ -69,6 +69,20 @@ Mở HTML trực tiếp trong trình duyệt. Mục **Kịch bản mô phỏng**
 
 **Báo sai phải giúp được người dùng ngay.** Bản trước ghi “phản hồi ẩn danh để cải thiện độ chính xác”, nhưng `FeedbackRepository` chỉ lưu nhãn trên máy, không gửi đi. Nói thật điều đó trong hộp thoại xin phép lại khiến nút trông vô dụng. Cách xử lý: bỏ hộp thoại xin phép (chỉ lưu nhãn trên máy, không có ảnh hay dữ liệu cá nhân), bấm Báo sai thì app xin lỗi “Xin lỗi, app nhận nhầm. Bạn gõ tên món để tra nhé.” và mở ngay Gõ tên. Giá trị của nút với người dùng là tìm được món đúng, không phải lời hứa cải thiện app.
 
+## Bổ sung v3.4 (15/12/2026): Ngoài bỏ thùng và Danh mục
+
+**Bối cảnh.** Người dùng hỏi "ngoài bỏ thùng thì làm gì được với món này?" (bán ve chai, tái sử dụng, ủ phân). Thông tin này hữu ích nhưng không được làm loãng việc cần làm theo CV 9368. Dữ liệu nằm trong hai trường tùy chọn mới của `rules.json` (schema 1.2.0): `keep_tip_vi` (≤ 70 ký tự) và `keep_detail_vi` (≤ 300 ký tự), có ở 14 nhánh. [Thẻ kết quả](../../mobile/lib/features/result/result_card.dart) · [Danh mục](../../mobile/lib/features/knowledge_base/offline_search_sheet.dart)
+
+| Quyết định | Nguyên lý | Lý do | Cách kiểm chứng với người dùng |
+|---|---|---|---|
+| **Khung Ngoài bỏ thùng** dưới hàng nút, 1 dòng gợi ý + nút **Xem cách làm / Ẩn bớt** | Attention, công bố dần (progressive disclosure) | Việc cần làm vẫn là thứ đầu tiên người dùng đọc. Phần chi tiết chỉ hiện khi người dùng muốn. Nền xám nhạt, không dùng xanh lá, để khỏi nhầm với nhóm Rác thực phẩm | Sau khi đọc kết quả chai PET, hỏi "Bỏ chai vào thùng nào?" và "Ngoài ra làm gì được?". Ghi số người trả lời sai câu đầu vì bị khung gợi ý thu hút |
+| **Một nút Nghe**, câu đọc = `tts_readout_vi` + "Ngoài bỏ thùng: " + `keep_tip_vi`; **không đọc** `keep_detail_vi` | Memory Theory (trí nhớ ngắn hạn), Attention | Hai nút nghe bắt người dùng chọn trước khi biết nội dung. Câu đọc có cấu trúc cố định: việc cần làm trước, gợi ý sau; phần chi tiết quá dài để nhớ qua tai | Người lớn tuổi nghe một lần rồi nhắc lại việc cần làm. So độ dài câu đọc (14 nhánh có gợi ý: 105–170 ký tự, trung bình 132) với khả năng nhắc lại đúng |
+| Nhánh nguy hại và bao bì còn bẩn **không có** khung | Mental Model, an toàn | Gợi ý tái sử dụng pin, hộp xốp bẩn có thể khiến người dùng giữ lại chất thải cần bỏ hoặc thu gom riêng | Kiểm tra bằng test tự động: các nhánh này không có khung, câu đọc chỉ có `tts_readout_vi` |
+| Nút **Gõ tên → Danh mục**; màn "Chưa nhận ra món này" dùng **Tìm trong danh mục** | Memory Theory (nhận biết thay vì nhớ lại), Fitts | Nhãn "Gõ tên" đòi người dùng nhớ và gõ đúng tên. "Danh mục" cho thấy có sẵn danh sách 20 lớp để chọn; vẫn gõ được. Giữ vị trí cũ nên quãng di chuyển ngón tay không đổi | Yêu cầu tra "kính vỡ" khi không dùng camera. Đo thời gian tới lần chạm đúng và ghi người dùng gõ hay cuộn danh sách |
+| **Chip lọc theo nhóm** Tất cả · Tái chế · Thực phẩm · Rác khác · Nguy hại; mở Danh mục không tự bật bàn phím | Gestalt (nhóm tương đồng), Attention | Rút danh sách 20 lớp còn vài món. Không bật bàn phím để người dùng thấy cả danh sách ngay | **Còn mở:** User Flow v2 mục 4.3 chọn theo vật liệu vì người dùng thường chưa biết nhóm. Cần so sánh hai cách lọc trong usability test tuần 13–15 |
+
+**Đã kiểm tra kỹ thuật** bằng test Flutter (`mobile/test/keep_tip_and_catalog_test.dart`, 13 test): câu đọc đúng từng ký tự và không có phần chi tiết, khung mở và thu gọn được, chữ lớn 2.0× không tràn và nút cao ≥ 48 dp, lọc Nguy hại còn 2 món, tìm không dấu vẫn ra kết quả. **Chưa kiểm tra** trên điện thoại thật: giọng đọc tiếng Việt thật, TalkBack, độ tương phản đo bằng công cụ.
+
 ## Backlog (báo cáo giáo viên)
 
 | # | Hạng mục | Lý do chưa làm | Việc cần làm khi có thời gian |

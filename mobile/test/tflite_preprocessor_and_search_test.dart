@@ -190,6 +190,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Vỏ hộp sữa giấy'), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('Quét món khác'), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byType(ResultCard), matching: find.byType(Scrollable))
+              .first);
       await tester.ensureVisible(find.text('Quét món khác'));
       await tester.tap(find.text('Quét món khác'));
       await tester.pumpAndSettle();
@@ -197,7 +202,7 @@ void main() {
       // 3. Capture records benchmark sample and shows hazardous battery card
       await tester.tap(find.byIcon(Icons.camera_alt));
       await tester.pumpAndSettle();
-      expect(find.text('Pin tiểu đã dùng'), findsOneWidget);
+      expect(find.text('Pin đã dùng'), findsOneWidget);
       expect(find.text('Chất thải nguy hại'), findsOneWidget);
       expect(logger.samples.length, 1);
     });

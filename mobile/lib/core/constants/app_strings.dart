@@ -47,6 +47,28 @@ class AppStrings {
   static const String sampleInstructionsClean = 'Đã rửa sạch và bóp dẹt. Bỏ vào thùng Rác tái chế.';
   static const String sampleInstructionsDirty = 'Chưa được rửa sạch. Bỏ vào thùng Rác sinh hoạt khác.';
 
+  // Ngoài bỏ thùng (schema 1.2.0: keep_tip_vi / keep_detail_vi)
+  static const String keepTitle = 'Ngoài bỏ thùng';
+  static const String keepShowMore = 'Xem cách làm';
+  static const String keepShowLess = 'Ẩn bớt';
+  /// Tiền tố TTS đọc trước keep_tip_vi, sau câu tts_readout_vi.
+  static const String keepSpokenPrefix = 'Ngoài bỏ thùng: ';
+
+  // Kết quả mở từ Danh mục (tra cứu, chưa quét)
+  static const String scanAgainButton = 'Quét món khác';
+  static const String backToMainButton = 'Quay lại màn hình chính';
+
+  // Danh mục rác (thay cho "Gõ tên")
+  static const String catalogButton = 'Danh mục';
+  static const String catalogFromUnsure = 'Tìm trong danh mục';
+  static const String catalogSearchHint = 'Tìm tên rác, ví dụ: hộp sữa, kính vỡ';
+  static String catalogTitle(int count) => 'Danh mục rác ($count loại)';
+  static const String filterAll = 'Tất cả';
+  static const String filterRecyclable = 'Tái chế';
+  static const String filterFood = 'Thực phẩm';
+  static const String filterResidual = 'Rác khác';
+  static const String filterHazardous = 'Nguy hại';
+
   // Accessibility / Trợ năng
   static const String ttsButtonTooltip = 'Đọc kết quả bằng giọng nói';
 }

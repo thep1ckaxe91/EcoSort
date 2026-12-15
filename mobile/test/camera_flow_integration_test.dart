@@ -136,7 +136,7 @@ void main() {
       // Không đổ lỗi cho ảnh mờ: báo chưa nhận ra và gợi ý món gần nhất
       expect(find.text(AppStrings.unsureTitle), findsOneWidget);
       expect(find.text(AppStrings.unsureGuessPrompt), findsOneWidget);
-      expect(find.text('Gõ tên món'), findsOneWidget);
+      expect(find.text(AppStrings.catalogFromUnsure), findsOneWidget);
 
       // Bấm món gợi ý thì đi tiếp như khi chụp chắc chắn (hộp sữa cần hỏi trạng thái)
       await tester.tap(find.text('Hộp sữa giấy').first);

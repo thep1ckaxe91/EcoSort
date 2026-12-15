@@ -31,6 +31,17 @@ class ResultCard extends StatefulWidget {
   /// Câu thoại TTS tự nhiên riêng từ `rules.json` (fallback về [_spokenText] nếu null).
   final String? ttsText;
 
+  /// Dòng ngắn "Ngoài bỏ thùng" (`keep_tip_vi`). Null thì không hiện khung.
+  /// TTS đọc dòng này ngay sau câu hướng dẫn.
+  final String? keepTip;
+
+  /// Phần mở rộng "Xem cách làm" (`keep_detail_vi`). Chỉ hiển thị, TTS không đọc.
+  final String? keepDetail;
+
+  /// Kết quả mở từ Danh mục (tra cứu, chưa quét): nút chính là
+  /// "Quay lại màn hình chính" và không có nút "Kết quả này sai?".
+  final bool fromCatalog;
+
   const ResultCard({
     super.key,
     required this.itemName,
@@ -45,6 +56,9 @@ class ResultCard extends StatefulWidget {
     this.legalCitation,
     this.confidence,
     this.ttsText,
+    this.keepTip,
+    this.keepDetail,
+    this.fromCatalog = false,
   });
 
   @override
@@ -52,9 +66,18 @@ class ResultCard extends StatefulWidget {
 }
 
 class _ResultCardState extends State<ResultCard> {
-  String get _spokenText =>
-      widget.ttsText ??
-      '${widget.itemName}: ${widget.stream.displayName}. ${widget.instructions}';
+  /// Khung "Ngoài bỏ thùng" đang mở rộng hay không.
+  bool _keepExpanded = false;
+
+  /// Câu đọc = câu TTS (hoặc câu dự phòng) + "Ngoài bỏ thùng: " + [ResultCard.keepTip] nếu có.
+  /// Không bao giờ đọc [ResultCard.keepDetail].
+  String get _spokenText {
+    final base = widget.ttsText ??
+        '${widget.itemName}: ${widget.stream.displayName}. ${widget.instructions}';
+    final tip = widget.keepTip?.trim();
+    if (tip == null || tip.isEmpty) return base;
+    return '$base ${AppStrings.keepSpokenPrefix}$tip';
+  }
 
   @override
   void initState() {
@@ -68,8 +91,10 @@ class _ResultCardState extends State<ResultCard> {
     // Camera view thay thẻ mới tại cùng vị trí => widget được cập nhật chứ không tạo lại
     final changed = oldWidget.itemName != widget.itemName ||
         oldWidget.stream != widget.stream ||
-        oldWidget.instructions != widget.instructions;
+        oldWidget.instructions != widget.instructions ||
+        oldWidget.keepTip != widget.keepTip;
     if (changed) {
+      _keepExpanded = false;
       _deliverResult();
     }
   }
@@ -142,6 +167,8 @@ class _ResultCardState extends State<ResultCard> {
                 onPressed: widget.onChangeAnswer,
                 child: const Text('Đổi câu trả lời')),
         ]),
+        if (widget.keepTip != null && widget.keepTip!.trim().isNotEmpty)
+          _buildKeepBox(theme),
         if (widget.chosenLabel != null ||
             widget.legalCitation != null ||
             widget.confidence != null)
@@ -160,9 +187,12 @@ class _ResultCardState extends State<ResultCard> {
         if (widget.onClose != null)
           FilledButton.icon(
               onPressed: widget.onClose,
-              icon: const Icon(Icons.close),
-              label: const Text('Quét món khác')),
-        TextButton.icon(
+              icon: Icon(widget.fromCatalog ? Icons.arrow_back : Icons.close),
+              label: Text(widget.fromCatalog
+                  ? AppStrings.backToMainButton
+                  : AppStrings.scanAgainButton)),
+        if (!widget.fromCatalog)
+          TextButton.icon(
             onPressed: widget.onReportWrong ??
                 () {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -171,6 +201,62 @@ class _ResultCardState extends State<ResultCard> {
             icon: const Icon(Icons.flag_outlined),
             label: const Text(AppStrings.reportWrongButton)),
       ],
+    );
+  }
+
+  /// Khung "Ngoài bỏ thùng": một dòng ngắn + nút "Xem cách làm" để mở rộng.
+  Widget _buildKeepBox(TextTheme theme) {
+    final detail = widget.keepDetail?.trim();
+    final hasDetail = detail != null && detail.isNotEmpty;
+    return Container(
+      key: const Key('keepBox'),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: AppColors.residualWasteLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.eco_outlined, color: AppColors.foodWasteDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(AppStrings.keepTitle,
+                style: theme.titleSmall?.copyWith(
+                    color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Text(widget.keepTip!.trim(),
+            style: theme.bodyLarge
+                ?.copyWith(color: AppColors.textPrimary, height: 1.4)),
+        if (hasDetail && _keepExpanded) ...[
+          const SizedBox(height: 8),
+          Text(detail,
+              key: const Key('keepDetail'),
+              style: theme.bodyMedium
+                  ?.copyWith(color: AppColors.textPrimary, height: 1.5)),
+        ],
+        if (hasDetail)
+          Semantics(
+            expanded: _keepExpanded,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: AppColors.foodWasteDark,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              onPressed: () => setState(() => _keepExpanded = !_keepExpanded),
+              icon: Icon(_keepExpanded ? Icons.expand_less : Icons.expand_more),
+              label: Text(_keepExpanded
+                  ? AppStrings.keepShowLess
+                  : AppStrings.keepShowMore),
+            ),
+          )
+        else
+          const SizedBox(height: 8),
+      ]),
     );
   }
 }

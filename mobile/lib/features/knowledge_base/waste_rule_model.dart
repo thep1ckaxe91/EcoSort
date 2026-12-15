@@ -115,6 +115,12 @@ class StateRuleBranch {
   final String actionableInstructionsVi;
   final String ttsReadoutVi;
 
+  /// Tùy chọn (schema 1.2.0): một dòng ngắn "Ngoài bỏ thùng", TTS đọc sau [ttsReadoutVi].
+  final String? keepTipVi;
+
+  /// Tùy chọn (schema 1.2.0): phần mở rộng "Xem cách làm", chỉ hiển thị, TTS không đọc.
+  final String? keepDetailVi;
+
   const StateRuleBranch({
     required this.isClean,
     required this.hasFood,
@@ -125,6 +131,8 @@ class StateRuleBranch {
     required this.legalCitation,
     required this.actionableInstructionsVi,
     required this.ttsReadoutVi,
+    this.keepTipVi,
+    this.keepDetailVi,
   });
 
   factory StateRuleBranch.fromJson(Map<String, dynamic> json) {
@@ -139,6 +147,8 @@ class StateRuleBranch {
       legalCitation: json['legal_citation'] as String,
       actionableInstructionsVi: json['actionable_instructions_vi'] as String,
       ttsReadoutVi: json['tts_readout_vi'] as String,
+      keepTipVi: json['keep_tip_vi'] as String?,
+      keepDetailVi: json['keep_detail_vi'] as String?,
     );
   }
 }
@@ -215,5 +225,7 @@ class ResolvedWasteDecision {
   String get itemNameVi => item.primaryNameVi;
   String get instructionsVi => branch.actionableInstructionsVi;
   String get ttsReadoutVi => branch.ttsReadoutVi;
+  String? get keepTipVi => branch.keepTipVi;
+  String? get keepDetailVi => branch.keepDetailVi;
   String get legalCitation => branch.legalCitation;
 }

@@ -5,6 +5,7 @@
 > **Căn cứ pháp lý:** CV 9368/BTNMT-KSONMT ngày 02/11/2023, *Hướng dẫn kỹ thuật về phân loại chất thải rắn sinh hoạt* (`luật.pdf`).
 > **Prototype:** `ecosort_prototype_v2.html`. **Đánh giá:** `heuristic_walkthrough.md`.
 > **Ngày chốt:** 14/11/2026 · **Đồng bộ với MVP (Issue #13):** 08/12/2026
+> **Cập nhật v2.1 (15/12/2026, app v3.4):** nút **Danh mục** thay cho "Gõ tên" (mục 4.3), khung **Ngoài bỏ thùng** trên kết quả (mục 4.4), câu đọc nối thêm phần ngoài bỏ thùng (mục 4.5).
 
 ---
 
@@ -51,12 +52,12 @@ Mốc thời gian: Luật BVMT 2020 có hiệu lực từ 01/01/2022. CV 9368 y�
 ```mermaid
 flowchart TD
     Open(["Mở EcoSort"]) --> Perm{"Có quyền camera?"}
-    Perm -->|"Có"| Cam["Camera<br/>Nói · Chụp · Gõ tên"]
+    Perm -->|"Có"| Cam["Camera<br/>Nói · Chụp · Danh mục"]
     Perm -->|"Từ chối"| Search
 
     Cam -->|"Chụp"| Vision["Nhận diện ảnh on-device<br/>→ tên lớp + độ chắc chắn"]
     Cam -->|"Nói"| ASR["Giọng nói → văn bản"]
-    Cam -->|"Gõ tên"| Search
+    Cam -->|"Danh mục"| Search
 
     subgraph SEARCH ["Tìm kiếm & duyệt"]
         Search["Ô tìm kiếm<br/>+ Hay được tra<br/>+ 10 loại vật liệu<br/>+ Xem tất cả 20 lớp"]
@@ -138,16 +139,24 @@ flowchart TD
 - Gõ có dấu thì so khớp đúng dấu ("vỏ" không ra "vở", "vỡ"). Gõ không dấu thì so khớp cả từ khóa.
 - Không có kết quả → hiện lưới loại vật liệu.
 
+**Bản Flutter v3.4 (15/12/2026).** Nút "Gõ tên" ở thanh dưới đổi thành **Danh mục** (icon danh sách). Màn "Chưa nhận ra món này" đổi "Gõ tên món" thành **Tìm trong danh mục**. Lý do: nhãn cũ chỉ gợi ý gõ, trong khi người lớn tuổi thường muốn xem danh sách rồi chọn (nhận biết thay vì nhớ lại).
+- Tiêu đề "Danh mục rác (20 loại)"; ô tìm kiếm gợi ý "Tìm tên rác, ví dụ: hộp sữa, kính vỡ". Mở sẵn **toàn bộ 20 lớp**, không tự bật bàn phím; bàn phím chỉ tự bật khi có chữ điền sẵn từ giọng nói.
+- Hàng chip lọc **Tất cả · Tái chế · Thực phẩm · Rác khác · Nguy hại**. Một lớp có nhiều nhánh thì nằm trong mọi nhóm mà nhánh của nó có thể ra (ví dụ hộp sữa nằm cả ở Tái chế và Rác khác), nên lọc không làm mất món nào. Chip ẩn ở chế độ "Ý bạn là món nào?" sau giọng nói.
+- Chọn một lớp vẫn đi luồng cũ: hỏi trạng thái nếu cần, rồi ra kết quả. Vì đây là **tra cứu, chưa quét**, kết quả mở từ bảng Danh mục (kể cả khi mở từ "Tìm trong danh mục", sau "Kết quả này sai?" hoặc danh sách "Ý bạn là món nào?") có nút chính **Quay lại màn hình chính** thay cho "Quét món khác", không có nút "Kết quả này sai?" / "Báo sai", và **không cộng điểm, không ghi lịch sử**.
+- **Chưa làm trong Flutter:** Hay được tra, lưới 10 loại vật liệu và gợi ý dễ nhầm ở trên. Chip lọc theo **nhóm** lệch với nguyên tắc "chọn theo vật liệu, không theo nhóm" của mục này, xem mục 8.
+
 ### 4.4 Kết quả
 - Thứ tự: **Nhóm** (chữ to nhất) → **Việc cần làm** (1–2 câu) → **Vì sao?** (thu gọn, có mục CV 9368).
 - Nút chính: **Quét món khác** (tự ghi 1 lượt, không bắt tự khai "đã bỏ đúng").
 - Nút phụ có nhãn chữ: **Nghe** · **Đổi câu trả lời** (nếu đã hỏi) · **Sai rồi**.
 - Ghi chú khi: người dùng chọn "Không chắc", trạng thái lấy từ giọng nói, hoặc kết quả đã được sửa.
+- **Ngoài bỏ thùng** (v3.4): khung nền xám nhạt nằm dưới hàng nút Nghe · Đổi câu trả lời, gồm 1 dòng gợi ý (`keep_tip_vi`, ≤ 70 ký tự) và nút **Xem cách làm / Ẩn bớt** để mở phần chi tiết (`keep_detail_vi`, ≤ 300 ký tự). Chỉ có ở 14 nhánh không nguy hại có cách tận dụng; nhánh nguy hại và nhánh bao bì còn bẩn (ví dụ hộp sữa còn dính sữa) không có khung này. Gợi ý không thay thế việc cần làm: hướng dẫn chính vẫn đúng theo CV 9368.
 
 ### 4.5 Giọng đọc (TTS)
 - **Mặc định tắt** (persona văn phòng không muốn điện thoại phát tiếng).
 - Tự bật khi người dùng bật "Chữ to, nút to", trừ khi họ đã tự chọn tắt. App nhớ lựa chọn này.
 - Nút "Nghe" trên kết quả luôn đọc được, kể cả khi TTS đang tắt.
+- **Nội dung câu đọc (v3.4):** chỉ một nút Nghe. Câu đọc = `tts_readout_vi` + " Ngoài bỏ thùng: " + `keep_tip_vi` (nếu nhánh có). **Không đọc** `keep_detail_vi` để câu đọc ngắn và việc cần làm luôn đứng trước. Ví dụ chai PET sạch: "Đây là chai nhựa sạch, hãy bóp dẹt và bỏ vào thùng rác tái chế. Ngoài bỏ thùng: Có thể gom bán ve chai hoặc cắt làm chậu cây."
 
 ---
 
@@ -174,8 +183,8 @@ flowchart TD
 | Vật rõ ràng | 1 (Chụp) | ✔ |
 | Có câu hỏi | 2 (Chụp → Trả lời) | ✔ |
 | Giọng nói có trạng thái | 1 (Nói) | ✔ |
-| Gõ tên | 2–3 (Gõ tên → gõ → chọn) | ✔ |
-| Duyệt theo loại, không gõ | 3 (Gõ tên → Loại → Lớp) | ✔ |
+| Tìm trong danh mục | 2–3 (Danh mục → gõ → chọn) | ✔ |
+| Duyệt danh mục, không gõ | 2–3 (Danh mục → [chip nhóm] → Lớp) | ✔ |
 | Báo sai | 2 (Sai rồi → Chọn lớp) | ✔ |
 
 ---
@@ -184,12 +193,12 @@ flowchart TD
 
 | Frame | Nội dung |
 |---|---|
-| `01_Camera` | Khung ngắm; 3 nút có nhãn: Nói · Chụp (80px) · Gõ tên; "Hôm nay đã phân loại N món"; nút Đọc to |
+| `01_Camera` | Khung ngắm; 3 nút có nhãn: Nói · Chụp (80px) · Danh mục (v3.4, trước là Gõ tên); "Hôm nay đã phân loại N món"; nút Đọc to |
 | `02_Ask_State` | Bottom sheet: tên món, câu hỏi (20px, đậm), gợi ý, 2 lựa chọn có hình 48px + chấm nhóm, link "Không chắc" |
-| `03_Result` | Khối màu nhóm (Nhóm N / tên nhóm / tên lớp · thùng) → Việc cần làm → Vì sao? → Quét món khác → Nghe · Đổi câu trả lời · Sai rồi |
+| `03_Result` | Khối màu nhóm (Nhóm N / tên nhóm / tên lớp · thùng) → Việc cần làm → Vì sao? → Quét món khác → Nghe · Đổi câu trả lời · Sai rồi → khung Ngoài bỏ thùng (v3.4) |
 | `03b_Result_Multi` | "Tách làm N phần", mỗi dòng có thanh màu nhóm |
 | `03c_Hazard` | Khối đỏ, các bước đánh số, danh sách điểm thu gom |
-| `04_Low_Confidence` | "Chưa nhìn rõ" (`< 0.60`): Đèn pin · Chụp lại · Gõ tên (tìm offline) |
+| `04_Low_Confidence` | "Chưa nhìn rõ" (`< 0.60`): Đèn pin · Chụp lại · Tìm trong danh mục (v3.4, trước là Gõ tên) |
 | `05_Search_Root` | Ô tìm kiếm, Hay được tra, lưới 10 loại, Xem tất cả |
 | `05b_Search_Category` | Tên loại, khung gợi ý dễ nhầm (vàng), danh sách lớp kèm nhóm, "Không thấy? Chọn loại khác" |
 | `05c_Search_All` | 20 lớp chia theo loại |
@@ -205,6 +214,7 @@ flowchart TD
 - Khẩu trang thường hay của người bệnh: ứng viên cho câu hỏi làm rõ.
 - Dữ liệu điểm thu gom chất thải nguy hại theo địa phương.
 - Bảng màu thùng theo tỉnh/thành.
+- **Danh mục lọc theo nhóm hay theo vật liệu** (v3.4): mục 4.3 chọn theo vật liệu vì người dùng không biết nhóm, còn bản Flutter v3.4 lọc theo nhóm. Cần chốt hướng và kiểm tra trong usability test tuần 13–15 (có người lớn tuổi).
 
 ---
 

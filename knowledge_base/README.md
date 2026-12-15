@@ -19,6 +19,12 @@ $$\text{Disposal Stream} = \mathcal{F}(\text{item\_id}, \text{is\_clean}, \text{
 - **`secondary_food_stream_required` (`boolean`)**: When `has_food == true` on a non-organic container (like a Styrofoam box or plastic cup), the user is instructed to first empty the organic food into **Rác thực phẩm (Xanh lá `#2E7D32`)** before discarding the soiled packaging into **Rác sinh hoạt khác (Xám `#4B5563`)**.
 - **`is_hazardous_branch` (`boolean`)**: True if a specific state resolves to hazardous waste (e.g., `khau_trang_y_te` from an infectious patient under CV 9368 section 3.1.1, triggering `#B42318` alert).
 
+### Optional "beyond the bin" fields (schema `1.2.0`)
+Each `state_rules[]` branch may carry two optional, non-normative fields. They never change `resolved_stream`; the CV 9368 instructions stay in `actionable_instructions_vi`.
+- **`keep_tip_vi` (`string`, 1–70 chars)**: One-line reuse/resale/composting tip shown in the **"Ngoài bỏ thùng"** box of the result card and appended to the spoken text as `tts_readout_vi + " Ngoài bỏ thùng: " + keep_tip_vi`.
+- **`keep_detail_vi` (`string`, 1–300 chars)**: Expanded how-to shown only after tapping **"Xem cách làm"**. Never read aloud.
+- The two fields must appear together and hazardous branches must not have them. The exact set of 14 branches is pinned in `tests/test_kb_schema.py` (section 4b); soiled-packaging branches (e.g. a milk carton with leftovers) are intentionally left out.
+
 ## Directory Structure
 ```
 knowledge_base/

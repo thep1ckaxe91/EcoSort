@@ -107,7 +107,12 @@ void main() {
       expect(find.text(AppStrings.streamRecyclable), findsOneWidget);
       expect(find.text('Vỏ hộp sữa giấy'), findsOneWidget);
 
-      // Đóng thẻ kết quả
+      // Đóng thẻ kết quả (khung "Ngoài bỏ thùng" làm thẻ dài hơn nên cuộn tới nút)
+      await tester.scrollUntilVisible(find.byIcon(Icons.close), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byType(ResultCard), matching: find.byType(Scrollable))
+              .first);
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
 
