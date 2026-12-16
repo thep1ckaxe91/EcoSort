@@ -1,154 +1,86 @@
-# EcoSort — Intelligent Waste Classification System
+<h1 align="center">♻️ EcoSort</h1>
+<p align="center">
+  <a href="https://uet.vnu.edu.vn"><img src="https://img.shields.io/badge/VNU--UET-HCI%20Course%20Project-006241.svg" alt="VNU-UET HCI"></a>
+  <img src="https://img.shields.io/badge/Branch%20Protection-main%20enforced-brightgreen.svg" alt="Branch Protection">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+<p align="center">
+  <strong>Ứng dụng Android hỗ trợ phân loại rác sinh hoạt</strong><br>
+  Quét một món đồ bằng camera để biết món đó thuộc nhóm rác nào và cần xử lý ra sao trước khi bỏ.
+</p>
+<p align="center">
+  <em>Đồ án môn Tương tác người – máy (HCI) của Nhóm 1, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội.</em>
+</p>
+<p align="center">
+  <strong><a href="https://drive.google.com/drive/folders/1lpvE4CYeWSzwRugpjfK2tXYI_CEXMxNA">▶ Xem demo và tải APK</a></strong>
+  &nbsp;·&nbsp; <a href="#cài-đặt-trên-android">Cài đặt trên Android</a>
+  &nbsp;·&nbsp; <a href="#chạy-từ-mã-nguồn">Chạy từ mã nguồn</a>
+</p>
 
-[![VNU-UET HCI](https://img.shields.io/badge/VNU--UET-HCI%20Course%20Project-006241.svg)](https://uet.vnu.edu.vn)
-[![Branch Protection](https://img.shields.io/badge/Branch%20Protection-main%20enforced-brightgreen.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+## Bốn nhóm rác trong EcoSort
 
-EcoSort is an intelligent, multimodal, and state-aware mobile waste classification application developed for the Human-Computer Interaction (HCI) curriculum at the University of Engineering and Technology, Vietnam National University, Hanoi (VNU-UET).
+| Nhóm rác | Ví dụ thường gặp |
+| --- | --- |
+| ♻️ **Rác tái chế** | Giấy sạch, chai nhựa, lon kim loại, chai thủy tinh |
+| 🍌 **Rác thực phẩm** | Cơm thừa, vỏ trái cây, rau củ bỏ đi |
+| 🗑️ **Rác sinh hoạt khác** | Giấy ăn đã dùng, bao bì bẩn khó làm sạch |
+| ⚠️ **Chất thải nguy hiểm** | Pin đã qua sử dụng, bóng đèn huỳnh quang thải bỏ |
 
-The application addresses municipal source separation mandated by the Vietnamese Law on Environmental Protection 2020 ([Luật Bảo vệ môi trường 2020 số 72/2020/QH14](https://vanban.chinhphu.vn/?pageid=27160&docid=202611), Article 75), which partitions municipal solid waste into three distinct streams:
-1. **Recyclable Solid Waste (Rác tái chế)**: Paper, plastic, metal, and glass.
-2. **Food Waste (Rác thực phẩm)**: Organic leftovers, fruit peels, vegetable scraps.
-3. **Other Solid Waste (Rác thải sinh hoạt khác)**: Residual waste, soiled packaging, and hazardous items requiring separate handling.
+EcoSort nhận dạng hình ảnh ngay trên điện thoại bằng TensorFlow Lite, kể cả khi ngoại tuyến. Ứng dụng xét cả tình trạng của món đồ khi đưa ra hướng dẫn. Chẳng hạn, với hộp nhựa còn dính thức ăn, EcoSort có thể nhắc người dùng làm sạch hộp trước khi bỏ vào thùng tái chế.
 
-EcoSort elevates standard computer vision by incorporating a **State-Aware Knowledge Base** — discerning not only what an object is, but whether its cleanliness condition (e.g. unwashed food residue on plastic) requires pre-cleaning or diversion to residual waste to prevent recycling contamination.
+<p align="center">
+  <img src="mobile/assets/illustrations/dirtybox.png" width="135" alt="Minh họa hộp còn dính thức ăn">
+  &nbsp;→&nbsp;
+  <img src="mobile/assets/illustrations/cleanbox.png" width="135" alt="Minh họa hộp sau khi làm sạch">
+</p>
 
----
+## Cài đặt trên Android
 
-## 👥 Team Roster & Roles
+1. **Tải APK.** Trên điện thoại chạy Android 8.0 trở lên, mở liên kết Google Drive phía trên và tải bản APK phù hợp với thiết bị.
+2. **Cài ứng dụng.** Mở tệp APK trong mục **Tải xuống**. Nếu Android yêu cầu, chọn **Cài đặt → Cho phép từ nguồn này** cho ứng dụng đang mở tệp. Quay lại tệp APK và nhấn **Cài đặt**.
+3. **Quét thử.** Nhấn **Mở**, cấp quyền camera và hướng điện thoại vào món đồ cần phân loại. Khi dùng chức năng nhập bằng giọng nói, cấp quyền micrô nếu ứng dụng yêu cầu.
 
-| Member | Student ID | Primary Role | Core Responsibilities |
-| :--- | :--- | :--- | :--- |
-| **Đào Phương Nam** | `23021639` | **Team Lead, Backend & Multimodal Dev** | State-Aware Waste Taxonomy (`rules.json`), multimodal engine (ASR/TTS voice flow), monorepo governance & CI verification. |
-| **Nguyễn Thị Hải Yến** | `23021756` | **PM & Mobile Dev** | Sprint coordination, Flutter client architecture, camera preview pipeline, on-device TFLite model integration. |
-| **Bùi Khánh An** | `23021459` | **AI/ML Engineer** | Dataset curation, Group-Split anti-leakage training pipelines, MobileNetV3/EfficientNet fine-tuning, INT8 PTQ quantization & TFLite export. |
-| **Ngô Thị Ngọc Linh** | `23021608` | **HCI/UX Designer & QA** | User research, Personas, Figma wireframes & prototypes, usability benchmarking (SUS / think-aloud testing), functional QA. |
+## Chạy từ mã nguồn
 
----
+Cài Flutter SDK từ 3.38 trở lên với Dart từ 3.11 đến dưới 4.0, JDK 17 và bộ công cụ Android SDK. Bật **Gỡ lỗi USB** trên điện thoại Android, kết nối với máy tính và chấp nhận yêu cầu gỡ lỗi trên điện thoại.
 
-## 🏗 Monorepo Architecture
+Từ thư mục muốn lưu mã nguồn, chạy các lệnh sau. Nếu đã có mã nguồn, bắt đầu từ thư mục `mobile/` và chạy từ lệnh `flutter doctor`.
 
-EcoSort is organized as a unified monorepo to maintain tight coupling between UI, machine learning models, and classification rules without artifact version drift:
-
-```
-EcoSort/
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.md        # Bug reporting format with device/environment spec
-│   │   └── user_story.md       # PRD-aligned user story template with acceptance criteria
-│   └── PULL_REQUEST_TEMPLATE.md # Standard PR checklist (self-test, anti-leakage, accessibility)
-├── docs/                        # HCI artifacts, personas, wireframes, evaluation & final report
-│   ├── evaluation/              # Dataset logs, HF cleaning audit, Android E2E QA report & screenshots
-│   ├── hci/                     # User Flow v2, HTML prototype, Heuristic Walkthrough, personas
-│   ├── report/                  # Final LaTeX report source (report.tex)
-│   └── README.md
-├── knowledge_base/              # State-aware taxonomy (schema 1.2.0), rules.json, ontology engine
-│   └── README.md
-├── ml/                          # Training scripts, Group-Split data loaders, TFLite exports
-│   ├── datasets/                # Local data storage (git-ignored, tracked externally)
-│   │   └── .gitkeep
-│   ├── reports/                 # Committed v1/v2/v3 metrics, ablation, confusion matrices & Grad-CAMs
-│   └── README.md
-├── mobile/                      # Flutter client application (Android SDK 34+)
-│   ├── assets/
-│   │   ├── kb/                  # Bundled rules.json (schema 1.2.0) & labels.txt
-│   │   └── models/ecosort_v3.tflite  # Shipped FP16 MobileNetV3Small (~1.84 MB)
-│   └── README.md
-├── scripts/                     # Operational automation and repo verification scripts
-│   └── verify_repo_setup.sh
-├── .gitignore                   # Monorepo ignore rules (Flutter, ML datasets, caches, agent logs)
-└── README.md                    # Project overview, team roster, setup guide, and governance policy
-```
-
----
-
-## 🚀 Setup & Run Instructions (Hướng dẫn cài đặt & chạy chương trình)
-
-### 1. Android Offline APK (Recommended for Demo & QA)
-- **Target Device:** Android `8.0+` (API `26+`, `arm64-v8a`), works **100% offline (Airplane Mode)** with `ecosort_v3.tflite` (`1.84 MB` FP16) & KB `rules.json` (`1.2.0`).
-- **Prebuilt Release APK & Demo:** See [`docs/evaluation/android_e2e_qa_report.md`](docs/evaluation/android_e2e_qa_report.md) for the Honor X6 Airplane-Mode QA log (`16/16` test cases PASS, inference `p95 = 616.4 ms`) and Demo Video link.
-- **Install Release APK (via USB Debugging / ADB):**
-  ```bash
-  adb install -r mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-  ```
-- **Or Build Release APK from Source:**
-  ```bash
-  cd mobile
-  flutter pub get
-  flutter build apk --release --split-per-abi
-  # Output: mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-  ```
-
-### 2. Flutter Development & Automated Tests (`mobile/`)
-- **Prerequisites:** Flutter SDK `>= 3.24` (Dart `^3.5.0`), Android SDK API `34+`, Java JDK `17+`.
-- **Analyze, Test (`70` unit/widget tests), and Run:**
-  ```bash
-  cd mobile
-  flutter pub get
-  flutter analyze
-  flutter test
-  flutter run
-  ```
-
-### 3. State-Aware Knowledge Base (`knowledge_base/`)
-- **Prerequisites:** Python `3.10+` (`jsonschema` optional; falls back to built-in structural validation).
-- **Validate 20-Class Schema (`1.2.0`), CV 9368 Rules, WCAG AA Palette & Query CLI:**
-  ```bash
-  python3 knowledge_base/tests/test_kb_schema.py
-  python3 knowledge_base/kb_engine.py --query "hộp sữa giấy"
-  python3 knowledge_base/kb_engine.py --index 2 --food
-  ```
-
-### 4. ML Training & TFLite Verification (`ml/`)
-- **Isolated Python Environment (`uv`, Python 3.11 — never install ML packages globally):**
-  ```bash
-  cd ml
-  uv venv --python 3.11 .venv
-  uv pip install --python .venv/bin/python -r <(python3 -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"]))')
-  cd ..
-  ```
-- **Reproduce `ecosort_v3.tflite` Cleaned Hybrid Dataset Split, Training, & Verification:**
-  ```bash
-  ml/.venv/bin/python ml/src/data/bootstrap_dataset.py \
-    --vn-replace-classes --min-vn-objects 6 \
-    --hf-drop-list ml/src/data/hf_drop_list.csv \
-    --hf-relabel-list ml/src/data/hf_relabel_list.csv \
-    --manifest ml/datasets/manifest_v3.csv
-  ml/.venv/bin/python ml/src/data/group_split.py --model-version v3 --verify-only
-  ml/.venv/bin/python ml/src/training/train_and_export.py --model-version v3
-  ml/.venv/bin/python ml/tests/test_local_vn_loader.py
-  ml/.venv/bin/python ml/tests/verify_tflite_model.py --model-version v3
-  ```
-
-### 5. LaTeX Final Report Compilation (`docs/report/`)
-- **Prerequisites:** TeX Live with `xelatex` and `latexmk` (`Noto Serif`, `Noto Sans`, `Noto Sans Mono` fonts).
-- **Compile PDF:**
-  ```bash
-  cd docs/report
-  PAPERSIZE=a4 latexmk -xelatex -interaction=nonstopmode report.tex
-  ```
-
----
-
-## 🛡 Git Workflow & Governance Policy
-
-To guarantee engineering integrity across all 4 contributors, direct commits to `main` are strictly blocked via GitHub Branch Protection.
-
-### 1. Branch Naming Standard
-Every feature, fix, or documentation update must originate on an isolated branch following this convention:
-- Feature: `feat/<module>-<short-description>` (e.g. `feat/mobile-camera-preview`, `feat/ml-group-split`)
-- Defect Fix: `fix/<module>-<short-description>` (e.g. `fix/kb-schema-validation`)
-- Documentation: `docs/<short-description>` (e.g. `docs/sprint-1-personas`)
-
-### 2. Pull Request & Code Review Rules
-- **No Direct Push**: Direct pushes to `main` are rejected by GitHub Branch Protection.
-- **Dismiss Stale Approvals**: Approvals are automatically invalidated when new commits are pushed.
-- **Clean Commits & Hygiene**:
-  - Raw ML photos (`.jpg`, `.png`, `.zip`) must never be committed to Git.
-  - Teammate code comments and docstrings must be preserved.
-
-### 3. Verification Script
-The repository configuration and hygiene can be audited locally at any time:
 ```bash
-./scripts/verify_repo_setup.sh
+git clone https://github.com/thep1ckaxe91/EcoSort.git
+cd EcoSort/mobile
+flutter doctor
+flutter pub get
+flutter devices
+flutter run
 ```
+
+Nếu có nhiều thiết bị, dùng `flutter run -d <ID>` với ID điện thoại do `flutter devices` hiển thị. Mô hình và bộ quy tắc đã có trong mã nguồn. Để tự tạo APK, chạy `flutter build apk --release` trong thư mục `mobile/` và lấy tệp tại `build/app/outputs/flutter-apk/app-release.apk`.
+
+## Cấu trúc kho mã nguồn
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [mobile/](mobile/) | Ứng dụng Flutter, giao diện camera, mô hình chạy trên điện thoại và dữ liệu đi kèm |
+| [knowledge_base/](knowledge_base/) | Bộ quy tắc phân loại theo loại rác và tình trạng của vật phẩm |
+| [ml/](ml/) | Mã huấn luyện, xử lý dữ liệu và xuất mô hình TensorFlow Lite |
+| [docs/](docs/) | Tài liệu nghiên cứu người dùng, thiết kế tương tác và đánh giá khả dụng |
+| [.github/](.github/) | Biểu mẫu báo lỗi, mô tả yêu cầu và đề nghị hợp nhất mã |
+
+## Thành viên Nhóm 1
+
+| Thành viên | Mã sinh viên | Vai trò và nhiệm vụ | Đóng góp |
+| --- | --- | --- | ---: |
+| Đào Phương Nam | 23021639 | Trưởng nhóm, phụ trách phần xử lý dữ liệu và tương tác đa phương thức. Xây dựng bộ quy tắc phân loại, tích hợp nhận dạng và tổng hợp giọng nói, quản lý kho mã nguồn và kiểm tra tích hợp liên tục. | 33% |
+| Nguyễn Thị Hải Yến | 23021756 | Quản lý dự án và phát triển ứng dụng. Điều phối các đợt phát triển, thiết kế kiến trúc Flutter, xây dựng chức năng xem trước hình ảnh camera và tích hợp mô hình TFLite trên thiết bị. | 33% |
+| Bùi Khánh An | 23021459 | Phụ trách học máy. Chuẩn bị dữ liệu, chia tập theo nhóm để tránh rò rỉ dữ liệu, tinh chỉnh MobileNetV3/EfficientNet, lượng tử hóa INT8 sau huấn luyện và xuất mô hình TFLite. | 1% |
+| Ngô Thị Ngọc Linh | 23021608 | Phụ trách thiết kế trải nghiệm và kiểm thử. Nghiên cứu người dùng, xây dựng chân dung người dùng và nguyên mẫu Figma, đánh giá khả dụng bằng thang SUS và phương pháp nói thành lời khi thao tác, kiểm thử chức năng. | 33% |
+
+<details>
+<summary><strong>Quy trình đóng góp</strong></summary>
+
+Tạo nhánh riêng theo mục đích thay đổi, chẳng hạn `feat/mobile-camera-preview` cho tính năng, `fix/kb-schema-validation` cho bản sửa lỗi hoặc `docs/sprint-1-personas` cho tài liệu. Gửi pull request để nhóm rà soát trước khi hợp nhất vào `main`. Khi bổ sung commit sau khi được duyệt, cần được duyệt lại.
+
+Giữ lại chú thích và tài liệu trong mã của các thành viên. Lưu ảnh và tệp nén của bộ dữ liệu huấn luyện bên ngoài Git. Khi sửa ứng dụng, chạy `flutter analyze` và `flutter test` trong thư mục `mobile/` trước khi gửi pull request.
+
+</details>
