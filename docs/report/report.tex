@@ -125,12 +125,12 @@
 \textbf{40\%} \\
 \addlinespace[2pt]
 Nguyễn Thị Hải Yến & \texttt{23021756} &
-\textbf{Mobile UI, Làm sạch dữ liệu, QA Android \& Design Rules:} Khởi tạo khung camera Flutter (\texttt{PR \#2}) và nối luồng \texttt{CameraView $\rightarrow$ ClarificationDialog $\rightarrow$ ResultCard} + WCAG AA (\texttt{PR \#7}); thu thập 299 ảnh / 60 vật thể (\texttt{PR \#27}); kiểm duyệt và làm sạch 5.017 ảnh HuggingFace qua 12 vòng cho \texttt{v3} (\texttt{PR \#28}); hoàn thiện \texttt{v3.4} KB \texttt{1.2.0} (``Ngoài bỏ thùng'', ``Danh mục'', lifecycle camera --- \texttt{PR \#30}); kiểm thử E2E trên Honor X6, đo latency \& quay video demo (\texttt{PR \#31}); phân tích 8 nguyên tắc vàng Shneiderman (\texttt{PR \#33}). &
-\textbf{35\%} \\
+\textbf{Mobile UI, Làm sạch dữ liệu, QA Android \& Tổng hợp báo cáo:} Khung camera Flutter (\texttt{PR \#2}) và nối luồng \texttt{CameraView $\rightarrow$ ClarificationDialog $\rightarrow$ ResultCard} + WCAG AA (\texttt{PR \#7}); thu thập 299 ảnh / 60 vật thể (\texttt{PR \#27}); làm sạch 5.017 ảnh HuggingFace cho \texttt{v3} (\texttt{PR \#28}); \texttt{v3.4} KB \texttt{1.2.0} (``Ngoài bỏ thùng'', ``Danh mục'' --- \texttt{PR \#30}); kiểm thử E2E Honor X6, đo latency \& video demo (\texttt{PR \#31}); 8 nguyên tắc vàng \& đối chiếu báo cáo (\texttt{PR \#33, \#35}). &
+\textbf{30\%} \\
 \addlinespace[2pt]
 Ngô Thị Ngọc Linh & \texttt{23021608} &
-\textbf{HCI/UX, Chụp ảnh VN \& Kiểm thử khả dụng SUS:} Nghiên cứu 4 Persona; chuẩn hóa \texttt{user\_flow\_v2.md}, \texttt{ecosort\_prototype\_v2.html}, đánh giá \texttt{heuristic\_walkthrough.md} (\texttt{PR \#25}); chỉnh sửa giao diện Flutter (\texttt{PR \#26}); thu thập 150 ảnh / 30 vật thể cho 5 lớp rác bếp VN (\texttt{PR \#23}); trực tiếp thực hiện Guerrilla Usability Test \& thang đo SUS trên 9 người dùng thật gồm 3 người $\ge 55$ tuổi kèm ảnh minh chứng thực địa (Issue \#14). &
-\textbf{25\%} \\
+\textbf{HCI/UX, Chụp ảnh VN \& Kiểm thử khả dụng SUS:} Nghiên cứu 4 Persona; chuẩn hóa \texttt{user\_flow\_v2.md}, \texttt{ecosort\_prototype\_v2.html}, \texttt{heuristic\_walkthrough.md} (\texttt{PR \#25}); chỉnh sửa giao diện Flutter (\texttt{PR \#26}); thu thập 150 ảnh / 30 vật thể cho 5 lớp rác bếp VN (\texttt{PR \#23}); trực tiếp thực hiện Guerrilla Usability Test \& thang đo SUS trên 9 người dùng thật gồm 3 người $\ge 55$ tuổi kèm ảnh minh chứng thực địa (Issue \#14). &
+\textbf{30\%} \\
 \addlinespace[2pt]
 Bùi Khánh An & \texttt{23021459} &
 \textbf{AI/ML (Phụ trách ban đầu):} Đẩy 01 nhánh thử nghiệm nội bộ \texttt{feat/ml-vn-v2} (chưa mở PR, chưa merge vào \texttt{main}); quá hạn SLA 48 giờ tại Issue \#15, không tham gia chụp ảnh dataset VN và chưa đóng góp mã nguồn hợp nhất trên nhánh chính (\texttt{0 commits} trên \texttt{main}). &
@@ -203,13 +203,36 @@ P4 & \textbf{Người cao tuổi} (vd: Bác Tâm, 62 tuổi) & Thị lực suy g
 Từ các chân dung trên, nhóm khóa 5 User Stories cốt lõi ở \texttt{docs/user\_stories\_mvp.md} làm hợp đồng phát triển xuyên suốt 3 phân hệ:
 \begin{itemize}
   \item \textbf{US-01 (P0) --- Nhận diện camera ngoại tuyến thời gian thực:} Hoạt động 100\% ở chế độ Máy bay (Airplane Mode), suy luận on-device $p95 \le 800\text{ms}$ (cập nhật theo ngưỡng đo thực tế \texttt{PR \#31}), tổng thời gian tác vụ $\le 8\text{s}$, chặn đoán bừa khi độ tự tin $< 0.60$ bằng nút Đèn pin, Chụp lại và Danh mục offline.
-  \item \textbf{US-02 (P0) --- Hộp thoại làm rõ trạng thái vật phẩm:} Khi lớp nhận diện thuộc 14/20 lớp phụ thuộc trạng thái (\texttt{requires\_clarification = true}), bật bottom sheet trong $\le 300\text{ms}$ với tối đa 1 câu hỏi nhị phân + lựa chọn \emph{``Không chắc''} chọn phương án an toàn hơn.
-  \item \textbf{US-03 (P0) --- Trợ năng và Giọng nói tiếng Việt:} Đọc to kết quả bằng \texttt{flutter\_tts} (\texttt{vi-VN}), hỗ trợ tìm kiếm giọng nói (\texttt{AsrService}) có trích xuất trạng thái sạch/bẩn trực tiếp từ câu nói, và chế độ chữ lớn cho người cao tuổi.
-  \item \textbf{US-04 (P1) --- Báo cáo kết quả sai có kiểm soát:} Nút \emph{``Sai rồi''} cho phép chọn đúng nhãn trong 1 chạm, lưu ẩn danh cục bộ sau hộp thoại xin phép (\emph{Opt-In}).
+  \item \textbf{US-02 (P0) --- Hộp thoại làm rõ trạng thái vật phẩm:} Khi lớp nhận diện thuộc 14/20 lớp phụ thuộc trạng thái (\texttt{requires\_clarification = true}), bật bottom sheet trong $\le 300\text{ms}$ với tối đa 1 câu hỏi nhị phân (1 chạm) và các nút thoát an toàn (\emph{$\times$}, \emph{Báo sai}, \emph{Chụp lại}); phương án \emph{``Không chắc''} mới dừng ở mức đề xuất trên bản mẫu \texttt{v2.html} và chưa triển khai trong \texttt{v3.4}.
+  \item \textbf{US-03 (P0) --- Trợ năng và Giọng nói tiếng Việt:} Đọc to kết quả bằng \texttt{flutter\_tts} (\texttt{vi-VN}), hỗ trợ tìm kiếm giọng nói (\texttt{AsrService}) có trích xuất trạng thái sạch/bẩn trực tiếp từ câu nói, chế độ chữ lớn cho người cao tuổi và gợi ý \emph{``Ngoài bỏ thùng''} (\texttt{v3.4}).
+  \item \textbf{US-04 (P1) --- Báo cáo kết quả sai có kiểm soát:} Nút \emph{``Báo sai''} cho phép người dùng thoát luồng nhận diện nhầm và mở ngay \emph{Danh mục} để tự tra cứu; nhật ký phản hồi lưu ẩn danh cục bộ trên thiết bị (chưa có đồng bộ máy chủ, hộp thoại xin phép gửi mạng hoặc lưu lại nhãn đúng do người dùng chọn).
   \item \textbf{US-05 (P1) --- Theo dõi thói quen (Eco-Streak):} Ghi nhận chuỗi ngày phân loại cục bộ qua chữ ký HMAC SHA-256 nhằm tạo phản hồi tích cực nhẹ nhàng.
 \end{itemize}
 
-Các yêu cầu phi chức năng bắt buộc gồm: Android SDK $\ge 26$ (API 26+, kiến trúc \texttt{arm64-v8a}), kích thước mô hình $\le 5.0\text{ MB}$ (hiện đạt $1.84\text{ MB}$), kích thước file APK cài đặt $< 30\text{ MB}$ (hiện đạt $27.6\text{ MB}$), độ tương phản màu chữ/nền $\ge 4.5:1$ theo WCAG 2.1 AA, và vùng chạm tối thiểu $\ge 48\text{dp}$ (khớp ngưỡng $\ge 44\times 44\text{px}$ của WCAG 2.5.5).
+Bảng~\ref{tab:nfr} tổng hợp các yêu cầu phi chức năng (NFR) cốt lõi và mức đáp ứng thực tế của phiên bản \texttt{v3.4}, trong đó nêu rõ 2 chỉ tiêu mô hình chưa đạt ngưỡng mục tiêu ban đầu.
+
+\begin{table}[htbp]
+\centering
+\caption{Yêu cầu phi chức năng (NFR) và mức đáp ứng thực tế ở phiên bản \texttt{v3.4}.}
+\label{tab:nfr}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X l l@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Ngưỡng mục tiêu} & \textbf{Hiện trạng (\texttt{v3.4})} & \textbf{Đánh giá} \\
+\midrule
+Nền tảng & Android SDK $\ge 26$ (\texttt{arm64-v8a}) & Vận hành trên Honor X6 \& Honor 50 & Đạt \\
+Kích thước mô hình & $\le 5.0\text{ MB}$ & $1.84\text{ MB}$ & Đạt \\
+Kích thước APK & $< 30\text{ MB}$ & $27.6\text{ MB}$ ($28.47\text{ MB}$ cài đặt) & Đạt \\
+Độ trễ suy luận & $p95 \le 800\text{ ms}$ (tổng tác vụ $\le 8\text{ s}$) & $p95 = 616.4\text{ ms}$ (tổng $1.271\text{ ms}$) & Đạt \\
+Tương phản & $\ge 4.5:1$ theo WCAG 2.1 AA \cite{wcag21} & $5.13:1 \text{ đến } 7.56:1$ & Đạt \\
+Vùng chạm & $\ge 48 \times 48\text{ dp}$ (WCAG 2.5.5 $\ge 44\text{ px}$) & $48\text{ dp}$ ($64\text{ dp}$ ở Chữ lớn) & Đạt \\
+Độ chính xác & 20 lớp $\ge 70\%$ & $80.71\%$ Keras / $79.53\%$ TFLite & Đạt \\
+Macro F1 3 nhóm & $\ge 0.85$ & $0.7495$ (Keras \texttt{v3}) & \textbf{Chưa đạt} \\
+Lượng tử hóa & INT8 toàn phần & FP16 & \textbf{Khác đặc tả} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ============================================================================
 % CHƯƠNG 3: QUY TRÌNH THIẾT KẾ GIAO DIỆN VÀ TƯƠNG TÁC (HCI DESIGN)
@@ -236,7 +259,7 @@ Thay vì để mô hình học sâu tự đoán thẳng 3 nhóm rác (dễ sai h
   \node[dec, right=of cv] (conf) {$p \ge 0.60$?};
   \node[proc, below=0.95cm of conf] (low) {Fallback ($<0.60$)\\Đèn pin $\cdot$ Chụp lại $\cdot$ Tìm offline};
   \node[dec, right=0.9cm of conf] (clar) {Cần hỏi\\trạng thái?};
-  \node[proc, below=0.95cm of clar] (dlg) {ClarificationDialog\\(Sạch / Bẩn / Không chắc)};
+  \node[proc, below=0.95cm of clar] (dlg) {ClarificationDialog\\(Sạch / Bẩn $\cdot$ Báo sai / Chụp lại)};
   \node[res, right=0.9cm of clar] (card) {ResultCard + TTS\\Nhóm $\rightarrow$ Việc làm $\rightarrow$ CV 9368};
   \node[haz, above=0.85cm of clar] (danger) {Thẻ Nguy hại (Đỏ)\\Cách ly \& Điểm thu hồi};
 
@@ -313,7 +336,28 @@ Từ cơ sở lý thuyết Chương 7 --- \emph{Design Rules} (Dix et al., 2004)
 \end{tabularx}
 \end{table}
 
-\textbf{Bài học kiến trúc từ thử nghiệm thực tế (11/12/2026):} Khi thử nghiệm bản trung gian trên điện thoại thật, việc quét nhầm một củ khoai thành ``Túi ni-lông'' từng đẩy người dùng vào hộp thoại hỏi trạng thái không có nút thoát, vi phạm đồng thời các nguyên tắc \textbf{5, 6 và 7}. Nhóm đã khắc phục triệt để bằng cách bổ sung đồng bộ nút đóng $\times$, \emph{Chụp lại} và \emph{Báo sai} trong \texttt{ClarificationDialog}, đồng thời tách thông báo fallback $<0.60$ thành \emph{``Chưa nhận ra món này''} thay vì luôn nhắc bật đèn Flash khi món nằm ngoài 20 lớp (\emph{honesty}).
+\textbf{Bài học kiến trúc từ thử nghiệm thực tế (11/12/2026):} Khi thử nghiệm bản trung gian trên điện thoại thật, việc quét nhầm một củ khoai thành ``Túi ni-lông'' từng đẩy người dùng vào hộp thoại hỏi trạng thái không có nút thoát, vi phạm đồng thời các nguyên tắc \textbf{5, 6 và 7}. Nhóm đã khắc phục triệt để bằng cách bổ sung đồng bộ nút đóng $\times$, \emph{Chụp lại} và \emph{Báo sai} trong \texttt{ClarificationDialog}, tách thông báo fallback $<0.60$ thành \emph{``Chưa nhận ra món này''} thay vì luôn nhắc bật đèn Flash khi món nằm ngoài 20 lớp (\emph{honesty}), và mở ngay \emph{Danh mục} khi người dùng báo sai.
+
+\textbf{Tổng hợp 5 nguyên lý HCI trong phiên bản \texttt{v3--v3.4} và các khoảng trống thiết kế còn mở:} Ngoài 8 nguyên tắc vàng, nhóm đối chiếu bản dựng \texttt{v3--v3.4} qua 5 nguyên lý nhận thức và công thái học (Bảng~\ref{tab:hci_v3_principles}). Ở bản \texttt{v3.4}, nút \emph{Danh mục} thay thế ``Gõ tên'' hiển thị sẵn 20 loại rác kèm bộ lọc 5 thẻ (không tự bật bàn phím); khung \emph{``Ngoài bỏ thùng''} bổ sung ở 14 nhánh an toàn (tắt với nguy hại và bao bì còn bẩn); và nút \emph{Nghe} hợp nhất đọc nối câu hướng dẫn chính với gợi ý tận dụng. Tuy vậy, nhóm ghi nhận 4 điểm cần cải thiện: (1) làm tối nền phía sau hộp thoại làm rõ (các nút phía sau vẫn sáng); (2) triển khai lựa chọn \emph{``Không chắc''} trong hộp thoại; (3) bổ sung mục \emph{``Hay được tra''} và lưới 10 loại vật liệu gợi ý; và (4) so sánh định lượng giữa lọc theo \emph{nhóm rác} (hiện tại) với lọc theo \emph{vật liệu} (khi người dùng chưa biết trước nhóm).
+
+\begin{table}[htbp]
+\centering
+\caption{Năm nguyên lý HCI áp dụng trên EcoSort \texttt{v3--v3.4}.}
+\label{tab:hci_v3_principles}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Nguyên lý} & \textbf{Quyết định thiết kế hiện thực trong \texttt{v3--v3.4}} \\
+\midrule
+Gestalt (gần nhau) & Đặt 3 đầu vào \emph{Nói $\cdot$ Chụp $\cdot$ Danh mục} trên cùng dải đáy màn hình, mỗi biểu tượng có nhãn chữ rõ ràng. \\
+Lý thuyết trí nhớ & Gắn nhãn cả 3 cách nhập; tìm bằng tên đời thường cả không dấu; giữ tên món cố định trên thẻ kết quả. \\
+Lý thuyết chú ý & Thẻ kết quả chiếm toàn màn hình; tên nhóm rác là chữ lớn nhất, hành động đặt ngay dưới; căn cứ pháp lý thu gọn trong mục ``Vì sao?''. \\
+Định luật Fitts & Nút chụp đặt chính giữa đường kính $76\text{ px}$; các nút tác vụ chính trên thẻ kết quả cao tối thiểu $56\text{ px}$. \\
+Mô hình tinh thần \cite{norman2013} & Trình tự nhận ra món $\rightarrow$ quan sát trạng thái $\rightarrow$ biết cách bỏ; câu hỏi và nhãn lựa chọn sinh từ cùng 1 quy tắc trong \texttt{rules.json}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ============================================================================
 % CHƯƠNG 4: XÂY DỰNG HỆ THỐNG (SYSTEM IMPLEMENTATION)
@@ -327,7 +371,7 @@ Phân hệ sử dụng JSON Schema Draft 2020-12 (\texttt{waste\_rule\_schema.js
 \[
 \text{Kết quả xử lý} = \mathcal{F}(\text{item\_id}, \text{is\_clean}, \text{has\_food})
 \]
-Trong 20 lớp, có đúng \textbf{14 lớp} mang cờ \texttt{requires\_clarification = true}, \textbf{5 lớp} cho kết quả trực tiếp ngay sau nhận diện, và \textbf{1 lớp} nguy hại mặc định (\texttt{pin\_da\_qua\_su\_dung}). Bản \texttt{1.2.0} (\texttt{PR \#30}) bổ sung \textbf{14 nhánh gợi ý ``Ngoài bỏ thùng''} (\texttt{keep\_tip\_vi} $\le 70$ ký tự, \texttt{keep\_detail\_vi} $\le 300$ ký tự) gợi ý tái sử dụng/thu gom thực tiễn (như tái sử dụng chai thủy tinh, bán đồng nát thùng carton/lon nhôm). Ngoài ra, \texttt{khau\_trang\_y\_te} rẽ nhánh động sang cảnh báo nguy hại Đỏ nếu đến từ người bệnh truyền nhiễm (CV 9368 mục 3.1.1), và \textbf{8 lớp bao bì} kích hoạt cờ \texttt{secondary\_food\_stream\_required} khi còn thức ăn thừa. Toàn bộ schema được kiểm chứng tự động qua \texttt{test\_kb\_schema.py} và đồng bộ từng byte với \texttt{mobile/assets/kb/}.
+Trong 20 lớp, có đúng \textbf{14 lớp} mang cờ \texttt{requires\_clarification = true}, \textbf{5 lớp} cho kết quả trực tiếp ngay sau nhận diện, và \textbf{1 lớp} nguy hại mặc định (\texttt{pin\_da\_qua\_su\_dung}), tạo thành tổng cộng \textbf{34 nhánh trạng thái}. Bản \texttt{1.2.0} (\texttt{PR \#30}) bổ sung \textbf{14 nhánh gợi ý ``Ngoài bỏ thùng''} (\texttt{keep\_tip\_vi} $\le 70$ ký tự, \texttt{keep\_detail\_vi} $\le 300$ ký tự) gợi ý tái sử dụng/thu gom thực tiễn (như tái sử dụng chai thủy tinh, bán đồng nát thùng carton/lon nhôm). Ngoài ra, \texttt{khau\_trang\_y\_te} rẽ nhánh động sang cảnh báo nguy hại Đỏ nếu đến từ người bệnh truyền nhiễm (CV 9368 mục 3.1.1); lớp \texttt{manh\_gom\_su\_thuy\_tinh\_vo} hỏi theo \textbf{vật liệu} (thủy tinh hay gốm sứ) thay vì sạch/bẩn; và \textbf{9 lớp bao bì} kích hoạt cờ \texttt{secondary\_food\_stream\_required} khi còn thức ăn thừa. Toàn bộ schema đạt \textbf{10/10 nhóm kiểm tra tự động} qua \texttt{test\_kb\_schema.py} (cấu trúc, tương phản màu, khớp 20 nhãn, 80/80 lượt tra cứu trạng thái, ánh xạ CV 9368, tìm kiếm có dấu/không dấu, độ dài gợi ý, luật thức ăn thừa) và đồng bộ từng byte với \texttt{mobile/assets/kb/}.
 
 {\scriptsize
 \renewcommand{\arraystretch}{1.12}
@@ -409,11 +453,37 @@ Tính đến bản đóng băng \texttt{v2} (\texttt{PR \#20}) và bản sạch 
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.235\linewidth}
   \centering
-  \includegraphics[width=\linewidth]{../evaluation/screenshots/06a_result_hazard_battery.jpg}
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/06b_result_hazard_battery.jpg}
   \caption{Cảnh báo nguy hại Đỏ}
 \end{subfigure}
-\caption{Ảnh chụp màn hình ứng dụng EcoSort \texttt{v3.4} vận hành ngoại tuyến trên thiết bị Android thật (\texttt{docs/evaluation/screenshots/}).}
+\caption{Ảnh chụp màn hình luồng chính EcoSort \texttt{v3.4} trên thiết bị Android thật (\texttt{docs/evaluation/screenshots/}).}
 \label{fig:mobile_screens}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/07b_low_confidence.jpg}
+  \caption{Chưa nhận ra món ($<0.60$)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/16b_filter_hazard.png}
+  \caption{Danh mục lọc Nguy hại}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/12_voice_asr.png}
+  \caption{Tìm kiếm giọng nói}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/17_benmark.jpg}
+  \caption{Nhật ký benchmark}
+\end{subfigure}
+\caption{Các màn hình phụ trợ: fallback độ tin cậy thấp, bộ lọc Danh mục, ASR tiếng Việt và đo hiệu năng on-device.}
+\label{fig:mobile_screens_extra}
 \end{figure}
 
 % ============================================================================
@@ -453,7 +523,7 @@ TFLite Test Acc (20 lớp / 3 nhóm) & 70.44\% / 84.97\% & 77.88\% / 89.60\% & \
 
 Trong đối chứng giữa \texttt{v2} và \texttt{v3} (\path{ml/reports/v3/v2_vs_v3_ablation.json}), việc loại bỏ 52.7\% ảnh nhiễu từ tập mở (\texttt{PR \#28}) giúp độ chính xác TFLite trên tập kiểm thử sạch đạt \textbf{79.53\%} (20 lớp) và \textbf{90.35\%} (3 nhóm rác). Đặc biệt trên 240 ảnh sạch chưa từng xuất hiện trong tập train của cả hai phiên bản, \texttt{v3} vượt \texttt{v2} $+2.50$ điểm phần trăm ($74.17\% \rightarrow 76.67\%$); trên 150 ảnh HF sạch riêng đạt $85.33\%$ ($+5.33$ điểm \%), nổi bật nhất là lớp \path{do_hop_kim_loai} tăng từ $42.11\%$ ($8/19$) lên \textbf{73.68\%} ($14/19$) nhờ khắc phục 55 mẫu gán sai nhãn trong thư mục 117. Trên tập test VN giữ riêng (90 ảnh / 18 vật mới), mô hình lai đạt $62.22\%$--$64.44\%$ (tăng $+36.66$--$38.88$ điểm \% so với mốc $25.56\%$ của \texttt{v1}), trong đó các lớp bao bì VN như \path{hop_sua_giay}, \path{giay_an_da_qua_su_dung}, \path{vo_goi_mi_bim_bim} đạt độ chính xác cao, còn nhóm thực phẩm bề mặt hỗn tạp (\path{rau_cu_qua_thua}, \path{thuc_an_thua_com_canh}) vẫn là điểm nghẽn do số lượng vật thể tự chụp còn ít.
 
-Hình~\ref{fig:cm_v3} trình bày ma trận nhầm lẫn của \texttt{ecosort\_v3.tflite} trên 20 lớp chi tiết và khi quy chiếu về 3 nhóm rác pháp định, còn Hình~\ref{fig:gradcam_v3} minh họa bản đồ nhiệt Grad-CAM chứng minh mô hình tập trung vào cấu trúc nhãn chai, thân lon và bề mặt giấy thay vì nhiễu nền.
+Hình~\ref{fig:cm_v3} trình bày ma trận nhầm lẫn của \texttt{ecosort\_v3.tflite} trên 20 lớp chi tiết và khi quy chiếu về 3 nhóm rác pháp định. Hình~\ref{fig:gradcam_v3} đối chiếu 4 bản đồ nhiệt Grad-CAM \cite{gradcam} đại diện cho cả ca dự đoán đúng và ca nhiễu bối cảnh: mô hình dự đoán chính xác \texttt{hop\_sua\_giay} ($98.8\%$) và \texttt{thung\_bia\_carton} ($88.8\%$) khi tập trung vào thân hộp và nếp bìa, nhưng ở mẫu \texttt{lon\_nhom} có cốc bia kế bên, vùng chú ý bị kéo sang cốc nên đoán nhầm \texttt{chai\_nhua\_pet} ($52.5\%$); tương tự, mẫu \texttt{coc\_nhua\_tra\_sua} bị kéo xuống phần thạch đáy cốc dẫn tới nhầm \texttt{chai\_lo\_thuy\_tinh} ($54.2\%$). Đáng chú ý là cả hai ca nhiễu nền đều có độ tin cậy dưới ngưỡng $0.60$, nên bộ chặn của \texttt{v3.4} từ chối đoán bừa và chuyển sang màn fallback an toàn.
 
 \begin{figure}[htbp]
 \centering
@@ -475,30 +545,30 @@ Hình~\ref{fig:cm_v3} trình bày ma trận nhầm lẫn của \texttt{ecosort\_
 \centering
 \begin{subfigure}[t]{0.48\linewidth}
   \centering
-  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_0_chai_nhua_pet.png}
-  \caption{\texttt{chai\_nhua\_pet}}
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_2_hop_sua_giay.png}
+  \caption{\texttt{hop\_sua\_giay} (đúng, $98.8\%$)}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.48\linewidth}
   \centering
-  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_1_lon_nhom.png}
-  \caption{\texttt{lon\_nhom}}
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_5_thung_bia_carton.png}
+  \caption{\texttt{thung\_bia\_carton} (đúng, $88.8\%$)}
 \end{subfigure}\\[4pt]
 \begin{subfigure}[t]{0.48\linewidth}
   \centering
-  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_2_hop_sua_giay.png}
-  \caption{\texttt{hop\_sua\_giay}}
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_1_lon_nhom.png}
+  \caption{\texttt{lon\_nhom} $\rightarrow$ \texttt{chai\_nhua\_pet} ($52.5\%$)}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.48\linewidth}
   \centering
-  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_4_giay_bao_sach_vo.png}
-  \caption{\texttt{giay\_bao\_sach\_vo}}
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_3_coc_nhua_tra_sua.png}
+  \caption{\texttt{coc\_nhua\_tra\_sua} $\rightarrow$ \texttt{chai\_lo\_thuy\_tinh} ($54.2\%$)}
 \end{subfigure}
-\caption{Bản đồ giải thích Grad-CAM của \texttt{ecosort\_v3} xác nhận vùng chú ý tập trung vào đặc trưng rác thải.}
+\caption{Đối chiếu Grad-CAM của \texttt{ecosort\_v3}: 2 ca đúng tự tin cao (trên) và 2 ca nhiễu vật thể nền/đáy cốc (dưới, đều $<0.60$).}
 \label{fig:gradcam_v3}
 \end{figure}
 
 \subsection{Kết quả kiểm thử ngoại tuyến trên thiết bị Android thật (Issue \#22)}
-Tại \texttt{PR \#31} (\texttt{docs/evaluation/android\_e2e\_qa\_report.md}), Yến thực hiện kiểm thử E2E toàn diện bản \texttt{v3.4.0} (\texttt{28.471.910 bytes}, \texttt{ecosort\_v3.tflite} + \texttt{rules.json 1.2.0}) trên thiết bị \textbf{Honor X6 (Android 17)} bật hoàn toàn \textbf{Chế độ Máy bay (Airplane Mode)}:
+Tại \texttt{PR \#31} (\texttt{docs/evaluation/android\_e2e\_qa\_report.md}), Yến thực hiện kiểm thử E2E toàn diện bản \texttt{v3.4.0} (\texttt{28.471.910 bytes}, \texttt{ecosort\_v3.tflite} + \texttt{rules.json 1.2.0}) trên thiết bị \textbf{Honor X6 (RAM 4 GB)} bật hoàn toàn \textbf{Chế độ Máy bay (Airplane Mode)} trong toàn bộ 16 ca chức năng và 30 lượt đo độ trễ (một số ảnh chụp minh họa giao diện được chụp bổ sung ở phiên khác có thể còn hiển thị biểu tượng kết nối trên thanh trạng thái):
 \begin{itemize}
   \item \textbf{Kiểm thử chức năng (16/16 TC đạt --- TC-01..TC-16):} Xác nhận hoạt động ngoại tuyến hoàn chỉnh cho cả 3 nhóm rác + cảnh báo Nguy hại Đỏ, hộp thoại \emph{``Ngoài bỏ thùng''}, \emph{Danh mục} lọc theo nhóm và tìm kiếm không dấu, chế độ \emph{Chữ lớn} tự động đọc TTS, ASR tiếng Việt, Eco-Streak và hàng đợi Feedback Opt-In (lưu cục bộ 3 phản hồi ngoại tuyến).
   \item \textbf{Đo hiệu năng thực tế trên 30 lượt chụp (\texttt{InferenceBenchmarkLogger}):} Thời gian suy luận on-device (bao gồm giải mã ảnh và resize Dart) đạt trung vị \textbf{p50 = 573.0 ms} và \textbf{p95 = 616.4 ms} (đạt ngưỡng mục tiêu $\le 800\text{ ms}$ theo AC-01.1); tổng thời gian hoàn thành tác vụ đạt \textbf{p95 = 1.271 ms} (đạt ngưỡng $\le 8.000\text{ ms}$ theo AC-01.3); tỷ lệ rơi vào fallback $< 0.60$ là \textbf{6/30 lượt (20\%)}.
@@ -562,10 +632,11 @@ Nhóm tiến hành thử nghiệm khả dụng thực địa (Guerrilla Usabilit
 \end{figure}
 
 \subsection{Hạn chế, Bài học rút ra và Hướng phát triển}
-Qua quá trình triển khai từ \texttt{v1} lên \texttt{v3.4}, kiểm thử E2E trên hai thiết bị thật (Honor 50 và Honor X6 Android 17) và thử nghiệm SUS trên 9 người dùng, nhóm ghi nhận 4 hạn chế thực tiễn:
+Qua quá trình triển khai từ \texttt{v1} lên \texttt{v3.4}, kiểm thử E2E trên hai thiết bị thật (Honor 50 và Honor X6 RAM 4 GB) và thử nghiệm SUS trên 9 người dùng (\cite{brooke1996,iso9241}), nhóm ghi nhận 5 hạn chế thực tiễn:
 \begin{enumerate}
-  \item \textbf{Thiếu hụt đa dạng mẫu ở thực phẩm hữu cơ và nhầm lẫn hình trụ kim loại (O-3):} Việc thay thế hoàn toàn tập mở bằng 8--9 vật thể tự chụp khiến lớp \texttt{rau\_cu\_qua\_thua} và \texttt{thuc\_an\_thua\_com\_canh} thiếu độ phủ hình thái; đồng thời QA thực tế phát hiện pin AA/AAA rời có thể nhầm sang \texttt{lon\_nhom} dưới ánh sáng phòng (tỷ lệ fallback $<0.60$ đạt $20\%$). Cần bổ sung mẫu pin rời đa góc và trộn tăng cường thay vì thay thế cứng khi số vật thể $< 25\text{--}30$.
-  \item \textbf{Khả năng tự khám phá nút Chữ lớn / Nói với người mới \& người cao tuổi:} Kết quả SUS chỉ ra $2/9$ người cần hỗ trợ hoặc góp ý thiếu gợi ý vị trí nút \emph{Chữ lớn} / \emph{Nói} (\texttt{P04, P05, P09}), đồng thời $4/9$ người chưa tự suy ra ý nghĩa vùng đỏ Grad-CAM. Bản nâng cấp tiếp theo cần thêm gợi ý nổi 1 lần (\emph{onboarding coach-mark}) chỉ vào hai nút trợ năng này trong lần mở đầu tiên.
+  \item \textbf{Thiếu hụt đa dạng mẫu ở thực phẩm hữu cơ, nhiễu nền và nhầm lẫn hình trụ kim loại (O-3):} Việc thay thế hoàn toàn tập mở bằng 8--9 vật thể tự chụp khiến lớp \texttt{rau\_cu\_qua\_thua} và \texttt{thuc\_an\_thua\_com\_canh} thiếu độ phủ hình thái; QA thực tế phát hiện pin AA/AAA rời có thể nhầm sang \texttt{lon\_nhom} dưới ánh sáng phòng (tỷ lệ fallback $<0.60$ đạt $20\%$); và Grad-CAM cho thấy bối cảnh xung quanh vẫn có thể kéo sai vùng chú ý khi vật đặt cạnh ly/cốc khác. Cần bổ sung mẫu pin rời đa góc và trộn tăng cường thay vì thay thế cứng khi số vật thể $< 25\text{--}30$.
+  \item \textbf{Hai chỉ tiêu mô hình chưa đạt NFR ban đầu:} Mô hình hiện phát hành ở dạng \texttt{FP16} thay vì lượng tử hóa \texttt{INT8}, và \texttt{Macro F1} theo 3 nhóm đạt $0.7495$ (thấp hơn mục tiêu $0.85$ do suy giảm ở lớp thực phẩm hỗn tạp).
+  \item \textbf{Khả năng tự khám phá nút Chữ lớn / Nói và khoảng trống UX chưa triển khai:} Kết quả SUS chỉ ra $2/9$ người cần hỗ trợ hoặc góp ý thiếu gợi ý vị trí nút \emph{Chữ lớn} / \emph{Nói} (\texttt{P04, P05, P09}), và $4/9$ người chưa tự suy ra ý nghĩa vùng đỏ Grad-CAM. Đồng thời, các đề xuất ở bản mẫu gồm lựa chọn \emph{``Không chắc''}, mục \emph{``Hay được tra''} và lưới 10 vật liệu chưa kịp đưa lên \texttt{v3.4}, và nút \emph{``Báo sai''} hiện chỉ lưu cục bộ thay vì ghi kèm nhãn đúng để huấn luyện lại.
   \item \textbf{Khác biệt tiền xử lý khung hình (Aspect Ratio Skew):} Trong khi \texttt{TfliteWasteClassifier} thực hiện crop vuông giữa ảnh sau xoay EXIF, script \texttt{train\_and\_export.py} vẫn resize trực tiếp ảnh chữ nhật $4:3 / 16:9$ về $224\times 224$. Đồng bộ crop vuông trong pipeline huấn luyện là nâng cấp ưu tiên cho bản huấn luyện kế tiếp.
   \item \textbf{Mở rộng dữ liệu địa phương \& bộ luật:} Danh sách điểm thu hồi chất thải nguy hại và màu thùng theo từng tỉnh/thành theo CV 9368 hiện là cấu hình cục bộ; hướng phát triển tiếp theo là đồng bộ cấu hình theo mã tỉnh và mở rộng \texttt{rules.json} lên $\sim 45$ lớp (bóng đèn, rác điện tử, rác cồng kềnh).
 \end{enumerate}
@@ -573,7 +644,7 @@ Qua quá trình triển khai từ \texttt{v1} lên \texttt{v3.4}, kiểm thử E
 % ============================================================================
 % TÀI LIỆU THAM KHẢO
 % ============================================================================
-\begin{thebibliography}{12}
+\begin{thebibliography}{14}
 \footnotesize
 \setlength{\itemsep}{2pt}
 \setlength{\parskip}{1pt}
@@ -583,6 +654,8 @@ Qua quá trình triển khai từ \texttt{v1} lên \texttt{v3.4}, kiểm thử E
 \bibitem{brooke1996} Brooke, J. (1996). SUS: A ``quick and dirty'' usability scale. In \emph{Usability Evaluation in Industry} (pp. 189--194). Taylor \& Francis. DOI: \href{https://doi.org/10.1201/9781498710411-35}{10.1201/9781498710411-35}.
 \bibitem{dix2004} Dix, A., Finlay, J., Abowd, G., \& Beale, R. (2004). \emph{Human--Computer Interaction} (3rd ed.). Pearson Prentice Hall.
 \bibitem{shneiderman2016} Shneiderman, B., Plaisant, C., Cohen, M., Jacobs, S., Elmqvist, N., \& Diakopoulos, N. (2016). \emph{Designing the User Interface: Strategies for Effective Human--Computer Interaction} (6th ed.). Pearson.
+\bibitem{norman2013} Norman, D. (2013). \emph{The Design of Everyday Things} (Revised ed.). Basic Books.
+\bibitem{iso9241} ISO (2018). \emph{ISO 9241-11:2018 Ergonomics of human--system interaction --- Part 11: Usability: Definitions and concepts}. International Organization for Standardization.
 \bibitem{rettig1994} Rettig, M. (1994). Prototyping for tiny fingers. \emph{Communications of the ACM}, 37(4), 21--27. DOI: \href{https://doi.org/10.1145/175276.175288}{10.1145/175276.175288}.
 \bibitem{nielsen1994} Nielsen, J. (1994). \emph{10 Usability Heuristics for User Interface Design}. Nielsen Norman Group. \url{https://www.nngroup.com/articles/ten-usability-heuristics/}
 \bibitem{sears1997} Sears, A. (1997). Heuristic walkthroughs: Finding the problems without the noise. \emph{International Journal of Human-Computer Interaction}, 9(3), 213--234. DOI: \href{https://doi.org/10.1201/s15327590ijhc0903_2}{10.1201/s15327590ijhc0903\_2}.
