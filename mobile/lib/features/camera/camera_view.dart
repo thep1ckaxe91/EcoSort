@@ -472,7 +472,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           'Inference p50 / p95: ${summary.p50InferenceMs.toStringAsFixed(1)} ms / ${summary.p95InferenceMs.toStringAsFixed(1)} ms\n'
           'Tổng thời gian p95: ${summary.p95TaskTimeMs.toStringAsFixed(0)} ms\n'
           'Mẫu < 60% tin cậy: ${summary.lowConfidenceCount}\n'
-          'Đạt mục tiêu <= 200ms: ${summary.meetsInferenceLatencyTarget ? "ĐẠT" : "CHƯA CÓ MẪU / VƯỢT"}\n'
+          'Đạt mục tiêu <= ${BenchmarkSummary.maxInferenceTargetMs.toInt()}ms: ${summary.meetsInferenceLatencyTarget ? "ĐẠT" : "CHƯA CÓ MẪU / VƯỢT"}\n'
           'Phản hồi sai offline: $pendingReports chờ đồng bộ ($totalReports tổng)',
         ),
         actions: [

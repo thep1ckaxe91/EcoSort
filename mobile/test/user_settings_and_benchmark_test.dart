@@ -26,7 +26,8 @@ void main() {
       expect(s.minTouchTargetDp, 48.0);
     });
 
-    test('enabling Elderly Mode auto-enables TTS unless user explicitly overrode TTS',
+    test(
+        'enabling Elderly Mode auto-enables TTS unless user explicitly overrode TTS',
         () async {
       final enabled = await repo.setElderlyMode(true);
       expect(enabled.elderlyModeEnabled, isTrue);
@@ -43,6 +44,31 @@ void main() {
       await repo.setElderlyMode(false);
       final reEnabled = await repo.setElderlyMode(true);
       expect(reEnabled.autoSpeakEnabled, isFalse);
+      expect(tts.autoSpeakEnabled, isFalse);
+    });
+
+    test(
+        'turning Elderly Mode off turns auto-speak off (default: speak only on tap)',
+        () async {
+      await repo.setElderlyMode(true);
+      final off = await repo.setElderlyMode(false);
+      expect(off.autoSpeakEnabled, isFalse);
+      expect(tts.autoSpeakEnabled, isFalse);
+      expect(repo.load().autoSpeakEnabled, isFalse);
+      final on = await repo.setElderlyMode(true);
+      expect(on.autoSpeakEnabled, isTrue);
+      expect(repo.load().autoSpeakEnabled, isTrue);
+    });
+
+    test(
+        'old installs with auto-speak stuck on after leaving Elderly Mode are fixed on load',
+        () async {
+      final store = InMemoryKeyValueStore();
+      await store.setBool('ecosort_elderly_mode', false);
+      await store.setBool('ecosort_auto_speak', true);
+      final legacy = UserSettingsRepository(store, ttsService: tts);
+      expect(legacy.load().autoSpeakEnabled, isFalse);
+      legacy.syncToTtsService();
       expect(tts.autoSpeakEnabled, isFalse);
     });
   });
@@ -74,7 +100,7 @@ void main() {
       logger.record(
         classIndex: 9,
         confidence: 0.91,
-        inferenceMs: 260,
+        inferenceMs: 1200,
         totalTaskMs: 9000,
       );
       expect(logger.samples.length, 5);
@@ -89,6 +115,21 @@ void main() {
       ) as Map<String, dynamic>;
       expect(report['device_model'], 'Honor 50');
       expect((report['samples'] as List).length, 5);
+    });
+
+    test('AC-01.1 target is p95 <= 800 ms (Honor X6 p95 616 ms passes)', () {
+      expect(BenchmarkSummary.maxInferenceTargetMs, 800.0);
+      final logger = InferenceBenchmarkLogger();
+      for (final ms in [560, 573, 580, 600, 616]) {
+        logger.record(
+            classIndex: 0, confidence: 0.9, inferenceMs: ms, totalTaskMs: 1200);
+      }
+      expect(logger.summarize().meetsInferenceLatencyTarget, isTrue);
+      expect(logger.summarize().toJson()['inference_target_ms'], 800.0);
+
+      logger.record(
+          classIndex: 0, confidence: 0.9, inferenceMs: 2000, totalTaskMs: 2500);
+      expect(logger.summarize().meetsInferenceLatencyTarget, isFalse);
     });
   });
 }

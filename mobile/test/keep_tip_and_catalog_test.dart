@@ -408,6 +408,27 @@ void main() {
       expect(listTop, greaterThan(tester.getBottomLeft(find.byType(TextField)).dy));
     });
 
+    testWidgets('auto-speak follows Chữ lớn: off by default, on with it, off again after',
+        (tester) async {
+      await pumpCamera(tester);
+      Future<bool> autoSpeakOfNextResult() async {
+        await pickFromCatalog(tester, 'vo trung', 'Vỏ trứng gà');
+        final card = tester.widget<ResultCard>(find.byType(ResultCard));
+        await scrollCardTo(tester, find.text(AppStrings.backToMainButton));
+        await tester.tap(find.text(AppStrings.backToMainButton));
+        await tester.pumpAndSettle();
+        return card.autoSpeak;
+      }
+
+      expect(await autoSpeakOfNextResult(), isFalse);
+      await tester.tap(find.text('Chữ lớn'));
+      await tester.pumpAndSettle();
+      expect(await autoSpeakOfNextResult(), isTrue);
+      await tester.tap(find.text('Chữ lớn'));
+      await tester.pumpAndSettle();
+      expect(await autoSpeakOfNextResult(), isFalse);
+    });
+
     testWidgets('suggestion mode hides filter chips', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
