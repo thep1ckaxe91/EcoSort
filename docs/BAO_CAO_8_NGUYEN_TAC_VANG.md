@@ -12,7 +12,7 @@
 1. Trình bày **bộ 8 nguyên tắc vàng** trong chương 7.
 2. Chỉ ra **thiết kế được đưa ra dựa trên đâu**: 8 nguyên tắc xuất phát từ cơ sở lý thuyết nào, và thiết kế EcoSort dựa trên những căn cứ nào, nguyên tắc nào ứng với quyết định thiết kế nào.
 
-Bảng tra cứu nhanh 8 nguyên tắc và ánh xạ sang EcoSort nằm ở file [HCI_8_NGUYEN_TAC_VANG.md](HCI_8_NGUYEN_TAC_VANG.md). Báo cáo này phân tích chi tiết.
+Bảng tổng hợp 8 nguyên tắc và ánh xạ thiết kế sang EcoSort được tích hợp trực tiếp tại Mục 5 bên dưới và trong báo cáo tổng kết chính ([report.tex](report/report.tex)). Báo cáo này phân tích chi tiết.
 
 ---
 
@@ -72,7 +72,7 @@ EcoSort giúp hộ gia đình phân loại rác theo **Luật BVMT 2020, Điều
 
 - **Cách nhập:** chụp ảnh (TFLite chạy trên máy, 20 lớp), nói tên món, hoặc chọn trong Danh mục.
 - **Cách ra kết quả:** mô hình nhận ra loại đồ vật → tra `rules.json` → hỏi sạch/bẩn nếu cần → thẻ kết quả.
-- **Người dùng mục tiêu:** Chị Lan (34 tuổi, nội trợ bận rộn) và Bác Tám (62 tuổi, mắt kém, ngại gõ chữ).
+- **Người dùng mục tiêu:** Chị Lan (34 tuổi, nội trợ bận rộn) và Bác Tâm (62 tuổi, mắt kém, ngại gõ chữ).
 - **Ràng buộc:** chạy offline, WCAG 2.1 AA, đọc kết quả bằng tiếng Việt.
 
 ---
@@ -136,7 +136,7 @@ Quy trình: nhóm thiết kế prototype v2, v3 → đánh giá chuyên gia bằ
 - **Khi không chắc** (độ tin cậy < 0,60): hiện “Chưa nhận ra món này” và 3 món có điểm cao nhất “Có phải là…?”, thay vì đoán bừa.
 - **Âm thanh:** nút **Nghe** đọc kết quả bằng tiếng Việt.
 - **Tiến độ:** dòng “Chuỗi N ngày · N điểm”.
-- **Tốc độ phản hồi** (*responsiveness*): trên Honor X6, suy luận p95 = 616,4 ms; từ chụp tới thẻ kết quả p95 = 1.271 ms, đạt tiêu chí ≤ 8 giây (theo [báo cáo E2E](../docs/evaluation/android_e2e_qa_report.md)).
+- **Tốc độ phản hồi** (*responsiveness*): trên Honor X6, suy luận p95 = 616,4 ms; từ chụp tới thẻ kết quả p95 = 1.271 ms, đạt tiêu chí ≤ 8 giây (theo [báo cáo E2E](evaluation/android_e2e_qa_report.md)).
 
 **Bài học:** bản cũ luôn báo “Chưa nhìn rõ… bật đèn Flash” mỗi khi độ tin cậy thấp, kể cả khi ảnh rõ nhưng món nằm ngoài 20 lớp. Đây là phản hồi **sai thông tin**, vi phạm nguyên lý *honesty*. Bản v3.4 đã sửa thành “Chưa nhận ra món này”.
 
@@ -232,11 +232,11 @@ Mức đáp ứng ở bảng trên là **đánh giá của chuyên gia** (nhóm 
 
 ## Tài liệu tham khảo
 
-1. Ngô Thị Duyên, *Chương 7: Design Rules*, bài giảng Tương tác Người – Máy, Khoa CNTT, ĐHQGHN ([7-Design Rules.ppt](7-Design%20Rules.ppt)).
+1. Ngô Thị Duyên, *Chương 7: Design Rules*, bài giảng Tương tác Người – Máy, Khoa CNTT, ĐHQGHN (*7-Design Rules.ppt*).
 2. A. Dix, J. Finlay, G. Abowd, R. Beale, *Human–Computer Interaction*, 3rd ed., Pearson, 2004.
 3. B. Shneiderman et al., *Designing the User Interface: Strategies for Effective Human–Computer Interaction*, Pearson.
 4. D. Norman, *The Design of Everyday Things*, Basic Books.
 5. ISO 9241-11: Ergonomics of human–system interaction – Usability.
 6. W3C, *Web Content Accessibility Guidelines (WCAG) 2.1*.
 7. Luật Bảo vệ môi trường 2020, Điều 75; Công văn 9368/BTNMT-KSONMT (02/11/2023).
-8. Tài liệu dự án: [PRD.md](PRD.md), [user_flow_v2.md](../docs/hci/user_flow_v2.md), [hci_review_v3.md](../docs/hci/hci_review_v3.md), [heuristic_walkthrough.md](../docs/hci/heuristic_walkthrough.md), [android_e2e_qa_report.md](../docs/evaluation/android_e2e_qa_report.md).
+8. Tài liệu dự án: [user_stories_mvp.md](user_stories_mvp.md), [user_flow_v2.md](hci/user_flow_v2.md), [hci_review_v3.md](hci/hci_review_v3.md), [heuristic_walkthrough.md](hci/heuristic_walkthrough.md), [android_e2e_qa_report.md](evaluation/android_e2e_qa_report.md).
