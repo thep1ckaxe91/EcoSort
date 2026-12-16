@@ -3,7 +3,7 @@
 - **Người test:** Nguyễn Thị Hải Yến (23021756)
 - **Ngày test:** 15/12/2026
 - **Số ca kiểm thử:** 16 ca, từ TC-01 đến TC-16
-- **Kết quả tóm tắt:** **18 / 18 PASS** · 0 FAIL. Hiệu năng **đạt** ngưỡng latency (mục 4).
+- **Kết quả tóm tắt:** **16 / 16 PASS** · 0 FAIL. Hiệu năng **đạt** ngưỡng latency (mục 4).
 
 ---
 
@@ -16,7 +16,7 @@ Bản được test là **v3.4**, bản mới nhất tại thời điểm test, 
 | File           | `ecosort-v3.4-arm64-v8a-release.apk`                                   |
 | Kích thước  | 28.471.910 byte                                                          |
 | Phiên bản    | `3.4.0`                                                               |
-| Mã nguồn     | ‹điền: commit đã build APK›                                        |
+| Mã nguồn     | `4595edd` (merge PR #30 trên `main`)                                   |
 | Model          | `ecosort_v3.tflite`: MobileNetV3-Small, lượng tử hóa FP16, 1,84 MB |
 | Knowledge Base | `rules.json` schema `1.2.0`, 20 lớp                                 |
 | Ký            | Khóa debug của máy build (chưa phát hành trên Play Store)         |
@@ -32,7 +32,7 @@ Bản được test là **v3.4**, bản mới nhất tại thời điểm test, 
 | Phiên bản Android           | Android 17                                                                                                   |
 | RAM                           | 4 GB                                                                                                         |
 | Cách cài                    | Sideload APK. Cảnh báo Play Protect: ‹điền: có / không›                                              |
-| Kết nối mạng               | **Chế độ máy bay bật suốt buổi test**, Wi-Fi và Bluetooth tắt (ảnh `00_airplane_mode.png`) |
+| Kết nối mạng               | **Chế độ máy bay bật suốt buổi test**, Wi-Fi và Bluetooth tắt |
 | Giọng đọc TTS              | Google TTS, giọng tiếng Việt                                                                              |
 | Trạng thái trước khi test | Đã cài bản mới nhất v3.4                                                                               |
 
@@ -47,15 +47,15 @@ Kết quả ghi: **PASS**, **FAIL** hoặc **Chưa xác minh**. Ảnh nằm tron
 | ID    | Tính năng                              | Kỳ vọng                                                                              | Kết quả | Ghi chú | Ảnh                                                            |
 | ----- | ---------------------------------------- | -------------------------------------------------------------------------------------- | --------- | -------- | --------------------------------------------------------------- |
 | TC-01 | Mở app offline                          | Vào thẳng màn camera, có 3 nút Nói · Chụp · Danh mục, không báo lỗi mạng | PASS      |          | `01_camera_home.png`                                          |
-| TC-02 | Tái chế, có hỏi (chai PET sạch)     | Hỏi trạng thái rồi ra thẻ Rác tái chế, có khung Ngoài bỏ thùng             | PASS      |          | `02a_clarification_dialog.png`, `02b_result_recyclable.png` |
-| TC-03 | Tái chế khi bẩn (hộp sữa còn sữa) | Ra Rác sinh hoạt khác, không có khung Ngoài bỏ thùng                           | PASS      |          | `03_result_dirty.png`                                         |
-| TC-04 | Thực phẩm (vỏ rau củ)                | Không hỏi, ra Rác thực phẩm                                                       | PASS      |          | `04_result_food.png`                                          |
-| TC-05 | Rác khác (giấy ăn đã dùng)        | Không hỏi, ra Rác sinh hoạt khác                                                  | PASS      |          | `05_result_residual.png`                                      |
-| TC-06 | Nguy hại: pin (pin máy tính)          | Thẻ đỏ `#B42318`, tên "Pin đã dùng", không có khung gợi ý                 | PASS      |          | `06_result_hazard_battery.png`                                |
-| TC-07 | Chưa nhận ra món (< 0,60)             | Màn "Chưa nhận ra món này", có gợi ý món, Tìm trong danh mục, Chụp lại    | PASS      |          | `07_low_confidence.png`                                       |
+| TC-02 | Tái chế, có hỏi (chai PET sạch)     | Hỏi trạng thái rồi ra thẻ Rác tái chế, có khung Ngoài bỏ thùng             | PASS      |          | `02a_clarification_dialog.jpg`, `02b_result_recyclable.jpg` |
+| TC-03 | Tái chế khi bẩn (hộp sữa còn sữa) | Ra Rác sinh hoạt khác, không có khung Ngoài bỏ thùng                           | PASS      |          | `03a_result_dirty.jpg`, `03b_result_dirty.jpg`                |
+| TC-04 | Thực phẩm (vỏ rau củ)                | Không hỏi, ra Rác thực phẩm                                                       | PASS      |          | `04a_result_food.jpg`, `04b_result_food.jpg`                  |
+| TC-05 | Rác khác (giấy ăn đã dùng)        | Không hỏi, ra Rác sinh hoạt khác                                                  | PASS      |          | `05_result_residual.jpg`, `05b_result_residual.jpg`           |
+| TC-06 | Nguy hại: pin (pin máy tính)          | Thẻ đỏ `#B42318`, tên "Pin đã dùng", không có khung gợi ý                 | PASS      |          | `06a_result_hazard_battery.jpg`, `06b_result_hazard_battery.jpg` |
+| TC-07 | Chưa nhận ra món (< 0,60)             | Màn "Chưa nhận ra món này", có gợi ý món, Tìm trong danh mục, Chụp lại    | PASS      |          | `07a_low_confidence.jpg`, `07b_low_confidence.jpg`            |
 | TC-08 | Đèn flash                              | Bật và tắt được, biểu tượng đổi theo                                        | PASS      |          | —                                                              |
 | TC-09 | TTS ở chế độ thường                | Không tự đọc; bấm Nghe hướng dẫn thì đọc tiếng Việt                       | PASS      |          | —                                                              |
-| TC-10 | Chữ lớn + tự đọc                    | Bật: chữ to, tự đọc. Tắt: không tự đọc nữa                                  | PASS      |          | `10_elderly_mode.png`                                         |
+| TC-10 | Chữ lớn + tự đọc                    | Bật: chữ to, tự đọc. Tắt: không tự đọc nữa                                  | PASS      |          | `10_elderly_mode.jpg`                                         |
 | TC-11 | Danh mục: tìm có dấu (`hộp sữa`) | Ra "Vỏ hộp sữa giấy"                                                               | PASS      |          | `11_catalog_accent.png`                                       |
 | TC-12 | Giọng nói (ASR)                        | Hiện "Đang nghe…", sau đó ra kết quả hoặc danh sách "Ý bạn là món nào?"  | PASS      |          | `12_voice_asr.png`                                            |
 
@@ -63,7 +63,7 @@ Kết quả ghi: **PASS**, **FAIL** hoặc **Chưa xác minh**. Ảnh nằm tron
 
 | ID    | Tính năng             | Kỳ vọng                                                                           | Kết quả | Ghi chú | Ảnh                                           |
 | ----- | ----------------------- | ----------------------------------------------------------------------------------- | --------- | -------- | ---------------------------------------------- |
-| TC-13 | Khung Ngoài bỏ thùng | Chai PET sạch: "Có thể gom bán ve chai hoặc cắt làm chậu cây."             | PASS      |          | `13_keep_box.png`                            |
+| TC-13 | Khung Ngoài bỏ thùng | Chai PET sạch: "Có thể gom bán ve chai hoặc cắt làm chậu cây."             | PASS      |          | `13_keep_box.jpg`                            |
 | TC-14 | Mở rộng / thu gọn    | Xem cách làm / Ẩn bớt hoạt động; TalkBack báo trạng thái                  | PASS      |          | `14_keep_expanded.png`                       |
 | TC-15 | TTS nối gợi ý        | Đọc câu hướng dẫn + "Ngoài bỏ thùng: …", không đọc phần chi tiết     | PASS      |          | —                                             |
 | TC-16 | Danh mục + lọc        | "Danh mục rác (20 loại)", không tự bật bàn phím; lọc Nguy hại còn 2 món | PASS      |          | `16a_catalog.png`, `16b_filter_hazard.png` |
@@ -72,7 +72,7 @@ Kết quả ghi: **PASS**, **FAIL** hoặc **Chưa xác minh**. Ảnh nằm tron
 
 ## 4. Hiệu năng (latency) on-device
 
-Số liệu đọc từ hộp thoại **"Hiệu năng & Nhật ký Offline (v3)"** (nhấn giữ chữ EcoSort) sau **30 lượt chụp thật** trên Honor X6, chế độ máy bay bật. Ảnh: `17_benchmark.png`.
+Số liệu đọc từ hộp thoại **"Hiệu năng & Nhật ký Offline (v3)"** (nhấn giữ chữ EcoSort) sau **30 lượt chụp thật** trên Honor X6, chế độ máy bay bật. Ảnh: `17_benmark.jpg`.
 
 | Chỉ số                                                       | Giá trị (ms)    | Tiêu chí             | Kết quả         |
 | -------------------------------------------------------------- | ----------------- | ---------------------- | ----------------- |

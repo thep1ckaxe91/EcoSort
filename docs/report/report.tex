@@ -1,0 +1,513 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=0.80]{Noto Sans Mono}
+
+\usepackage{amsmath}
+\usepackage[top=2.0cm,bottom=2.0cm,left=2.2cm,right=1.9cm,headheight=14pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.14}
+\usepackage{xurl}
+\emergencystretch=2em
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{EcoGreen}{HTML}{2E7D32}
+\definecolor{EcoOrange}{HTML}{C2410C}
+\definecolor{EcoGray}{HTML}{4B5563}
+\definecolor{EcoRed}{HTML}{B42318}
+\definecolor{TbdBorder}{HTML}{D97706}
+\definecolor{TbdBg}{HTML}{FEF3C7}
+\definecolor{InfoBg}{HTML}{F0FDF4}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=EcoGreen,
+  urlcolor=EcoOrange,
+  citecolor=EcoGreen,
+  pdftitle={Bao cao BTL INT2041\_2 - Nhom 1 - EcoSort},
+  pdfauthor={Dao Phuong Nam, Ngo Thi Ngoc Linh, Nguyen Thi Hai Yen, Bui Khanh An}
+}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\newtcolorbox{tbdbox}[1]{
+  colback=TbdBg,
+  colframe=TbdBorder,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\bfseries\sffamily\small,
+  title={[TBD --- CẦN ĐIỀN TRƯỚC 16/12/2026] #1}
+}
+
+\newtcolorbox{infobox}[1]{
+  colback=InfoBg,
+  colframe=EcoGreen,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\bfseries\sffamily\small,
+  title={#1}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\sffamily INT2041\_2 --- Tương tác Người - Máy (Nhóm 1)}
+\rhead{\small\sffamily EcoSort}
+\cfoot{\small\sffamily Trang \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+
+\begin{document}
+
+% ============================================================================
+% TRANG 1 (BẮT BUỘC: THÔNG TIN NHÓM + LINK GITHUB + BẢNG PHÂN CÔNG & %)
+% ============================================================================
+\thispagestyle{empty}
+\begin{center}
+  {\normalsize\bfseries\sffamily ĐẠI HỌC QUỐC GIA HÀ NỘI --- TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\\[1pt]
+  {\small\sffamily Học phần: Tương tác Người - Máy (\texttt{INT2041\_2}) --- Giảng viên: TS. Nguyễn Thị Kiều Chinh}\\[4pt]
+  \rule{\linewidth}{1.0pt}\\[4pt]
+  {\Large\bfseries\sffamily BÁO CÁO BÀI TẬP LỚN CUỐI KỲ}\\[3pt]
+  {\large\bfseries\color{EcoGreen} EcoSort: Ứng dụng di động đa phương thức hỗ trợ phân loại rác thải sinh hoạt tại nguồn theo trạng thái vật lý}\\[4pt]
+  \rule{\linewidth}{0.8pt}
+\end{center}
+
+\vspace{1pt}
+\begin{infobox}{Thông tin Nhóm 1 \& Mã nguồn (GitHub Repository)}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\textbf{Nhóm thực hiện:} & Nhóm 1 --- Lớp học phần \texttt{INT2041\_2} \\
+\textbf{Kho mã nguồn GitHub:} & \url{https://github.com/thep1ckaxe91/EcoSort} \\
+\textbf{Hướng dẫn cài đặt/chạy:} & Xem mục \emph{Setup \& Run Instructions} tại tệp \texttt{README.md} gốc của repository \\
+\textbf{Bản phát hành Android:} & \path{mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk} (27.6 MB, v3.4, Offline) \\
+\textbf{Thời hạn nộp \& Bảo vệ:} & Nộp bài trước 23h59 ngày 16/12/2026 --- Bảo vệ 07h00 ngày 19/12/2026 tại phòng 209-B
+\end{tabularx}
+\end{infobox}
+
+\vspace{1pt}
+\textbf{\sffamily\small Bảng phân công nhiệm vụ và đóng góp thực tế của thành viên}
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}l l X c@{}}
+\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Nhiệm vụ và đóng góp thực tế đã kiểm chứng trên hệ thống} & \textbf{Tỷ lệ (\%)} \\
+\midrule
+Đào Phương Nam & \texttt{23021639} &
+\textbf{Nhóm trưởng, Kiến trúc \& Tích hợp E2E:} Thiết kế Knowledge Base 20 lớp theo CV 9368 (\texttt{rules.json}, \texttt{kb\_engine.py}); xây dựng pipeline huấn luyện ML MobileNetV3-Small trên dữ liệu lai VN (\texttt{ecosort\_v1}--\texttt{ecosort\_v3}, Grad-CAM, ablation); tích hợp TFLite/LiteRT vào Flutter, ASR/TTS, Eco-Streak, Feedback, Benchmark Logger; review/merge PR và đóng gói APK Release (\texttt{37 commits} trên \texttt{main}). &
+\textbf{[TBD: 45\%]} \\
+\addlinespace[2pt]
+Ngô Thị Ngọc Linh & \texttt{23021608} &
+\textbf{HCI/UX \& Kiểm thử khả dụng:} Nghiên cứu 4 Persona; chuẩn hóa \texttt{user\_flow\_v2.md}, \texttt{ecosort\_prototype\_v2.html}, đánh giá \texttt{heuristic\_walkthrough.md} (PR \#25); chỉnh sửa giao diện Flutter (PR \#26); thu thập 150 ảnh / 30 vật thể cho 5 lớp rác bếp VN (\texttt{vn\_dataset\_log\_linh.md}, PR \#23); thực hiện Guerrilla Usability Test \& SUS trên người dùng thật (Issue \#14, đang chờ dữ liệu). &
+\textbf{[TBD: 30\%]} \\
+\addlinespace[2pt]
+Nguyễn Thị Hải Yến & \texttt{23021756} &
+\textbf{Mobile UI, Dữ liệu sạch \& QA Android:} Khởi tạo khung camera Flutter (\texttt{PR \#2}) và nối luồng \texttt{CameraView $\rightarrow$ ClarificationDialog $\rightarrow$ ResultCard} + WCAG AA (\texttt{PR \#7}); thu thập 299 ảnh / 60 vật thể (\texttt{PR \#27}); làm sạch 5.017 ảnh HuggingFace cho \texttt{v3} (\texttt{PR \#28}); hoàn thiện tính năng \texttt{v3.4} KB \texttt{1.2.0} (``Ngoài bỏ thùng'', ``Danh mục'', lifecycle camera --- \texttt{PR \#30}); kiểm thử E2E trên Honor X6, đo latency \& quay video demo (\texttt{PR \#31}). &
+\textbf{[TBD: 25\%]} \\
+\addlinespace[2pt]
+Bùi Khánh An & \texttt{23021459} &
+\textbf{AI/ML (Phụ trách ban đầu):} Đẩy 01 nhánh thử nghiệm nội bộ \texttt{feat/ml-vn-v2} (chưa mở PR, chưa merge vào \texttt{main}); quá hạn SLA 48 giờ tại Issue \#15, không tham gia chụp ảnh dataset VN và chưa đóng góp mã nguồn hợp nhất trên nhánh chính (\texttt{0 commits} trên \texttt{main}). &
+\textbf{[TBD: 0\%]} \\
+\midrule
+\multicolumn{3}{r}{\textbf{Tổng cộng:}} & \textbf{100\%} \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{1pt}
+\begin{tbdbox}{Xác nhận tỷ lệ \% đóng góp trước khi xuất PDF nộp (Slide 2 phải khớp 100\% bảng này)}
+\scriptsize Cần rà soát và chốt lại tỷ lệ phần trăm cuối cùng cho 4 thành viên trước khi xuất PDF nộp: tính đến thời điểm tích hợp \texttt{PR \#31}, Yến đã hoàn thành toàn bộ Issue \#11, \#21, \#22 và \texttt{PR \#30} (\texttt{v3.4}), còn Linh chưa nộp kết quả SUS thực nghiệm (Issue \#14). Đảm bảo Slide 2 khớp 100\% bảng này.
+\end{tbdbox}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% CHƯƠNG 1: ĐẶT VẤN ĐỀ VÀ MỤC TIÊU DỰ ÁN
+% ============================================================================
+\section{Đặt vấn đề và Mục tiêu dự án}
+
+\subsection{Bối cảnh bài toán và Căn cứ pháp lý}
+Từ ngày 01/01/2022, \href{https://vanban.chinhphu.vn/?pageid=27160&docid=202611}{Luật Bảo vệ môi trường số 72/2020/QH14 (Điều 75)} yêu cầu chất thải rắn sinh hoạt (CTRSH) từ hộ gia đình và cá nhân phải được phân loại thành \textbf{3 nhóm chính}: (1) chất thải rắn có khả năng tái sử dụng, tái chế; (2) chất thải thực phẩm; và (3) chất thải rắn sinh hoạt khác (bao gồm chất thải nguy hại sinh hoạt như pin, khẩu trang y tế truyền nhiễm cần để riêng). Theo \href{https://vanban.chinhphu.vn/?pageid=27160&docid=206129}{Nghị định 45/2022/NĐ-CP (Điều 26)}, hành vi không phân loại hoặc không sử dụng bao bì đúng quy định sẽ đối mặt với chế tài xử phạt hành chính, trong khi \href{https://monre.gov.vn/VanBan/Lists/VanBanChiDao/DispForm.aspx?ID=2947}{Công văn 9368/BTNMT-KSONMT (02/11/2023)} đặt mốc triển khai hướng dẫn kỹ thuật trên toàn quốc chậm nhất ngày 31/12/2024.
+
+Tuy nhiên, khoảng cách giữa quy định pháp lý và hành vi tại thùng rác gia đình Việt Nam vẫn rất lớn do ba nguyên nhân trực tiếp:
+\begin{enumerate}
+  \item \textbf{Nhầm lẫn vật liệu ``nửa nạc nửa mỡ'' và rác đặc thù Việt Nam:} Người dân dễ nhầm vỏ trứng, bã trà/cà phê là rác thực phẩm (trong khi CV 9368 mục 3.3.1 xếp vào \emph{rác thải sinh hoạt khác}), hoặc bỏ chung hộp xốp dính mỡ, cốc trà sữa còn trân châu, vỏ hộp sữa giấy còn cặn vào nhóm tái chế, làm nhiễm bẩn toàn bộ lô giấy/nhựa thu gom.
+  \item \textbf{Hạn chế của các mô hình thị giác máy tính (CV) một tầng truyền thống:} Các bộ dữ liệu và bộ phân loại phổ biến (như TrashNet hay \texttt{fritz1024}) chỉ trả lời câu hỏi \emph{``Đây là đồ vật gì?''} chứ không phân biệt được trạng thái sạch hay dính thức ăn/dầu mỡ, và thiếu hoàn toàn các lớp rác sinh hoạt quen thuộc tại Việt Nam (hộp xôi xốp, lá chuối/lá dong gói bánh, cốc trà sữa ép màng).
+  \item \textbf{Rào cản tương tác tại bối cảnh sử dụng thực tế:} Người nội trợ tay đang ướt/bẩn đứng cạnh thùng rác bếp chỉ sẵn sàng dành dưới $8\text{--}10$ giây cho một lượt tra cứu; người cao tuổi gặp khó khăn với cỡ chữ nhỏ, độ tương phản thấp; và không gian bếp hoặc hầm chung cư thường có kết nối mạng kém hoặc bằng không.
+\end{enumerate}
+
+\subsection{Mục tiêu và Phạm vi hệ thống EcoSort}
+Dự án \textbf{EcoSort} được phát triển theo triết lý \emph{Slim-Fast E2E, Offline-First} nhằm giải quyết bài toán tương tác người--máy tại nguồn với 5 mục tiêu cụ thể:
+\begin{itemize}
+  \item \textbf{Kiến trúc hai tầng tách biệt Nhận diện và Luật:} Tầng 1 sử dụng mô hình thị giác trên thiết bị (\texttt{ecosort\_v3.tflite}) phân loại đúng 20 lớp đồ vật chuẩn hóa; Tầng 2 sử dụng cơ sở tri thức phụ thuộc trạng thái (\texttt{knowledge\_base/rules.json}, schema \texttt{1.2.0}) kết hợp hộp thoại làm rõ 1 chạm (\texttt{ClarificationDialog}) để ánh xạ quyết định theo CV 9368/BTNMT-KSONMT và hướng dẫn ``Ngoài bỏ thùng''.
+  \item \textbf{Vận hành ngoại tuyến 100\%:} Toàn bộ mô hình AI ($\approx 1.84\text{ MB}$), luật phân loại JSON, nhận diện giọng nói/tra cứu từ khóa tiếng Việt không dấu, đọc giọng nói TTS và nhật ký độ trễ chạy cục bộ trên Android 8.0+ (không phụ thuộc máy chủ từ xa hay kết nối Internet).
+  \item \textbf{Trợ năng và Tuân thủ chuẩn WCAG 2.1 AA:} Đảm bảo tỷ lệ tương phản màu $\ge 4.5:1$ cho 4 nhóm thông báo, tích hợp chế độ chữ lớn cho người cao tuổi (\emph{Elderly Mode}) tự động bật đọc giọng nói tiếng Việt (\texttt{vi-VN}), và cơ chế fallback rõ ràng khi độ tự tin dưới ngưỡng $0.60$.
+  \item \textbf{Chống rò rỉ dữ liệu nghiêm ngặt:} Mọi đánh giá mô hình bắt buộc chia theo định danh vật thể vật lý (\texttt{GroupShuffleSplit} theo \texttt{object\_id}), tuyệt đối không để các góc chụp khác nhau của cùng một vật lọt giữa tập Train và Test.
+  \item \textbf{Khả năng giải thích và phản hồi vòng kín:} Minh họa Grad-CAM trong tài liệu đánh giá kỹ thuật và ghi nhận báo cáo kết quả sai cục bộ có xin phép người dùng (\emph{opt-in}, ẩn danh UUID).
+\end{itemize}
+
+% ============================================================================
+% CHƯƠNG 2: PHÂN TÍCH YÊU CẦU VÀ NGHIÊN CỨU NGƯỜI DÙNG
+% ============================================================================
+\section{Phân tích yêu cầu và Nghiên cứu người dùng}
+
+\subsection{Chân dung người dùng (Personas)}
+Dựa trên bộ tài liệu phỏng vấn khám phá tại \texttt{docs/hci/persona.pdf} và đặc tả yêu cầu \texttt{docs/user\_stories\_mvp.md}, nhóm xác định 4 nhóm người dùng mục tiêu đại diện cho bối cảnh hộ gia đình và nơi làm việc đô thị Việt Nam:
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l p{2.8cm} X X@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm người dùng} & \textbf{Hành vi \& Nỗi đau chính (Pain Points)} & \textbf{Hàm ý thiết kế cho EcoSort} \\
+\midrule
+P1 & \textbf{Người nội trợ} (vd: Chị Lan, 34 tuổi) & Bếp chật, tay hay dính bẩn; ngại rửa hộp dầu mỡ; hoang mang với bao bì hỗn hợp (Tetra Pak, hộp xốp, màng bọc); nản lòng khi thấy xe gom đổ chung. & Thao tác hoàn tất $< 8\text{--}10\text{s}$; chỉ dẫn ngắn gọn mức độ cần tráng rửa và luồng dự phòng khi không rửa. \\
+P2 & \textbf{Nhân viên văn phòng} (22--55 tuổi) & Dùng smartphone thành thạo; thường thấy thùng rác chung ở công ty; không muốn mất công tra cứu danh bạ tĩnh dài dòng; ngại tiếng ồn nơi công sở. & Mở app $\rightarrow$ Chụp $\rightarrow$ Xem kết quả ngay; \textbf{TTS mặc định tắt} (trừ khi bấm nút \emph{Nghe}); huy hiệu chỉ mang tính bổ trợ. \\
+P3 & \textbf{Người có ý thức môi trường} & Phân loại có chọn lọc nhưng không đồng đều; bế tắc khi tìm điểm thu hồi pin cũ; thiếu kênh tra cứu khi ánh sáng yếu hoặc ngại giơ camera. & Hỗ trợ đa phương thức (Chụp, Nói, Gõ từ khóa không dấu); thẻ cảnh báo Đỏ riêng biệt cho rác nguy hại (pin, khẩu trang y tế bệnh nhân). \\
+P4 & \textbf{Người cao tuổi} (vd: Bác Tâm, 62 tuổi) & Thị lực suy giảm (viễn thị), khó đọc chữ luật hành chính dày đặc; dễ quên tên nhóm rác trừu tượng. & \textbf{Elderly Mode} (nút $\ge 52\text{--}64\text{px}$, cỡ chữ lớn), tự bật TTS đọc câu kết luận $\le 180$ ký tự gồm \emph{Tên vật + Trạng thái + Màu thùng}. \\
+\bottomrule
+\end{tabularx}
+}
+
+\textit{Lưu ý phương pháp luận:} Như đã ghi nhận trong \texttt{docs/hci/persona.pdf} và \texttt{docs/hci/heuristic\_walkthrough.md}, 4 chân dung ban đầu được tổng hợp từ các phiên phỏng vấn mô phỏng để hình thành giả thuyết thiết kế. Toàn bộ số liệu định lượng về hiệu năng sử dụng với con người thật được đo tách biệt tại Chương 5 (Issue \#14).
+
+\subsection{Đặc tả User Stories (MVP) và Yêu cầu phi chức năng}
+Từ các chân dung trên, nhóm khóa 5 User Stories cốt lõi ở \texttt{docs/user\_stories\_mvp.md} làm hợp đồng phát triển xuyên suốt 3 phân hệ:
+\begin{itemize}
+  \item \textbf{US-01 (P0) --- Nhận diện camera ngoại tuyến thời gian thực:} Hoạt động 100\% ở chế độ Máy bay (Airplane Mode), suy luận on-device $p95 \le 800\text{ms}$ (cập nhật theo ngưỡng đo thực tế \texttt{PR \#31}), tổng thời gian tác vụ $\le 8\text{s}$, chặn đoán bừa khi độ tự tin $< 0.60$ bằng nút Đèn pin, Chụp lại và Danh mục offline.
+  \item \textbf{US-02 (P0) --- Hộp thoại làm rõ trạng thái vật phẩm:} Khi lớp nhận diện thuộc 14/20 lớp phụ thuộc trạng thái (\texttt{requires\_clarification = true}), bật bottom sheet trong $\le 300\text{ms}$ với tối đa 1 câu hỏi nhị phân + lựa chọn \emph{``Không chắc''} chọn phương án an toàn hơn.
+  \item \textbf{US-03 (P0) --- Trợ năng và Giọng nói tiếng Việt:} Đọc to kết quả bằng \texttt{flutter\_tts} (\texttt{vi-VN}), hỗ trợ tìm kiếm giọng nói (\texttt{AsrService}) có trích xuất trạng thái sạch/bẩn trực tiếp từ câu nói, và chế độ chữ lớn cho người cao tuổi.
+  \item \textbf{US-04 (P1) --- Báo cáo kết quả sai có kiểm soát:} Nút \emph{``Sai rồi''} cho phép chọn đúng nhãn trong 1 chạm, lưu ẩn danh cục bộ sau hộp thoại xin phép (\emph{Opt-In}).
+  \item \textbf{US-05 (P1) --- Theo dõi thói quen (Eco-Streak):} Ghi nhận chuỗi ngày phân loại cục bộ qua chữ ký HMAC SHA-256 nhằm tạo phản hồi tích cực nhẹ nhàng.
+\end{itemize}
+
+Các yêu cầu phi chức năng bắt buộc gồm: Android SDK $\ge 26$ (API 26+, kiến trúc \texttt{arm64-v8a}), kích thước mô hình $\le 5.0\text{ MB}$ (hiện đạt $1.84\text{ MB}$), kích thước file APK cài đặt $< 30\text{ MB}$ (hiện đạt $27.6\text{ MB}$), độ tương phản màu chữ/nền $\ge 4.5:1$ theo WCAG 2.1 AA, và vùng chạm tối thiểu $\ge 48\text{dp}$ (khớp ngưỡng $\ge 44\times 44\text{px}$ của WCAG 2.5.5).
+
+% ============================================================================
+% CHƯƠNG 3: QUY TRÌNH THIẾT KẾ GIAO DIỆN VÀ TƯƠNG TÁC (HCI DESIGN)
+% ============================================================================
+\section{Quy trình thiết kế giao diện và Tương tác (HCI Design)}
+
+\subsection{Kiến trúc luồng tương tác hai tầng và Hợp đồng màu WCAG 2.1 AA}
+Thay vì để mô hình học sâu tự đoán thẳng 3 nhóm rác (dễ sai hoàn toàn khi rác sạch hay bẩn trông giống nhau), EcoSort áp dụng kiến trúc hai tầng: \textbf{Tầng 1 (CV)} nhận diện \texttt{item\_id} và xác suất $p \in [0, 1]$; \textbf{Tầng 2 (Knowledge Base)} kiểm tra ngưỡng đơn duy nhất $p \ge 0.60$, tách riêng nhánh nguy hại, và chỉ mở \texttt{ClarificationDialog} khi câu trả lời làm thay đổi nhóm xử lý. Hình~\ref{fig:userflow} minh họa luồng ra quyết định đồng bộ với \texttt{docs/hci/user\_flow\_v2.md} và mã nguồn \texttt{CameraView}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.65cm and 0.9cm,
+  every node/.style={font=\sffamily\footnotesize, align=center},
+  proc/.style={rectangle, rounded corners=3pt, draw=EcoGray, fill=gray!8, minimum width=2.4cm, minimum height=0.75cm, inner sep=4pt},
+  dec/.style={diamond, aspect=2.1, draw=EcoOrange, fill=orange!8, inner sep=2pt},
+  res/.style={rectangle, rounded corners=3pt, draw=EcoGreen, fill=EcoGreen!12, minimum width=2.5cm, minimum height=0.75cm, inner sep=4pt},
+  haz/.style={rectangle, rounded corners=3pt, draw=EcoRed, fill=EcoRed!12, minimum width=2.5cm, minimum height=0.75cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=EcoGray}
+]
+  \node[proc] (cam) {Camera Viewfinder\\Nói / Chụp / Danh mục};
+  \node[proc, right=of cam] (cv) {TFLite On-Device\\(\texttt{ecosort\_v3}, 20 lớp)};
+  \node[dec, right=of cv] (conf) {$p \ge 0.60$?};
+  \node[proc, below=0.95cm of conf] (low) {Fallback ($<0.60$)\\Đèn pin $\cdot$ Chụp lại $\cdot$ Tìm offline};
+  \node[dec, right=0.9cm of conf] (clar) {Cần hỏi\\trạng thái?};
+  \node[proc, below=0.95cm of clar] (dlg) {ClarificationDialog\\(Sạch / Bẩn / Không chắc)};
+  \node[res, right=0.9cm of clar] (card) {ResultCard + TTS\\Nhóm $\rightarrow$ Việc làm $\rightarrow$ CV 9368};
+  \node[haz, above=0.85cm of clar] (danger) {Thẻ Nguy hại (Đỏ)\\Cách ly \& Điểm thu hồi};
+
+  \draw[arr] (cam) -- (cv);
+  \draw[arr] (cv) -- (conf);
+  \draw[arr] (conf) -- node[left]{Không} (low);
+  \draw[arr] (conf) -- node[above]{Có} (clar);
+  \draw[arr] (clar) -- node[right]{Nguy hại (Pin)} (danger);
+  \draw[arr] (clar) -- node[left]{14/20 lớp} (dlg);
+  \draw[arr] (clar) -- node[above]{5/20 lớp} (card);
+  \draw[arr] (dlg.east) -| (card.south);
+  \draw[arr] (low.west) -| (cam.south);
+\end{tikzpicture}%
+}
+\caption{Luồng tương tác hai tầng với ngưỡng tự tin duy nhất $0.60$ trên EcoSort.}
+\label{fig:userflow}
+\end{figure}
+
+Một thay đổi thiết kế quan trọng ở Sprint 1 là \textbf{chuẩn hóa bảng màu WCAG 2.1 AA}. Các mã màu phổ thông ban đầu như Cam \texttt{\#FF9800} (tương phản chữ trắng $2.16:1$) và Xanh lá \texttt{\#4CAF50} ($2.78:1$) đều trượt chuẩn WCAG 2.1 AA ($\ge 4.5:1$), gây chói và khó đọc với người cao tuổi. Nhóm đã chuyển toàn bộ sang 4 mã màu đậm chuẩn hóa trong \texttt{AppColors} (\texttt{mobile/lib/core/constants/app\_colors.dart}) và được kiểm chứng tự động bởi \texttt{test\_kb\_schema.py}:
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Nhóm / Cảnh báo} & \textbf{Mã màu cũ (Loại)} & \textbf{Mã màu WCAG AA mới} & \textbf{Tương phản chữ trắng} \\
+\midrule
+Rác tái chế (Cam) & \texttt{\#FF9800} ($2.16:1$) & \textcolor{EcoOrange}{\rule{0.7em}{0.7em}} \texttt{\#C2410C} & \textbf{5.18 : 1} (Đạt AA) \\
+Rác thực phẩm (Xanh lá) & \texttt{\#4CAF50} ($2.78:1$) & \textcolor{EcoGreen}{\rule{0.7em}{0.7em}} \texttt{\#2E7D32} & \textbf{5.13 : 1} (Đạt AA) \\
+Rác sinh hoạt khác (Xám) & \texttt{---} & \textcolor{EcoGray}{\rule{0.7em}{0.7em}} \texttt{\#4B5563} & \textbf{7.56 : 1} (Đạt AAA) \\
+Chất thải nguy hại (Đỏ) & \texttt{---} & \textcolor{EcoRed}{\rule{0.7em}{0.7em}} \texttt{\#B42318} & \textbf{6.57 : 1} (Đạt AA) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ngoài ra, vì CV 9368/BTNMT-KSONMT \textbf{không quy định cứng màu thùng rác trên toàn quốc}, mọi màn hình kết quả đều tuân thủ quy tắc \textbf{ghi tên nhóm chính thức trước, màu thùng ví dụ sau}.
+
+\subsection{Kiểm thử bản mẫu giấy (Paper Test --- Wizard-of-Oz)}
+Tại Sprint 1 (\texttt{docs/evaluation/sprint1\_weekly\_sync\_and\_paper\_test.md}), nhóm áp dụng kỹ thuật Paper Prototyping (Rettig, 1994) với 3 người tham gia (U1: nội trợ 33t; U2: sinh viên 21t; U3: hưu trí 63t viễn thị) qua 9 lượt kịch bản:
+\begin{itemize}
+  \item \textbf{Kết quả định lượng:} Tỷ lệ hoàn thành $100\%$ ($9/9$ lượt), thời gian ra quyết định trên \texttt{ClarificationDialog} trung bình $3.8\text{s}$ (đạt mục tiêu $\le 5.0\text{s}$), ghi nhận $2$ lần ngập ngừng ở U1 và U3.
+  \item \textbf{Ba quyết định sửa thiết kế từ Paper Test:} (1) Gộp 2 câu hỏi riêng lẻ (\texttt{is\_clean} và \texttt{has\_food}) thành \textbf{1 hộp thoại duy nhất với 2 nút đối lập} để tránh quá tải nhận thức khi tay cầm rác; (2) Bổ sung cờ \texttt{secondary\_food\_stream\_required} nhắc người dùng đổ cơm/đá/trân châu vào thùng thực phẩm trước khi vứt hộp xốp/cốc nhựa; (3) Tách trường \texttt{tts\_readout\_vi} ($\le 180$ ký tự, nêu \emph{Tên vật + Trạng thái + Màu thùng}) tách khỏi văn bản giải thích dài cho U3.
+\end{itemize}
+
+\subsection{Thiết kế Prototype tương tác v2 và Heuristic Walkthrough}
+Ở vòng lặp tiếp theo (\texttt{docs/hci/ecosort\_prototype\_v2.html}, \texttt{heuristic\_walkthrough.md}), nhóm áp dụng phương pháp \textbf{Heuristic Walkthrough (Sears, 1997)} kết hợp Cognitive Walkthrough qua 5 kịch bản (K1--K5) và đánh giá 10 nguyên lý Nielsen (1994) bởi chuyên gia nội bộ (tách bạch hoàn toàn khỏi bài test người dùng thật ở Issue \#14):
+\begin{itemize}
+  \item \textbf{Các vấn đề đã khắc phục ngay trong Prototype v2:} (\textbf{P1, mức 3}) Hạ từ ngưỡng 3 mức ($50\% / 75\%$) về đúng ngưỡng đơn $0.60$ của MVP; (\textbf{P2, mức 2}) Bổ sung nút \emph{Đèn pin} tại màn fallback $< 0.60$; (\textbf{P3, mức 2}) Nâng độ mờ chữ phụ \texttt{--ink3} từ $.58$ lên $.66$ để đạt tương phản WCAG AA; đồng thời sửa lỗi tìm kiếm tiếng Việt bỏ dấu có kiểm soát qua hàm \texttt{norm()}.
+  \item \textbf{Vấn đề còn tồn tại theo dõi tiếp ở vòng test thật:} Tác vụ tách 3 phần ở ly trà sữa trên prototype HTML (K2/P4) cần đồng bộ chặt với thuộc tính \texttt{requires\_clarification} của \texttt{rules.json}; đồng thời theo dõi xem $2$ phỏng đoán ở màn fallback $< 0.60$ (K4/P6) có làm người dùng bấm nhầm trong Issue \#14 hay không.
+\end{itemize}
+
+% ============================================================================
+% CHƯƠNG 4: XÂY DỰNG HỆ THỐNG (SYSTEM IMPLEMENTATION)
+% ============================================================================
+\section{Xây dựng hệ thống (System Implementation)}
+
+Hệ thống được tổ chức dưới dạng monorepo thống nhất gồm 3 phân hệ đồng bộ hợp đồng lớp \texttt{0..19} qua tệp \texttt{knowledge\_base/labels.txt}: phân hệ luật tri thức (\texttt{knowledge\_base/}), phân hệ huấn luyện và lượng tử hóa mô hình (\texttt{ml/}), và ứng dụng di động Flutter (\texttt{mobile/}).
+
+\subsection{Cơ sở tri thức phụ thuộc trạng thái (\texttt{knowledge\_base/})}
+Phân hệ sử dụng JSON Schema Draft 2020-12 (\texttt{waste\_rule\_schema.json}, \texttt{schema\_version = 1.2.0}) định nghĩa 20 lớp rác cốt lõi trong \texttt{rules.json} (Bảng~\ref{tab:kb20}), ánh xạ hàm quyết định tất định:
+\[
+\text{Kết quả xử lý} = \mathcal{F}(\text{item\_id}, \text{is\_clean}, \text{has\_food})
+\]
+Trong 20 lớp, có đúng \textbf{14 lớp} mang cờ \texttt{requires\_clarification = true}, \textbf{5 lớp} cho kết quả trực tiếp ngay sau nhận diện, và \textbf{1 lớp} nguy hại mặc định (\texttt{pin\_da\_qua\_su\_dung}). Bản \texttt{1.2.0} (\texttt{PR \#30}) bổ sung \textbf{14 nhánh gợi ý ``Ngoài bỏ thùng''} (\texttt{keep\_tip\_vi} $\le 70$ ký tự, \texttt{keep\_detail\_vi} $\le 300$ ký tự) gợi ý tái sử dụng/thu gom thực tiễn (như tái sử dụng chai thủy tinh, bán đồng nát thùng carton/lon nhôm). Ngoài ra, \texttt{khau\_trang\_y\_te} rẽ nhánh động sang cảnh báo nguy hại Đỏ nếu đến từ người bệnh truyền nhiễm (CV 9368 mục 3.1.1), và \textbf{8 lớp bao bì} kích hoạt cờ \texttt{secondary\_food\_stream\_required} khi còn thức ăn thừa. Toàn bộ schema được kiểm chứng tự động qua \texttt{test\_kb\_schema.py} và đồng bộ từng byte với \texttt{mobile/assets/kb/}.
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}c l p{3.1cm} c l l c@{}}
+\caption{Ma trận 20 lớp rác chuẩn hóa trong \texttt{knowledge\_base/rules.json} theo CV 9368/BTNMT-KSONMT.}
+\label{tab:kb20} \\
+\toprule
+\textbf{Idx} & \textbf{\texttt{item\_id}} & \textbf{Tên hiển thị chính} & \textbf{Hỏi?} & \textbf{Khi Sạch} & \textbf{Khi Bẩn / Có thức ăn} & \textbf{Tách TP / NH} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Idx} & \textbf{\texttt{item\_id}} & \textbf{Tên hiển thị chính} & \textbf{Hỏi?} & \textbf{Khi Sạch} & \textbf{Khi Bẩn / Có thức ăn} & \textbf{Tách TP / NH} \\
+\midrule
+\endhead
+0 & \texttt{chai\_nhua\_pet} & Chai nhựa PET & Có & Tái chế & Rác khác & Tách TP \\
+1 & \texttt{lon\_nhom} & Lon nhôm & Có & Tái chế & Rác khác & --- \\
+2 & \texttt{hop\_sua\_giay} & Vỏ hộp sữa giấy & Có & Tái chế & Rác khác & --- \\
+3 & \texttt{coc\_nhua\_tra\_sua} & Cốc nhựa trà sữa & Có & Tái chế & Rác khác & Tách TP \\
+4 & \texttt{giay\_bao\_sach\_vo} & Giấy báo cũ & Có & Tái chế & Rác khác & --- \\
+5 & \texttt{thung\_bia\_carton} & Thùng bìa carton & Có & Tái chế & Rác khác & Tách TP \\
+6 & \texttt{chai\_lo\_thuy\_tinh} & Chai thủy tinh & Có & Tái chế & Rác khác & Tách TP \\
+7 & \texttt{do\_hop\_kim\_loai} & Vỏ đồ hộp kim loại & Có & Tái chế & Rác khác & Tách TP \\
+8 & \texttt{rau\_cu\_qua\_thua} & Rau củ quả héo hỏng & Không & Thực phẩm & Thực phẩm & --- \\
+9 & \texttt{thuc\_an\_thua\_com\_canh} & Cơm canh thừa & Không & Thực phẩm & Thực phẩm & --- \\
+10 & \texttt{ba\_tra\_ca\_phe} & Bã trà & Không & Rác khác & Rác khác & --- \\
+11 & \texttt{vo\_trung} & Vỏ trứng gà & Không & Rác khác & Rác khác & --- \\
+12 & \texttt{la\_chuoi\_la\_dong} & Lá chuối gói xôi & Có & Rác khác & Rác khác & Tách TP \\
+13 & \texttt{hop\_xop\_dung\_thuc\_an} & Hộp xốp đựng cơm & Có & Rác khác & Rác khác & Tách TP \\
+14 & \texttt{tui\_nilon\_ban} & Túi ni-lông đi chợ & Có & Tái chế & Rác khác & Tách TP \\
+15 & \texttt{giay\_an\_da\_qua\_su\_dung} & Giấy ăn đã qua sử dụng & Không & Rác khác & Rác khác & --- \\
+16 & \texttt{khau\_trang\_y\_te} & Khẩu trang y tế đã dùng & Có & Rác khác & Rác khác (Nguy hại) & NH nhánh \\
+17 & \texttt{manh\_gom\_su\_thuy\_tinh\_vo} & Mảnh sành sứ / kính vỡ & Có & Tái chế & Rác khác & --- \\
+18 & \texttt{pin\_da\_qua\_su\_dung} & Pin đã dùng & Không & Nguy hại & Nguy hại & NH mặc định \\
+19 & \texttt{vo\_goi\_mi\_bim\_bim} & Vỏ gói mì tôm & Có & Rác khác & Rác khác & Tách TP \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Phân hệ Thị giác máy tính trên thiết bị (\texttt{ml/})}
+\subsubsection{Chiến lược dữ liệu lai Việt Nam và Giao thức chia tập GroupShuffleSplit}
+Dữ liệu mở từ nước ngoài (\texttt{fritz1024/garbage-classify-with-chinese}) thiếu nhiều món đặc thù Việt Nam và có phân bố ngoại hình khác biệt (ví dụ vỏ gói mì, hộp xốp cơm, cốc trà sữa, hộp sữa Tetra Pak nội địa). Nhóm triển khai cấu trúc thư mục lá \textbf{Option B} (\path{ml/datasets/local_vn/<item_id>/<member>_objXX/*.jpg}, hỗ trợ regex khớp tiền tố tên thành viên qua \texttt{resolve\_local\_vn\_item\_id()}) để thành viên chụp $4\text{--}6$ góc cho mỗi vật thể vật lý mà không cần đổi tên từng file ảnh.
+
+Hàm \texttt{collect\_local\_vn\_samples()} tự động loại bỏ định dạng \texttt{.heic} và ảnh lỗi, đồng thời gán định danh toàn cục \texttt{object\_id = vn\_<item\_id>\_<subfolder>} trước khi đưa vào \texttt{GroupShuffleSplit} tỷ lệ 70\%/15\%/15\% (\texttt{group\_split.py}). Cơ chế này bảo đảm \textbf{độ chồng chéo vật thể giữa Train--Val, Train--Test và Val--Test bằng 0}.
+
+Tính đến bản đóng băng \texttt{v2} (\texttt{PR \#20}) và bản sạch \texttt{v3} (\texttt{PR \#28}, \texttt{PR \#29}), nhóm thu thập và kiểm duyệt hai nguồn dữ liệu bổ trợ:
+\begin{itemize}
+  \item \textbf{Dữ liệu thực tế Việt Nam (449 ảnh / 90 vật thể độc lập):} Linh (\texttt{docs/evaluation/vn\_dataset\_log\_linh.md}, \texttt{PR \#23}) thu thập 150 ảnh / 30 vật thể (đạt $\ge 8$ vật cho 3/5 lớp: \texttt{rau\_cu\_qua\_thua} 10, \texttt{thuc\_an\_thua\_com\_canh} 9, \texttt{giay\_an\_da\_qua\_su\_dung} 8; \texttt{la\_chuoi\_la\_dong} 2, \texttt{ba\_tra\_ca\_phe} 1). Yến (\texttt{docs/evaluation/vn\_dataset\_log\_yen.md}, \texttt{PR \#27}) thu thập 299 ảnh / 60 vật thể cho 5 lớp bao bì (\texttt{hop\_sua\_giay} 15, \texttt{vo\_goi\_mi\_bim\_bim} 15, \texttt{tui\_nilon\_ban} 14, \texttt{coc\_nhua\_tra\_sua} 10, \texttt{hop\_xop\_dung\_thuc\_an} 6).
+  \item \textbf{Làm sạch tập HuggingFace cho \texttt{ecosort\_v3} (\texttt{docs/evaluation/hf\_data\_cleaning\_report.md}, \texttt{PR \#28}):} Yến rà soát 5.017 ảnh thô trên 10 lớp qua 12 vòng kiểm duyệt, loại 2.643 ảnh nhiễu (52.7\%: sai nhãn 1.255, watermark 887, hình vẽ minh họa 220, stock cutout 145, trùng lặp 133, mờ 3) và giữ lại 1.815 ảnh sạch (bao gồm 55 ảnh đồ hộp chuyển nhãn từ thư mục 117 sang \texttt{do\_hop\_kim\_loai}), được kiểm chứng bởi 23 unit tests trong \texttt{test\_local\_vn\_loader.py}.
+\end{itemize}
+
+\subsubsection{Kiến trúc mô hình và Quy trình huấn luyện hai giai đoạn}
+Để giữ kích thước nhỏ hơn $5\text{ MB}$ và suy luận nhanh trên CPU ARM64, nhóm chọn kiến trúc \textbf{MobileNetV3-Small} (Howard et al., 2019) pretrained trên ImageNet với \texttt{include\_preprocessing=True} tích hợp trong đồ thị (nhận thẳng tensor \texttt{float32 [1, 224, 224, 3]} trong dải $[0, 255]$). Phiên bản \texttt{ecosort\_v2.tflite} huấn luyện trên \textbf{2.849 ảnh} (8 lớp thay thế hoàn toàn bằng ảnh VN, 2 lớp trộn \texttt{HF+VN}, 10 lớp từ HF; \texttt{1.979 / 418 / 452}, Stage 2 13 epochs). Kế thừa dữ liệu làm sạch từ \texttt{PR \#28}, bản đóng băng \textbf{\texttt{ecosort\_v3.tflite}} (\texttt{PR \#29}) huấn luyện trên \textbf{2.664 ảnh} (\texttt{1.849 / 390 / 425}, 0 chồng chéo \texttt{object\_id}), áp dụng \texttt{class\_weight} cân bằng (trần \texttt{max = 4.0}), Stage 1 warmup đóng băng backbone (6 epochs, $\text{LR}=10^{-3}$) và Stage 2 fine-tuning toàn mạng (11 epochs, $\text{LR}=10^{-4}$) với Dropout $0.25$, lượng tử hóa hậu huấn luyện \textbf{FP16 TFLite} đạt đúng \textbf{1.84 MB} (\texttt{1.929.752 bytes}).
+
+\subsection{Ứng dụng di động Flutter Android (\texttt{mobile/})}
+Ứng dụng được viết bằng Flutter (Dart \texttt{\^{}3.5.0}), tích hợp toàn bộ luồng E2E ngoại tuyến trong \texttt{CameraView} và các dịch vụ nền:
+\begin{itemize}
+  \item \textbf{Suy luận TFLite/LiteRT (\texttt{TfliteWasteClassifier}):} Dùng \texttt{tflite\_flutter \^{}0.12.1} (Google AI Edge LiteRT 1.4.0) với 4 luồng CPU (\texttt{numThreads = 4}). Ảnh chụp được giải mã, xoay chuẩn hướng EXIF (\texttt{img.bakeOrientation()}), \textbf{crop vuông chính giữa khung hình} khớp khung ngắm trước khi resize song tuyến tính $224\times 224$.
+  \item \textbf{Hỗ trợ đa phương thức \& Trợ năng (\texttt{PR \#26}, \texttt{PR \#30}, \texttt{PR \#31}):} Thanh thao tác dưới gồm \emph{Nói · Chụp · Danh mục} (thay thế nút gõ chữ nhằm tránh mở bàn phím tự động; hỗ trợ lọc theo nhóm rác và tìm kiếm không dấu/có dấu); \texttt{AsrService} + \texttt{VoiceQueryResolver} phân tích giọng nói \texttt{vi\_VN}; \texttt{TtsService} đọc \texttt{tts\_readout\_vi} kèm gợi ý \emph{``Ngoài bỏ thùng''} và tự động đồng bộ trạng thái bật/tắt theo chế độ \emph{Chữ lớn} (\texttt{UserSettingsRepository}). Bản \texttt{v3.4} cũng khắc phục lỗi lifecycle camera khi chuyển màn hình.
+  \item \textbf{Theo dõi, Phản hồi \& Đo hiệu năng cục bộ:} \texttt{EcoStreakRepository} ký chuỗi ngày bằng HMAC SHA-256; \texttt{FeedbackRepository} lưu báo cáo sai kèm UUID ẩn danh trong \texttt{SharedPreferences} sau xác nhận Opt-In; \texttt{InferenceBenchmarkLogger} ghi nhận độ trễ từng lần suy luận với ngưỡng mục tiêu \texttt{maxInferenceTargetMs = 800.0 ms}.
+  \item \textbf{Kiểm chứng tự động \& Đóng gói APK:} \texttt{flutter analyze} sạch $0$ cảnh báo và \textbf{70/70 unit/widget tests} đạt toàn bộ. Bản phát hành \texttt{v3.4} \texttt{app-arm64-v8a-release.apk} đạt \textbf{27.6 MB} (kích thước cài đặt ghi nhận trên Honor X6: \texttt{28.471.910 bytes}), tắt nén asset \texttt{.tflite} (\texttt{noCompress}) để ánh xạ bộ nhớ trực tiếp trên Android.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/01_camera_home.png}
+  \caption{Camera HUD (\emph{Nói · Chụp · Danh mục})}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/02a_clarification_dialog.jpg}
+  \caption{Hộp thoại làm rõ 1 chạm}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/13_keep_box.jpg}
+  \caption{Thẻ ``Ngoài bỏ thùng''}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../evaluation/screenshots/06a_result_hazard_battery.jpg}
+  \caption{Cảnh báo nguy hại Đỏ}
+\end{subfigure}
+\caption{Ảnh chụp màn hình ứng dụng EcoSort \texttt{v3.4} vận hành ngoại tuyến trên thiết bị Android thật (\texttt{docs/evaluation/screenshots/}).}
+\label{fig:mobile_screens}
+\end{figure}
+
+% ============================================================================
+% CHƯƠNG 5: ĐÁNH GIÁ VÀ KẾT QUẢ ĐẠT ĐƯỢC
+% ============================================================================
+\section{Đánh giá và Kết quả đạt được}
+
+\subsection{Kết quả định lượng mô hình ML và Thử nghiệm đối chứng v1 -- v2 -- v3}
+Bảng~\ref{tab:ml_compare} tổng hợp số liệu kiểm chứng từ \texttt{ml/reports/metrics.json}, \texttt{ml/reports/v2/metrics.json}, \texttt{ml/reports/v3/metrics.json} và đối chứng \texttt{v2\_vs\_v3\_ablation.json}. Toàn bộ 3 phiên bản bảo đảm không rò rỉ vật thể (\texttt{zero\_leakage\_verified = true}).
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh hiệu năng mô hình \texttt{ecosort\_v1}, \texttt{ecosort\_v2} và \texttt{ecosort\_v3}.}
+\label{tab:ml_compare}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}X c c c@{}}
+\toprule
+\textbf{Chỉ số kiểm chứng} & \textbf{\texttt{v1} (Chỉ HF)} & \textbf{\texttt{v2} (Lai VN)} & \textbf{\texttt{v3} (HF sạch + VN)} \\
+\midrule
+Số ảnh (Train / Val / Test) & 2.758 / 591 / 592 & 1.979 / 418 / 452 & 1.849 / 390 / 425 \\
+Chồng chéo \texttt{object\_id} giữa các tập & \textbf{0} & \textbf{0} & \textbf{0} \\
+Kích thước TFLite (FP16) & 1.84 MB & 1.84 MB & 1.84 MB \\
+Keras Test Acc (20 lớp / Macro F1) & 68.92\% / 0.6969 & 78.98\% / 0.7255 & \textbf{80.71\%} / \textbf{0.7423} \\
+Keras Test Acc (3 nhóm / Macro F1) & 84.97\% / 0.8248 & 90.27\% / \textbf{0.7774} & \textbf{90.82\%} / 0.7495 \\
+TFLite Test Acc (20 lớp / 3 nhóm) & 70.44\% / 84.97\% & 77.88\% / 89.60\% & \textbf{79.53\%} / \textbf{90.35\%} \\
+Độ trễ CPU x86 (Mean / p95) & --- & 0.67 / 0.94 ms & 0.73 / 1.07 ms \\
+\midrule
+\textbf{Thử nghiệm đối chứng (Ablation):} & & & \\
+--- Tập sạch chưa thấy bởi cả hai ($n=240$) & --- & 74.17\% & \textbf{76.67\% (+2.50 pp)} \\
+--- Tập sạch chỉ HF ($n=150$, 20 lớp / 3 nhóm) & --- & 80.00\% / 94.67\% & \textbf{85.33\%} / \textbf{95.33\%} \\
+--- Lớp \texttt{do\_hop\_kim\_loai} ($n=19$) & --- & 42.11\% (8/19) & \textbf{73.68\%} (14/19) \\
+--- Tập Test VN giữ riêng (90 ảnh, 18 vật) & 25.56\% & \textbf{64.44\%} & 62.22\% (3 nhóm: 70.00\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong đối chứng giữa \texttt{v2} và \texttt{v3} (\path{ml/reports/v3/v2_vs_v3_ablation.json}), việc loại bỏ 52.7\% ảnh nhiễu từ tập mở (\texttt{PR \#28}) giúp độ chính xác TFLite trên tập kiểm thử sạch đạt \textbf{79.53\%} (20 lớp) và \textbf{90.35\%} (3 nhóm rác). Đặc biệt trên 240 ảnh sạch chưa từng xuất hiện trong tập train của cả hai phiên bản, \texttt{v3} vượt \texttt{v2} $+2.50$ điểm phần trăm ($74.17\% \rightarrow 76.67\%$); trên 150 ảnh HF sạch riêng đạt $85.33\%$ ($+5.33$ điểm \%), nổi bật nhất là lớp \path{do_hop_kim_loai} tăng từ $42.11\%$ ($8/19$) lên \textbf{73.68\%} ($14/19$) nhờ khắc phục 55 mẫu gán sai nhãn trong thư mục 117. Trên tập test VN giữ riêng (90 ảnh / 18 vật mới), mô hình lai đạt $62.22\%$--$64.44\%$ (tăng $+36.66$--$38.88$ điểm \% so với mốc $25.56\%$ của \texttt{v1}), trong đó các lớp bao bì VN như \path{hop_sua_giay}, \path{giay_an_da_qua_su_dung}, \path{vo_goi_mi_bim_bim} đạt độ chính xác cao, còn nhóm thực phẩm bề mặt hỗn tạp (\path{rau_cu_qua_thua}, \path{thuc_an_thua_com_canh}) vẫn là điểm nghẽn do số lượng vật thể tự chụp còn ít.
+
+Hình~\ref{fig:cm_v3} trình bày ma trận nhầm lẫn của \texttt{ecosort\_v3.tflite} trên 20 lớp chi tiết và khi quy chiếu về 3 nhóm rác pháp định, còn Hình~\ref{fig:gradcam_v3} minh họa bản đồ nhiệt Grad-CAM chứng minh mô hình tập trung vào cấu trúc nhãn chai, thân lon và bề mặt giấy thay vì nhiễu nền.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.53\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/confusion_matrix_20classes.png}
+  \caption{Ma trận nhầm lẫn 20 lớp (\texttt{ecosort\_v3}).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.44\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/confusion_matrix_3streams.png}
+  \caption{Quy chiếu 3 nhóm rác theo Luật BVMT 2020.}
+\end{subfigure}
+\caption{Ma trận nhầm lẫn trên tập kiểm thử \texttt{ecosort\_v3} ($n = 425$ ảnh, không rò rỉ vật thể).}
+\label{fig:cm_v3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_0_chai_nhua_pet.png}
+  \caption{\texttt{chai\_nhua\_pet}}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_1_lon_nhom.png}
+  \caption{\texttt{lon\_nhom}}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[t]{0.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_2_hop_sua_giay.png}
+  \caption{\texttt{hop\_sua\_giay}}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../../ml/reports/v3/gradcam_samples/gradcam_4_giay_bao_sach_vo.png}
+  \caption{\texttt{giay\_bao\_sach\_vo}}
+\end{subfigure}
+\caption{Bản đồ giải thích Grad-CAM của \texttt{ecosort\_v3} xác nhận vùng chú ý tập trung vào đặc trưng rác thải.}
+\label{fig:gradcam_v3}
+\end{figure}
+
+\subsection{Kết quả kiểm thử ngoại tuyến trên thiết bị Android thật (Issue \#22)}
+Tại \texttt{PR \#31} (\texttt{docs/evaluation/android\_e2e\_qa\_report.md}), Yến thực hiện kiểm thử E2E toàn diện bản \texttt{v3.4.0} (\texttt{28.471.910 bytes}, \texttt{ecosort\_v3.tflite} + \texttt{rules.json 1.2.0}) trên thiết bị \textbf{Honor X6 (Android 17)} bật hoàn toàn \textbf{Chế độ Máy bay (Airplane Mode)}:
+\begin{itemize}
+  \item \textbf{Kiểm thử chức năng (16/16 TC đạt --- TC-01..TC-16):} Xác nhận hoạt động ngoại tuyến hoàn chỉnh cho cả 3 nhóm rác + cảnh báo Nguy hại Đỏ, hộp thoại \emph{``Ngoài bỏ thùng''}, \emph{Danh mục} lọc theo nhóm và tìm kiếm không dấu, chế độ \emph{Chữ lớn} tự động đọc TTS, ASR tiếng Việt, Eco-Streak và hàng đợi Feedback Opt-In (lưu cục bộ 3 phản hồi ngoại tuyến).
+  \item \textbf{Đo hiệu năng thực tế trên 30 lượt chụp (\texttt{InferenceBenchmarkLogger}):} Thời gian suy luận on-device (bao gồm giải mã ảnh và resize Dart) đạt trung vị \textbf{p50 = 573.0 ms} và \textbf{p95 = 616.4 ms} (đạt ngưỡng mục tiêu $\le 800\text{ ms}$ theo AC-01.1); tổng thời gian hoàn thành tác vụ đạt \textbf{p95 = 1.271 ms} (đạt ngưỡng $\le 8.000\text{ ms}$ theo AC-01.3); tỷ lệ rơi vào fallback $< 0.60$ là \textbf{6/30 lượt (20\%)}.
+  \item \textbf{Quan sát an toàn thực nghiệm (O-3):} Pin tiểu AA/AAA chụp rời trong điều kiện ánh sáng trong nhà từng bị nhầm sang \emph{Lon nhôm} (Tái chế) do hình trụ kim loại --- phản hồi này là cơ sở quan trọng để cảnh báo người dùng dùng \emph{Danh mục} khi độ tự tin không chắc chắn và ưu tiên mở rộng góc chụp pin rời ở phiên bản sau.
+  \item \textbf{Video demo thực tế:} Đã quay và lưu tại thư mục Google Drive của nhóm (\url{https://drive.google.com/drive/folders/14KvrM-niVWQjUhTCQKsrHTzOvI_gRiCc}).
+\end{itemize}
+
+\subsection{Kết quả kiểm thử khả dụng với người dùng thật \& Điểm SUS (Issue \#14)}
+\begin{tbdbox}{Đang chờ dữ liệu thực nghiệm Guerrilla Usability Test \& SUS từ Issue \#14 (Ngô Thị Ngọc Linh)}
+Tính đến thời điểm tổng hợp báo cáo (\texttt{PR \#31}), repository chưa nhận được PR cho Issue \#14 (\texttt{docs/evaluation/usability\_test\_results.md}, \texttt{docs/evaluation/sus\_raw\_scores.csv} và ảnh chụp thao tác thực tế với 8--10 người dùng gồm 2--3 người $\ge 55$ tuổi). Cần bổ sung số liệu SUS (Brooke, 1996) thực đo trước khi xuất PDF nộp bản chính thức --- tuyệt đối không điền số liệu ước đoán.
+\end{tbdbox}
+
+\subsection{Hạn chế, Bài học rút ra và Hướng phát triển}
+Qua quá trình triển khai từ \texttt{v1} lên \texttt{v3.4} và kiểm tra trên hai thiết bị thật (Honor 50 và Honor X6 Android 17), nhóm ghi nhận 4 hạn chế kỹ thuật và bài học thực tiễn:
+\begin{enumerate}
+  \item \textbf{Thiếu hụt đa dạng mẫu ở thực phẩm hữu cơ và nhầm lẫn hình trụ kim loại (O-3):} Việc thay thế hoàn toàn tập mở bằng 8--9 vật thể tự chụp khiến lớp \texttt{rau\_cu\_qua\_thua} và \texttt{thuc\_an\_thua\_com\_canh} thiếu độ phủ hình thái; đồng thời QA thực tế phát hiện pin AA/AAA rời có thể nhầm sang \texttt{lon\_nhom} dưới ánh sáng phòng (tỷ lệ fallback $<0.60$ đạt $20\%$). Cần bổ sung mẫu pin rời đa góc và trộn tăng cường thay vì thay thế cứng khi số vật thể $< 25\text{--}30$.
+  \item \textbf{Khác biệt tiền xử lý khung hình (Aspect Ratio Skew):} Trong khi \texttt{TfliteWasteClassifier} thực hiện crop vuông giữa ảnh sau xoay EXIF, script \texttt{train\_and\_export.py} vẫn resize trực tiếp ảnh chữ nhật $4:3 / 16:9$ về $224\times 224$. Đồng bộ crop vuông trong pipeline huấn luyện là nâng cấp ưu tiên cho bản huấn luyện kế tiếp.
+  \item \textbf{Phạm vi dữ liệu phụ thuộc địa phương:} Danh sách điểm thu hồi chất thải nguy hại và màu thùng theo từng tỉnh/thành theo CV 9368 vẫn là dữ liệu minh họa/cấu hình cục bộ, cần mở rộng API đồng bộ theo mã tỉnh sau giai đoạn MVP.
+  \item \textbf{Hướng phát triển:} Mở rộng bộ luật JSON lên $\sim 45$ lớp bao phủ bóng đèn, thiết bị điện tử và rác cồng kềnh (tra cứu không cần huấn luyện lại CV) và kiểm chứng ngưỡng 3 mức khi có đủ nhật ký độ tin cậy thực tế từ người dùng.
+\end{enumerate}
+
+% ============================================================================
+% TÀI LIỆU THAM KHẢO
+% ============================================================================
+\begin{thebibliography}{9}
+\small
+\bibitem{bvmt2020} Quốc hội nước CHXHCN Việt Nam (2020). \emph{Luật Bảo vệ môi trường số 72/2020/QH14 (Điều 75: Phân loại chất thải rắn sinh hoạt)}. \url{https://vanban.chinhphu.vn/?pageid=27160&docid=202611}
+\bibitem{nd45} Chính phủ nước CHXHCN Việt Nam (2022). \emph{Nghị định số 45/2022/NĐ-CP quy định về xử phạt vi phạm hành chính trong lĩnh vực bảo vệ môi trường (Điều 26)}. \url{https://vanban.chinhphu.vn/?pageid=27160&docid=206129}
+\bibitem{cv9368} Bộ Tài nguyên và Môi trường (2023). \emph{Công văn số 9368/BTNMT-KSONMT ngày 02/11/2023 về việc hướng dẫn kỹ thuật về phân loại chất thải rắn sinh hoạt}. \url{https://monre.gov.vn/VanBan/Lists/VanBanChiDao/DispForm.aspx?ID=2947}
+\bibitem{brooke1996} Brooke, J. (1996). SUS: A ``quick and dirty'' usability scale. In \emph{Usability Evaluation in Industry} (pp. 189--194). Taylor \& Francis. DOI: \href{https://doi.org/10.1201/9781498710411-35}{10.1201/9781498710411-35}.
+\bibitem{rettig1994} Rettig, M. (1994). Prototyping for tiny fingers. \emph{Communications of the ACM}, 37(4), 21--27. DOI: \href{https://doi.org/10.1145/175276.175288}{10.1145/175276.175288}.
+\bibitem{nielsen1994} Nielsen, J. (1994). \emph{10 Usability Heuristics for User Interface Design}. Nielsen Norman Group. \url{https://www.nngroup.com/articles/ten-usability-heuristics/}
+\bibitem{sears1997} Sears, A. (1997). Heuristic walkthroughs: Finding the problems without the noise. \emph{International Journal of Human-Computer Interaction}, 9(3), 213--234. DOI: \href{https://doi.org/10.1201/s15327590ijhc0903_2}{10.1201/s15327590ijhc0903\_2}.
+\bibitem{mobilenetv3} Howard, A., Sandler, M., Chu, G., et al. (2019). Searching for MobileNetV3. \emph{Proceedings of the IEEE/CVF ICCV}, 1314--1324. DOI: \href{https://doi.org/10.1109/ICCV.2019.00140}{10.1109/ICCV.2019.00140}.
+\bibitem{gradcam} Selvaraju, R. R., Cogswell, M., Das, A., et al. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. \emph{Proceedings of the IEEE ICCV}, 618--626. DOI: \href{https://doi.org/10.1109/ICCV.2017.74}{10.1109/ICCV.2017.74}.
+\bibitem{wcag21} W3C (2018). \emph{Web Content Accessibility Guidelines (WCAG) 2.1}. \url{https://www.w3.org/TR/WCAG21/}
+\end{thebibliography}
+
+\end{document}
